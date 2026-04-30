@@ -9,8 +9,56 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as WaitlistRouteImport } from './routes/waitlist'
+import { Route as TailorsRouteImport } from './routes/tailors'
+import { Route as SummaryRouteImport } from './routes/summary'
+import { Route as ScheduleRouteImport } from './routes/schedule'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as LandingRouteImport } from './routes/landing'
+import { Route as ItemRouteImport } from './routes/item'
+import { Route as ConfirmationRouteImport } from './routes/confirmation'
 import { Route as IndexRouteImport } from './routes/index'
 
+const WaitlistRoute = WaitlistRouteImport.update({
+  id: '/waitlist',
+  path: '/waitlist',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TailorsRoute = TailorsRouteImport.update({
+  id: '/tailors',
+  path: '/tailors',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SummaryRoute = SummaryRouteImport.update({
+  id: '/summary',
+  path: '/summary',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ScheduleRoute = ScheduleRouteImport.update({
+  id: '/schedule',
+  path: '/schedule',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnboardingRoute = OnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LandingRoute = LandingRouteImport.update({
+  id: '/landing',
+  path: '/landing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ItemRoute = ItemRouteImport.update({
+  id: '/item',
+  path: '/item',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfirmationRoute = ConfirmationRouteImport.update({
+  id: '/confirmation',
+  path: '/confirmation',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -19,28 +67,144 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/confirmation': typeof ConfirmationRoute
+  '/item': typeof ItemRoute
+  '/landing': typeof LandingRoute
+  '/onboarding': typeof OnboardingRoute
+  '/schedule': typeof ScheduleRoute
+  '/summary': typeof SummaryRoute
+  '/tailors': typeof TailorsRoute
+  '/waitlist': typeof WaitlistRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/confirmation': typeof ConfirmationRoute
+  '/item': typeof ItemRoute
+  '/landing': typeof LandingRoute
+  '/onboarding': typeof OnboardingRoute
+  '/schedule': typeof ScheduleRoute
+  '/summary': typeof SummaryRoute
+  '/tailors': typeof TailorsRoute
+  '/waitlist': typeof WaitlistRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/confirmation': typeof ConfirmationRoute
+  '/item': typeof ItemRoute
+  '/landing': typeof LandingRoute
+  '/onboarding': typeof OnboardingRoute
+  '/schedule': typeof ScheduleRoute
+  '/summary': typeof SummaryRoute
+  '/tailors': typeof TailorsRoute
+  '/waitlist': typeof WaitlistRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/confirmation'
+    | '/item'
+    | '/landing'
+    | '/onboarding'
+    | '/schedule'
+    | '/summary'
+    | '/tailors'
+    | '/waitlist'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/confirmation'
+    | '/item'
+    | '/landing'
+    | '/onboarding'
+    | '/schedule'
+    | '/summary'
+    | '/tailors'
+    | '/waitlist'
+  id:
+    | '__root__'
+    | '/'
+    | '/confirmation'
+    | '/item'
+    | '/landing'
+    | '/onboarding'
+    | '/schedule'
+    | '/summary'
+    | '/tailors'
+    | '/waitlist'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ConfirmationRoute: typeof ConfirmationRoute
+  ItemRoute: typeof ItemRoute
+  LandingRoute: typeof LandingRoute
+  OnboardingRoute: typeof OnboardingRoute
+  ScheduleRoute: typeof ScheduleRoute
+  SummaryRoute: typeof SummaryRoute
+  TailorsRoute: typeof TailorsRoute
+  WaitlistRoute: typeof WaitlistRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/waitlist': {
+      id: '/waitlist'
+      path: '/waitlist'
+      fullPath: '/waitlist'
+      preLoaderRoute: typeof WaitlistRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tailors': {
+      id: '/tailors'
+      path: '/tailors'
+      fullPath: '/tailors'
+      preLoaderRoute: typeof TailorsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/summary': {
+      id: '/summary'
+      path: '/summary'
+      fullPath: '/summary'
+      preLoaderRoute: typeof SummaryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/schedule': {
+      id: '/schedule'
+      path: '/schedule'
+      fullPath: '/schedule'
+      preLoaderRoute: typeof ScheduleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/landing': {
+      id: '/landing'
+      path: '/landing'
+      fullPath: '/landing'
+      preLoaderRoute: typeof LandingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/item': {
+      id: '/item'
+      path: '/item'
+      fullPath: '/item'
+      preLoaderRoute: typeof ItemRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/confirmation': {
+      id: '/confirmation'
+      path: '/confirmation'
+      fullPath: '/confirmation'
+      preLoaderRoute: typeof ConfirmationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -53,6 +217,14 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ConfirmationRoute: ConfirmationRoute,
+  ItemRoute: ItemRoute,
+  LandingRoute: LandingRoute,
+  OnboardingRoute: OnboardingRoute,
+  ScheduleRoute: ScheduleRoute,
+  SummaryRoute: SummaryRoute,
+  TailorsRoute: TailorsRoute,
+  WaitlistRoute: WaitlistRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
