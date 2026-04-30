@@ -1,26 +1,30 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
+import logo from "@/assets/shona-logo.png";
 
 export const Route = createFileRoute("/")({
-  component: Index,
+  component: Splash,
+  head: () => ({
+    meta: [
+      { title: "Shona — Fix your clothes without leaving home" },
+      { name: "description", content: "Shona is a clothing repair marketplace. Pickup, repair, delivery — by trusted local tailors." },
+    ],
+  }),
 });
 
-// IMPORTANT: Replace this placeholder. For sites with multiple pages (About, Services, Contact, etc.),
-// create separate route files (about.tsx, services.tsx, contact.tsx) — don't put all pages in this file.
-function PlaceholderIndex() {
+function Splash() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    const t = setTimeout(() => navigate({ to: "/landing" }), 2400);
+    return () => clearTimeout(t);
+  }, [navigate]);
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="mobile-frame flex flex-col items-center justify-center" style={{ backgroundColor: "#E68A19" }}>
+      <div className="flex flex-col items-center gap-6 animate-fade-in">
+        <img src={logo} alt="Shona" className="w-56 h-auto select-none" draggable={false} />
+      </div>
+      <div className="absolute bottom-10 text-white/80 text-sm tracking-wide">Pickup. Repair. Delivery.</div>
     </div>
   );
-}
-
-function Index() {
-  return <PlaceholderIndex />;
 }
