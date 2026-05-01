@@ -23,7 +23,7 @@ function Tailors() {
         <div className="flex-1 flex flex-col items-center justify-center gap-6">
           <button
             type="button"
-            onClick={() => navigate({ to: "/map-view", search: {} })}
+            onClick={() => navigate({ to: "/map-view", search: { nearest: undefined } })}
             aria-label="Tap to find tailors near you"
             className="group flex h-40 w-40 items-center justify-center rounded-full bg-primary/10 transition-transform active:scale-95 hover:bg-primary/15"
             style={{ boxShadow: "var(--shadow-soft)" }}
