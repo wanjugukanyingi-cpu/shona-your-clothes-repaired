@@ -83,7 +83,9 @@ function MapView() {
             return (
               <div
                 key={t.id}
-                ref={(el) => (cardRefs.current[t.id] = el)}
+                ref={(el) => {
+                  cardRefs.current[t.id] = el;
+                }}
                 onClick={() => setSelectedId(t.id)}
                 className={`rounded-2xl border p-4 transition-colors cursor-pointer ${
                   active ? "border-primary bg-primary/5" : "border-border bg-card"
