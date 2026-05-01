@@ -1,133 +1,115 @@
-import { useEffect, useRef, useState } from "react";
-import mapboxgl from "mapbox-gl";
-import "mapbox-gl/dist/mapbox-gl.css";
-import { getMapboxToken } from "@/server/mapbox.functions";
+import { useEffect, useRef } from "react";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
 import type { Tailor } from "@/lib/prototype-store";
-import { Loader2, MapPin } from "lucide-react";
 
 type Props = {
   tailors: Tailor[];
-  onSelect: (id: string) => void;
+  userLocation: { lng: number; lat: number } | null;
+  selectedId: string | null;
+  onMarkerSelect: (id: string) => void;
 };
 
-export function TailorsMap({ tailors, onSelect }: Props) {
+const tailorIcon = (highlight: boolean) =>
+  L.divIcon({
+    className: "",
+    html: `<div style="
+      width:${highlight ? 40 : 32}px;height:${highlight ? 40 : 32}px;
+      border-radius:9999px;background:#E68A19;color:white;
+      display:flex;align-items:center;justify-content:center;
+      font-weight:700;font-size:12px;border:3px solid white;
+      box-shadow:0 2px 8px rgba(0,0,0,0.3);
+      transform:translate(-50%,-50%);
+      ${highlight ? "outline:3px solid #E68A19;outline-offset:2px;" : ""}
+    ">📍</div>`,
+    iconSize: [0, 0],
+  });
+
+const userIcon = L.divIcon({
+  className: "",
+  html: `<div style="
+    width:16px;height:16px;border-radius:9999px;background:#1d4ed8;
+    border:3px solid white;box-shadow:0 0 0 4px rgba(29,78,216,0.25);
+    transform:translate(-50%,-50%);
+  "></div>`,
+  iconSize: [0, 0],
+});
+
+export function TailorsMap({ tailors, userLocation, selectedId, onMarkerSelect }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<mapboxgl.Map | null>(null);
-  const [token, setToken] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [locating, setLocating] = useState(true);
+  const mapRef = useRef<L.Map | null>(null);
+  const markersRef = useRef<Record<string, L.Marker>>({});
 
-  // Fetch token from server
+  // Init map once
   useEffect(() => {
-    getMapboxToken()
-      .then((r) => {
-        if (!r.token) setError("Map unavailable");
-        else setToken(r.token);
-      })
-      .catch(() => setError("Map unavailable"));
-  }, []);
+    if (!containerRef.current || mapRef.current) return;
+    const center: [number, number] = userLocation
+      ? [userLocation.lat, userLocation.lng]
+      : [-1.2921, 36.8219]; // Nairobi default
 
-  // Init map after token + container ready
-  useEffect(() => {
-    if (!token || !containerRef.current || mapRef.current) return;
-    mapboxgl.accessToken = token;
-
-    const initWith = (center: [number, number], zoom: number, isUser: boolean) => {
-      const map = new mapboxgl.Map({
-        container: containerRef.current!,
-        style: "mapbox://styles/mapbox/streets-v12",
-        center,
-        zoom,
-      });
-      mapRef.current = map;
-
-      map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "top-right");
-
-      map.on("load", () => {
-        // User pin
-        if (isUser) {
-          const el = document.createElement("div");
-          el.style.cssText =
-            "width:18px;height:18px;border-radius:9999px;background:hsl(var(--primary));box-shadow:0 0 0 4px hsl(var(--primary)/0.25);border:2px solid white;";
-          new mapboxgl.Marker({ element: el }).setLngLat(center).addTo(map);
-        }
-
-        // Tailor pins
-        tailors.forEach((t) => {
-          const el = document.createElement("div");
-          el.style.cssText =
-            "width:34px;height:34px;border-radius:9999px;background:#E68A19;color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;border:2px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.25);cursor:pointer;";
-          el.textContent = t.initials;
-          el.addEventListener("click", () => onSelect(t.id));
-
-          const popup = new mapboxgl.Popup({ offset: 22, closeButton: false }).setHTML(
-            `<div style="font-family:inherit;padding:2px 4px;">
-               <div style="font-weight:600;font-size:13px;">${t.name}</div>
-               <div style="font-size:11px;color:#666;">★ ${t.rating.toFixed(1)} · ${t.distanceKm} km</div>
-             </div>`
-          );
-
-          new mapboxgl.Marker({ element: el }).setLngLat([t.lng, t.lat]).setPopup(popup).addTo(map);
-        });
-
-        // Fit to all pins
-        const bounds = new mapboxgl.LngLatBounds();
-        bounds.extend(center);
-        tailors.forEach((t) => bounds.extend([t.lng, t.lat]));
-        map.fitBounds(bounds, { padding: 50, maxZoom: 14, duration: 0 });
-      });
-    };
-
-    if (!navigator.geolocation) {
-      setLocating(false);
-      initWith([36.8219, -1.2921], 12, false);
-      return;
-    }
-
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setLocating(false);
-        const userLng = pos.coords.longitude;
-        const userLat = pos.coords.latitude;
-        // Re-anchor tailor positions around the user (small offsets) so it always feels local.
-        tailors.forEach((t, i) => {
-          const angle = (i / tailors.length) * Math.PI * 2;
-          const r = 0.005 + i * 0.003;
-          t.lng = userLng + Math.cos(angle) * r;
-          t.lat = userLat + Math.sin(angle) * r;
-        });
-        initWith([userLng, userLat], 13.5, true);
-      },
-      () => {
-        setLocating(false);
-        initWith([36.8219, -1.2921], 12, false);
-      },
-      { enableHighAccuracy: true, timeout: 8000 }
-    );
+    const map = L.map(containerRef.current, {
+      center,
+      zoom: 13,
+      zoomControl: true,
+      attributionControl: true,
+    });
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "© OpenStreetMap contributors",
+      maxZoom: 19,
+    }).addTo(map);
+    mapRef.current = map;
 
     return () => {
-      mapRef.current?.remove();
+      map.remove();
       mapRef.current = null;
+      markersRef.current = {};
     };
-  }, [token, tailors, onSelect]);
+  }, []);
 
-  return (
-    <div className="relative h-56 w-full overflow-hidden rounded-2xl bg-secondary" style={{ boxShadow: "var(--shadow-soft)" }}>
-      {error ? (
-        <div className="flex h-full items-center justify-center text-sm text-muted-foreground gap-2">
-          <MapPin className="h-4 w-4" /> {error}
-        </div>
-      ) : (
-        <>
-          <div ref={containerRef} className="h-full w-full" />
-          {(!token || locating) && (
-            <div className="absolute inset-0 flex items-center justify-center gap-2 bg-secondary/80 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              {locating ? "Finding your location…" : "Loading map…"}
-            </div>
-          )}
-        </>
-      )}
-    </div>
-  );
+  // Add/refresh markers when data changes
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    // Clear existing
+    Object.values(markersRef.current).forEach((m) => m.remove());
+    markersRef.current = {};
+
+    const bounds = L.latLngBounds([]);
+
+    if (userLocation) {
+      L.marker([userLocation.lat, userLocation.lng], { icon: userIcon }).addTo(map);
+      bounds.extend([userLocation.lat, userLocation.lng]);
+    }
+
+    tailors.forEach((t) => {
+      const marker = L.marker([t.lat, t.lng], {
+        icon: tailorIcon(selectedId === t.id),
+      })
+        .addTo(map)
+        .bindPopup(
+          `<div style="font-family:inherit;">
+             <div style="font-weight:600;font-size:13px;">${t.name}</div>
+             <div style="font-size:11px;color:#666;">★ ${t.rating.toFixed(1)} · ${t.distanceKm} km</div>
+           </div>`
+        )
+        .on("click", () => onMarkerSelect(t.id));
+      markersRef.current[t.id] = marker;
+      bounds.extend([t.lat, t.lng]);
+    });
+
+    if (bounds.isValid()) {
+      map.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
+    }
+  }, [tailors, userLocation, onMarkerSelect]);
+
+  // Update icons on selection change
+  useEffect(() => {
+    Object.entries(markersRef.current).forEach(([id, marker]) => {
+      marker.setIcon(tailorIcon(selectedId === id));
+      if (selectedId === id) marker.openPopup();
+    });
+  }, [selectedId]);
+
+  return <div ref={containerRef} className="h-full w-full" />;
 }

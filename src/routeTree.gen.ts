@@ -14,6 +14,7 @@ import { Route as TailorsRouteImport } from './routes/tailors'
 import { Route as SummaryRouteImport } from './routes/summary'
 import { Route as ScheduleRouteImport } from './routes/schedule'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as MapViewRouteImport } from './routes/map-view'
 import { Route as LandingRouteImport } from './routes/landing'
 import { Route as ItemRouteImport } from './routes/item'
 import { Route as ConfirmationRouteImport } from './routes/confirmation'
@@ -44,6 +45,11 @@ const OnboardingRoute = OnboardingRouteImport.update({
   path: '/onboarding',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MapViewRoute = MapViewRouteImport.update({
+  id: '/map-view',
+  path: '/map-view',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LandingRoute = LandingRouteImport.update({
   id: '/landing',
   path: '/landing',
@@ -70,6 +76,7 @@ export interface FileRoutesByFullPath {
   '/confirmation': typeof ConfirmationRoute
   '/item': typeof ItemRoute
   '/landing': typeof LandingRoute
+  '/map-view': typeof MapViewRoute
   '/onboarding': typeof OnboardingRoute
   '/schedule': typeof ScheduleRoute
   '/summary': typeof SummaryRoute
@@ -81,6 +88,7 @@ export interface FileRoutesByTo {
   '/confirmation': typeof ConfirmationRoute
   '/item': typeof ItemRoute
   '/landing': typeof LandingRoute
+  '/map-view': typeof MapViewRoute
   '/onboarding': typeof OnboardingRoute
   '/schedule': typeof ScheduleRoute
   '/summary': typeof SummaryRoute
@@ -93,6 +101,7 @@ export interface FileRoutesById {
   '/confirmation': typeof ConfirmationRoute
   '/item': typeof ItemRoute
   '/landing': typeof LandingRoute
+  '/map-view': typeof MapViewRoute
   '/onboarding': typeof OnboardingRoute
   '/schedule': typeof ScheduleRoute
   '/summary': typeof SummaryRoute
@@ -106,6 +115,7 @@ export interface FileRouteTypes {
     | '/confirmation'
     | '/item'
     | '/landing'
+    | '/map-view'
     | '/onboarding'
     | '/schedule'
     | '/summary'
@@ -117,6 +127,7 @@ export interface FileRouteTypes {
     | '/confirmation'
     | '/item'
     | '/landing'
+    | '/map-view'
     | '/onboarding'
     | '/schedule'
     | '/summary'
@@ -128,6 +139,7 @@ export interface FileRouteTypes {
     | '/confirmation'
     | '/item'
     | '/landing'
+    | '/map-view'
     | '/onboarding'
     | '/schedule'
     | '/summary'
@@ -140,6 +152,7 @@ export interface RootRouteChildren {
   ConfirmationRoute: typeof ConfirmationRoute
   ItemRoute: typeof ItemRoute
   LandingRoute: typeof LandingRoute
+  MapViewRoute: typeof MapViewRoute
   OnboardingRoute: typeof OnboardingRoute
   ScheduleRoute: typeof ScheduleRoute
   SummaryRoute: typeof SummaryRoute
@@ -184,6 +197,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OnboardingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/map-view': {
+      id: '/map-view'
+      path: '/map-view'
+      fullPath: '/map-view'
+      preLoaderRoute: typeof MapViewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/landing': {
       id: '/landing'
       path: '/landing'
@@ -220,6 +240,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConfirmationRoute: ConfirmationRoute,
   ItemRoute: ItemRoute,
   LandingRoute: LandingRoute,
+  MapViewRoute: MapViewRoute,
   OnboardingRoute: OnboardingRoute,
   ScheduleRoute: ScheduleRoute,
   SummaryRoute: SummaryRoute,
