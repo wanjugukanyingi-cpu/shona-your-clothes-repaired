@@ -34,7 +34,7 @@ function Tailors() {
         </div>
 
         <Button
-          onClick={() => navigate({ to: "/map-view", search: { nearest: 1 } as never })}
+          onClick={() => navigate({ to: "/map-view", search: { nearest: 1 } })}
           className="h-14 w-full rounded-2xl text-base font-semibold"
         >
           <Navigation className="h-5 w-5" />
