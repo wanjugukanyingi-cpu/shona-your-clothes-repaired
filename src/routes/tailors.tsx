@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate, redirect } from "@tanstack/react-router";
 import { MobileFrame } from "@/components/MobileFrame";
 import { Star, MapPin, ChevronRight } from "lucide-react";
 import { getState, setState, TAILORS } from "@/lib/prototype-store";
+import { TailorsMap } from "@/components/TailorsMap";
 
 export const Route = createFileRoute("/tailors")({
   beforeLoad: () => {
@@ -22,9 +23,13 @@ function Tailors() {
     <MobileFrame>
       <div className="flex min-h-[100dvh] flex-col px-6 pt-12 pb-8">
         <h1 className="text-3xl font-bold tracking-tight">Tailors near you</h1>
-        <p className="mt-1 text-muted-foreground">Tap a tailor to start your repair.</p>
+        <p className="mt-1 text-muted-foreground">Tap a pin or a card to start your repair.</p>
 
-        <div className="mt-6 space-y-3">
+        <div className="mt-5">
+          <TailorsMap tailors={TAILORS} onSelect={select} />
+        </div>
+
+        <div className="mt-5 space-y-3">
           {TAILORS.map((t) => (
             <button
               key={t.id}

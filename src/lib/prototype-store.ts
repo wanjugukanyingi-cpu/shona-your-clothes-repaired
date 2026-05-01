@@ -7,13 +7,16 @@ export type Tailor = {
   rating: number;
   distanceKm: number;
   initials: string;
+  // Default coords (Nairobi area). Used as fallback layout around the user's location.
+  lng: number;
+  lat: number;
 };
 
 export const TAILORS: Tailor[] = [
-  { id: "1", name: "Grace Tailoring", rating: 4.9, distanceKm: 1.2, initials: "GT" },
-  { id: "2", name: "Mama Njeri Stitches", rating: 4.8, distanceKm: 1.6, initials: "MN" },
-  { id: "3", name: "Kibet & Sons Tailors", rating: 4.7, distanceKm: 2.3, initials: "KS" },
-  { id: "4", name: "Stitch Perfect", rating: 4.6, distanceKm: 3.1, initials: "SP" },
+  { id: "1", name: "Grace Tailoring", rating: 4.9, distanceKm: 1.2, initials: "GT", lng: 36.8219, lat: -1.2921 },
+  { id: "2", name: "Mama Njeri Stitches", rating: 4.8, distanceKm: 1.6, initials: "MN", lng: 36.8260, lat: -1.2950 },
+  { id: "3", name: "Kibet & Sons Tailors", rating: 4.7, distanceKm: 2.3, initials: "KS", lng: 36.8170, lat: -1.2880 },
+  { id: "4", name: "Stitch Perfect", rating: 4.6, distanceKm: 3.1, initials: "SP", lng: 36.8300, lat: -1.2990 },
 ];
 
 export type State = {
