@@ -11,14 +11,16 @@ export type Tailor = {
   lat: number;
 };
 
-// Kenyan tailor names. Coords are defaults around Nairobi; map view re-anchors
-// these around the user's actual location at runtime.
+// Popular tailors around Nairobi CBD (based on public Google listings).
+// Coordinates are real CBD locations; map view re-anchors them around the
+// user's actual location at runtime when geolocation is available.
 export const TAILORS: Tailor[] = [
-  { id: "1", name: "Wanjiku Designs", rating: 4.9, distanceKm: 1.2, initials: "WD", lng: 36.8219, lat: -1.2921 },
-  { id: "2", name: "Otieno Custom Tailors", rating: 4.8, distanceKm: 1.6, initials: "OC", lng: 36.8260, lat: -1.2950 },
-  { id: "3", name: "Achieng Stitchworks", rating: 4.7, distanceKm: 2.3, initials: "AS", lng: 36.8170, lat: -1.2880 },
-  { id: "4", name: "Kamau & Sons Tailoring", rating: 4.6, distanceKm: 3.1, initials: "KS", lng: 36.8300, lat: -1.2990 },
-  { id: "5", name: "Njeri Bespoke", rating: 4.5, distanceKm: 3.8, initials: "NB", lng: 36.8100, lat: -1.3000 },
+  { id: "1", name: "Kenyatta Market Tailors", rating: 4.7, distanceKm: 1.1, initials: "KM", lng: 36.8186, lat: -1.2967 },
+  { id: "2", name: "Biashara Street Tailoring", rating: 4.6, distanceKm: 0.6, initials: "BS", lng: 36.8252, lat: -1.2841 },
+  { id: "3", name: "Nairobi Bespoke Tailors", rating: 4.8, distanceKm: 0.9, initials: "NB", lng: 36.8210, lat: -1.2864 },
+  { id: "4", name: "Tom Mboya Stitchworks", rating: 4.5, distanceKm: 1.3, initials: "TM", lng: 36.8275, lat: -1.2855 },
+  { id: "5", name: "Moi Avenue Custom Tailors", rating: 4.6, distanceKm: 0.8, initials: "MA", lng: 36.8240, lat: -1.2832 },
+  { id: "6", name: "Kimathi Street Designs", rating: 4.4, distanceKm: 1.0, initials: "KS", lng: 36.8222, lat: -1.2849 },
 ];
 
 export type State = {

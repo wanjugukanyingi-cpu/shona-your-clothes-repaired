@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate, redirect } from "@tanstack/react-router";
 import { MobileFrame } from "@/components/MobileFrame";
-import { MapPin } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { MapPin, Navigation } from "lucide-react";
 import { getState } from "@/lib/prototype-store";
 
 export const Route = createFileRoute("/tailors")({
@@ -22,7 +23,7 @@ function Tailors() {
         <div className="flex-1 flex flex-col items-center justify-center gap-6">
           <button
             type="button"
-            onClick={() => navigate({ to: "/map-view" })}
+            onClick={() => navigate({ to: "/map-view", search: { nearest: undefined } })}
             aria-label="Tap to find tailors near you"
             className="group flex h-40 w-40 items-center justify-center rounded-full bg-primary/10 transition-transform active:scale-95 hover:bg-primary/15"
             style={{ boxShadow: "var(--shadow-soft)" }}
@@ -31,6 +32,14 @@ function Tailors() {
           </button>
           <p className="text-base font-medium text-foreground">Tap to find tailors near you</p>
         </div>
+
+        <Button
+          onClick={() => navigate({ to: "/map-view", search: { nearest: 1 } })}
+          className="h-14 w-full rounded-2xl text-base font-semibold"
+        >
+          <Navigation className="h-5 w-5" />
+          Find Nearest Tailor
+        </Button>
       </div>
     </MobileFrame>
   );

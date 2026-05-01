@@ -10,40 +10,61 @@ export const Route = createFileRoute("/map-view")({
   beforeLoad: () => {
     if (!getState().waitlistJoined) throw redirect({ to: "/landing" });
   },
+  validateSearch: (search: Record<string, unknown>) => ({
+    nearest: search.nearest === 1 || search.nearest === "1" ? 1 : undefined,
+  }),
   component: MapView,
   head: () => ({ meta: [{ title: "Map View — Shona" }] }),
 });
 
 function MapView() {
   const navigate = useNavigate();
+  const { nearest } = Route.useSearch();
   const [userLocation, setUserLocation] = useState<{ lng: number; lat: number } | null>(null);
   const [tailors, setTailors] = useState<Tailor[]>(TAILORS);
   const [selectedId, setSelectedId] = useState<string | null>(getState().selectedTailorId);
   const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
-  // Geolocation: re-anchor tailors around user, fallback to Nairobi.
+  // Geolocation: re-anchor tailors around user, fallback to Nairobi CBD.
   useEffect(() => {
     const apply = (lng: number, lat: number) => {
       setUserLocation({ lng, lat });
-      setTailors(
-        TAILORS.map((t, i) => {
-          const angle = (i / TAILORS.length) * Math.PI * 2;
-          const r = 0.005 + i * 0.003;
-          return { ...t, lng: lng + Math.cos(angle) * r, lat: lat + Math.sin(angle) * r };
-        })
-      );
+      const anchored = TAILORS.map((t, i) => {
+        const angle = (i / TAILORS.length) * Math.PI * 2;
+        const r = 0.005 + i * 0.003;
+        return { ...t, lng: lng + Math.cos(angle) * r, lat: lat + Math.sin(angle) * r };
+      });
+      setTailors(anchored);
+
+      if (nearest) {
+        let best = anchored[0];
+        let bestD = Infinity;
+        for (const t of anchored) {
+          const dx = t.lng - lng;
+          const dy = t.lat - lat;
+          const d = dx * dx + dy * dy;
+          if (d < bestD) {
+            bestD = d;
+            best = t;
+          }
+        }
+        setSelectedId(best.id);
+        setTimeout(() => {
+          cardRefs.current[best.id]?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }, 300);
+      }
     };
 
     if (!navigator.geolocation) {
-      apply(36.8219, -1.2921);
+      apply(36.8219, -1.2864);
       return;
     }
     navigator.geolocation.getCurrentPosition(
       (pos) => apply(pos.coords.longitude, pos.coords.latitude),
-      () => apply(36.8219, -1.2921),
+      () => apply(36.8219, -1.2864),
       { enableHighAccuracy: true, timeout: 8000 }
     );
-  }, []);
+  }, [nearest]);
 
   const handleMarkerSelect = useCallback((id: string) => {
     setSelectedId(id);
