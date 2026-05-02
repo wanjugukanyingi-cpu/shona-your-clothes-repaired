@@ -1,8 +1,8 @@
 import { createFileRoute, useNavigate, redirect } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { MobileFrame } from "@/components/MobileFrame";
-import { CheckCircle2 } from "lucide-react";
-import { getState } from "@/lib/prototype-store";
+import { CheckCircle2, Package } from "lucide-react";
+import { getState, TAILORS, setState } from "@/lib/prototype-store";
 
 export const Route = createFileRoute("/confirmation")({
   beforeLoad: () => {
@@ -17,11 +17,25 @@ export const Route = createFileRoute("/confirmation")({
 function Confirmation() {
   const navigate = useNavigate();
   const s = getState();
+  const tailor = TAILORS.find((t) => t.id === s.selectedTailorId);
+  const pickupDate = s.date ? new Date(s.date) : null;
+
+  const reset = () => {
+    setState({
+      selectedTailorId: null,
+      photoDataUrl: null,
+      issue: null,
+      description: "",
+      date: null,
+      timeSlot: null,
+      orderId: null,
+    });
+  };
 
   return (
     <MobileFrame>
       <div className="flex min-h-[100dvh] flex-col px-6 pt-12 pb-8">
-        <div className="flex-1 flex flex-col items-center justify-center text-center animate-fade-in">
+        <div className="flex-1 flex flex-col items-center text-center animate-fade-in">
           <div className="h-24 w-24 rounded-full bg-primary/10 flex items-center justify-center mb-6">
             <CheckCircle2 className="h-12 w-12 text-primary" />
           </div>
@@ -30,16 +44,63 @@ function Confirmation() {
             We'll pick up your item at the scheduled time.
           </p>
 
-          <div className="mt-8 rounded-2xl bg-secondary px-6 py-4">
+          <div className="mt-6 w-full rounded-2xl bg-secondary px-6 py-4 text-center">
             <div className="text-xs uppercase tracking-wide text-muted-foreground">Order ID</div>
             <div className="text-2xl font-bold tracking-tight mt-1">{s.orderId}</div>
           </div>
+
+          <div className="mt-4 w-full rounded-2xl bg-card border border-border p-5 text-left" style={{ boxShadow: "var(--shadow-card)" }}>
+            <div className="flex items-center gap-2 text-sm font-semibold mb-3">
+              <Package className="h-4 w-4 text-primary" />
+              Order summary
+            </div>
+            <SummaryRow label="Tailor" value={tailor?.name ?? "—"} />
+            <SummaryRow label="Service" value={s.issue ?? "—"} />
+            {pickupDate && (
+              <SummaryRow
+                label="Pickup"
+                value={pickupDate.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}
+              />
+            )}
+            {s.timeSlot && (
+              <SummaryRow label="Time slot" value={s.timeSlot.charAt(0).toUpperCase() + s.timeSlot.slice(1)} />
+            )}
+          </div>
         </div>
 
-        <Button size="lg" className="h-14 rounded-2xl text-base" onClick={() => navigate({ to: "/tailors" })}>
-          Done
-        </Button>
+        <div className="mt-6 space-y-3">
+          <Button
+            size="lg"
+            className="w-full h-14 rounded-2xl text-base"
+            onClick={() => {
+              // Track order placeholder — keep state so user can revisit
+              navigate({ to: "/confirmation" });
+            }}
+          >
+            Track Order
+          </Button>
+          <Button
+            variant="outline"
+            size="lg"
+            className="w-full h-14 rounded-2xl text-base"
+            onClick={() => {
+              reset();
+              navigate({ to: "/tailors" });
+            }}
+          >
+            Back to Home
+          </Button>
+        </div>
       </div>
     </MobileFrame>
+  );
+}
+
+function SummaryRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-start justify-between gap-4 py-1.5">
+      <span className="text-sm text-muted-foreground">{label}</span>
+      <span className="text-sm font-medium text-right">{value}</span>
+    </div>
   );
 }

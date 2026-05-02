@@ -16,7 +16,15 @@ export const Route = createFileRoute("/item")({
   head: () => ({ meta: [{ title: "What needs fixing? — Shona" }] }),
 });
 
-const ISSUES = ["Tear", "Zip repair", "Resize", "Other"];
+const ISSUES = [
+  "Repair tear/hole",
+  "Replace zipper",
+  "Adjust size",
+  "Hem clothing",
+  "Fix seam",
+  "Button replacement",
+  "General alteration",
+];
 
 function Item() {
   const navigate = useNavigate();
@@ -37,7 +45,7 @@ function Item() {
 
   const cont = () => {
     setState({ photoDataUrl: photo, issue, description: desc });
-    navigate({ to: "/summary" });
+    navigate({ to: "/confirm-condition" });
   };
 
   return (
@@ -61,14 +69,14 @@ function Item() {
                 <Camera className="h-6 w-6 text-primary" />
               </div>
               <div className="text-sm font-medium">Upload photo of item</div>
-              <div className="text-xs text-muted-foreground">Tap to add a clear photo</div>
+              <div className="text-xs text-muted-foreground">Required — tap to add a clear photo</div>
             </>
           )}
         </button>
         <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onPhoto} />
 
         <div className="mt-6">
-          <div className="text-sm font-medium mb-3">What's the issue?</div>
+          <div className="text-sm font-medium mb-3">Service type</div>
           <div className="grid grid-cols-2 gap-3">
             {ISSUES.map((opt) => {
               const active = issue === opt;
@@ -76,11 +84,12 @@ function Item() {
                 <button
                   key={opt}
                   onClick={() => setIssue(opt)}
-                  className={`h-12 rounded-xl border text-sm font-medium transition-colors flex items-center justify-center gap-2 ${
+                  className={`min-h-12 px-3 py-2 rounded-xl border text-sm font-medium transition-colors flex items-center justify-center gap-2 text-center ${
                     active ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border"
                   }`}
                 >
-                  {active && <Check className="h-4 w-4" />} {opt}
+                  {active && <Check className="h-4 w-4 shrink-0" />}
+                  <span>{opt}</span>
                 </button>
               );
             })}
@@ -88,7 +97,7 @@ function Item() {
         </div>
 
         <div className="mt-6">
-          <div className="text-sm font-medium mb-2">Describe the issue</div>
+          <div className="text-sm font-medium mb-2">Describe the issue <span className="text-muted-foreground font-normal">(optional)</span></div>
           <Textarea
             value={desc}
             onChange={(e) => setDesc(e.target.value.slice(0, 500))}

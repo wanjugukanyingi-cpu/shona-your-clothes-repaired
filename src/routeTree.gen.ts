@@ -18,6 +18,7 @@ import { Route as MapViewRouteImport } from './routes/map-view'
 import { Route as LandingRouteImport } from './routes/landing'
 import { Route as ItemRouteImport } from './routes/item'
 import { Route as ConfirmationRouteImport } from './routes/confirmation'
+import { Route as ConfirmConditionRouteImport } from './routes/confirm-condition'
 import { Route as IndexRouteImport } from './routes/index'
 
 const WaitlistRoute = WaitlistRouteImport.update({
@@ -65,6 +66,11 @@ const ConfirmationRoute = ConfirmationRouteImport.update({
   path: '/confirmation',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConfirmConditionRoute = ConfirmConditionRouteImport.update({
+  id: '/confirm-condition',
+  path: '/confirm-condition',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -73,6 +79,7 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/confirm-condition': typeof ConfirmConditionRoute
   '/confirmation': typeof ConfirmationRoute
   '/item': typeof ItemRoute
   '/landing': typeof LandingRoute
@@ -85,6 +92,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/confirm-condition': typeof ConfirmConditionRoute
   '/confirmation': typeof ConfirmationRoute
   '/item': typeof ItemRoute
   '/landing': typeof LandingRoute
@@ -98,6 +106,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/confirm-condition': typeof ConfirmConditionRoute
   '/confirmation': typeof ConfirmationRoute
   '/item': typeof ItemRoute
   '/landing': typeof LandingRoute
@@ -112,6 +121,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/confirm-condition'
     | '/confirmation'
     | '/item'
     | '/landing'
@@ -124,6 +134,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/confirm-condition'
     | '/confirmation'
     | '/item'
     | '/landing'
@@ -136,6 +147,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/confirm-condition'
     | '/confirmation'
     | '/item'
     | '/landing'
@@ -149,6 +161,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ConfirmConditionRoute: typeof ConfirmConditionRoute
   ConfirmationRoute: typeof ConfirmationRoute
   ItemRoute: typeof ItemRoute
   LandingRoute: typeof LandingRoute
@@ -225,6 +238,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConfirmationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/confirm-condition': {
+      id: '/confirm-condition'
+      path: '/confirm-condition'
+      fullPath: '/confirm-condition'
+      preLoaderRoute: typeof ConfirmConditionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -237,6 +257,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ConfirmConditionRoute: ConfirmConditionRoute,
   ConfirmationRoute: ConfirmationRoute,
   ItemRoute: ItemRoute,
   LandingRoute: LandingRoute,

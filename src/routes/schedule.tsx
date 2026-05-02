@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate, redirect, Link } from "@tanstack/react-ro
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { MobileFrame } from "@/components/MobileFrame";
-import { ArrowLeft, Sun, Sunset, Moon } from "lucide-react";
+import { ArrowLeft, Sun, Sunset, Moon, Truck } from "lucide-react";
 import { getState, setState, generateOrderId } from "@/lib/prototype-store";
 
 export const Route = createFileRoute("/schedule")({
@@ -99,12 +99,31 @@ function Schedule() {
             );
           })}
         </div>
+
+        {(() => {
+          const pickup = new Date(date);
+          const delivery = new Date(pickup);
+          delivery.setDate(pickup.getDate() + 3);
+          return (
+            <div className="mt-6 flex items-center gap-3 rounded-2xl bg-secondary p-4">
+              <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                <Truck className="h-5 w-5" />
+              </div>
+              <div className="text-sm">
+                <div className="text-muted-foreground">Estimated delivery</div>
+                <div className="font-semibold">
+                  {delivery.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}
+                </div>
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       <div className="fixed inset-x-0 bottom-0">
         <div className="mobile-frame px-6 pb-6 pt-4 bg-gradient-to-t from-background via-background to-background/0">
           <Button size="lg" disabled={!slot} onClick={confirm} className="w-full h-14 rounded-2xl text-base">
-            Confirm Pickup
+            Confirm Booking
           </Button>
         </div>
       </div>
