@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate, redirect, Link } from "@tanstack/react-ro
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { MobileFrame } from "@/components/MobileFrame";
-import { ArrowLeft, Sun, Sunset, Moon } from "lucide-react";
+import { ArrowLeft, Sun, Sunset, Moon, Truck } from "lucide-react";
 import { getState, setState, generateOrderId } from "@/lib/prototype-store";
 
 export const Route = createFileRoute("/schedule")({
