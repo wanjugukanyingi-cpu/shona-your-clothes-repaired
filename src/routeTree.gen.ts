@@ -20,6 +20,12 @@ import { Route as ItemRouteImport } from './routes/item'
 import { Route as ConfirmationRouteImport } from './routes/confirmation'
 import { Route as ConfirmConditionRouteImport } from './routes/confirm-condition'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as OrdersIndexRouteImport } from './routes/orders.index'
+import { Route as ServicesZipRepairNairobiRouteImport } from './routes/services.zip-repair-nairobi'
+import { Route as ServicesSuitRepairNairobiRouteImport } from './routes/services.suit-repair-nairobi'
+import { Route as ServicesDressAlterationNairobiRouteImport } from './routes/services.dress-alteration-nairobi'
+import { Route as OrdersOrderIdRouteImport } from './routes/orders.$orderId'
+import { Route as OrdersOrderIdReportRouteImport } from './routes/orders.$orderId.report'
 
 const WaitlistRoute = WaitlistRouteImport.update({
   id: '/waitlist',
@@ -76,6 +82,39 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrdersIndexRoute = OrdersIndexRouteImport.update({
+  id: '/orders/',
+  path: '/orders/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesZipRepairNairobiRoute =
+  ServicesZipRepairNairobiRouteImport.update({
+    id: '/services/zip-repair-nairobi',
+    path: '/services/zip-repair-nairobi',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ServicesSuitRepairNairobiRoute =
+  ServicesSuitRepairNairobiRouteImport.update({
+    id: '/services/suit-repair-nairobi',
+    path: '/services/suit-repair-nairobi',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ServicesDressAlterationNairobiRoute =
+  ServicesDressAlterationNairobiRouteImport.update({
+    id: '/services/dress-alteration-nairobi',
+    path: '/services/dress-alteration-nairobi',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const OrdersOrderIdRoute = OrdersOrderIdRouteImport.update({
+  id: '/orders/$orderId',
+  path: '/orders/$orderId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrdersOrderIdReportRoute = OrdersOrderIdReportRouteImport.update({
+  id: '/report',
+  path: '/report',
+  getParentRoute: () => OrdersOrderIdRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -89,6 +128,12 @@ export interface FileRoutesByFullPath {
   '/summary': typeof SummaryRoute
   '/tailors': typeof TailorsRoute
   '/waitlist': typeof WaitlistRoute
+  '/orders/$orderId': typeof OrdersOrderIdRouteWithChildren
+  '/services/dress-alteration-nairobi': typeof ServicesDressAlterationNairobiRoute
+  '/services/suit-repair-nairobi': typeof ServicesSuitRepairNairobiRoute
+  '/services/zip-repair-nairobi': typeof ServicesZipRepairNairobiRoute
+  '/orders/': typeof OrdersIndexRoute
+  '/orders/$orderId/report': typeof OrdersOrderIdReportRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -102,6 +147,12 @@ export interface FileRoutesByTo {
   '/summary': typeof SummaryRoute
   '/tailors': typeof TailorsRoute
   '/waitlist': typeof WaitlistRoute
+  '/orders/$orderId': typeof OrdersOrderIdRouteWithChildren
+  '/services/dress-alteration-nairobi': typeof ServicesDressAlterationNairobiRoute
+  '/services/suit-repair-nairobi': typeof ServicesSuitRepairNairobiRoute
+  '/services/zip-repair-nairobi': typeof ServicesZipRepairNairobiRoute
+  '/orders': typeof OrdersIndexRoute
+  '/orders/$orderId/report': typeof OrdersOrderIdReportRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -116,6 +167,12 @@ export interface FileRoutesById {
   '/summary': typeof SummaryRoute
   '/tailors': typeof TailorsRoute
   '/waitlist': typeof WaitlistRoute
+  '/orders/$orderId': typeof OrdersOrderIdRouteWithChildren
+  '/services/dress-alteration-nairobi': typeof ServicesDressAlterationNairobiRoute
+  '/services/suit-repair-nairobi': typeof ServicesSuitRepairNairobiRoute
+  '/services/zip-repair-nairobi': typeof ServicesZipRepairNairobiRoute
+  '/orders/': typeof OrdersIndexRoute
+  '/orders/$orderId/report': typeof OrdersOrderIdReportRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -131,6 +188,12 @@ export interface FileRouteTypes {
     | '/summary'
     | '/tailors'
     | '/waitlist'
+    | '/orders/$orderId'
+    | '/services/dress-alteration-nairobi'
+    | '/services/suit-repair-nairobi'
+    | '/services/zip-repair-nairobi'
+    | '/orders/'
+    | '/orders/$orderId/report'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -144,6 +207,12 @@ export interface FileRouteTypes {
     | '/summary'
     | '/tailors'
     | '/waitlist'
+    | '/orders/$orderId'
+    | '/services/dress-alteration-nairobi'
+    | '/services/suit-repair-nairobi'
+    | '/services/zip-repair-nairobi'
+    | '/orders'
+    | '/orders/$orderId/report'
   id:
     | '__root__'
     | '/'
@@ -157,6 +226,12 @@ export interface FileRouteTypes {
     | '/summary'
     | '/tailors'
     | '/waitlist'
+    | '/orders/$orderId'
+    | '/services/dress-alteration-nairobi'
+    | '/services/suit-repair-nairobi'
+    | '/services/zip-repair-nairobi'
+    | '/orders/'
+    | '/orders/$orderId/report'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -171,6 +246,11 @@ export interface RootRouteChildren {
   SummaryRoute: typeof SummaryRoute
   TailorsRoute: typeof TailorsRoute
   WaitlistRoute: typeof WaitlistRoute
+  OrdersOrderIdRoute: typeof OrdersOrderIdRouteWithChildren
+  ServicesDressAlterationNairobiRoute: typeof ServicesDressAlterationNairobiRoute
+  ServicesSuitRepairNairobiRoute: typeof ServicesSuitRepairNairobiRoute
+  ServicesZipRepairNairobiRoute: typeof ServicesZipRepairNairobiRoute
+  OrdersIndexRoute: typeof OrdersIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -252,8 +332,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/orders/': {
+      id: '/orders/'
+      path: '/orders'
+      fullPath: '/orders/'
+      preLoaderRoute: typeof OrdersIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/zip-repair-nairobi': {
+      id: '/services/zip-repair-nairobi'
+      path: '/services/zip-repair-nairobi'
+      fullPath: '/services/zip-repair-nairobi'
+      preLoaderRoute: typeof ServicesZipRepairNairobiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/suit-repair-nairobi': {
+      id: '/services/suit-repair-nairobi'
+      path: '/services/suit-repair-nairobi'
+      fullPath: '/services/suit-repair-nairobi'
+      preLoaderRoute: typeof ServicesSuitRepairNairobiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/dress-alteration-nairobi': {
+      id: '/services/dress-alteration-nairobi'
+      path: '/services/dress-alteration-nairobi'
+      fullPath: '/services/dress-alteration-nairobi'
+      preLoaderRoute: typeof ServicesDressAlterationNairobiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/orders/$orderId': {
+      id: '/orders/$orderId'
+      path: '/orders/$orderId'
+      fullPath: '/orders/$orderId'
+      preLoaderRoute: typeof OrdersOrderIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/orders/$orderId/report': {
+      id: '/orders/$orderId/report'
+      path: '/report'
+      fullPath: '/orders/$orderId/report'
+      preLoaderRoute: typeof OrdersOrderIdReportRouteImport
+      parentRoute: typeof OrdersOrderIdRoute
+    }
   }
 }
+
+interface OrdersOrderIdRouteChildren {
+  OrdersOrderIdReportRoute: typeof OrdersOrderIdReportRoute
+}
+
+const OrdersOrderIdRouteChildren: OrdersOrderIdRouteChildren = {
+  OrdersOrderIdReportRoute: OrdersOrderIdReportRoute,
+}
+
+const OrdersOrderIdRouteWithChildren = OrdersOrderIdRoute._addFileChildren(
+  OrdersOrderIdRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -267,6 +401,11 @@ const rootRouteChildren: RootRouteChildren = {
   SummaryRoute: SummaryRoute,
   TailorsRoute: TailorsRoute,
   WaitlistRoute: WaitlistRoute,
+  OrdersOrderIdRoute: OrdersOrderIdRouteWithChildren,
+  ServicesDressAlterationNairobiRoute: ServicesDressAlterationNairobiRoute,
+  ServicesSuitRepairNairobiRoute: ServicesSuitRepairNairobiRoute,
+  ServicesZipRepairNairobiRoute: ServicesZipRepairNairobiRoute,
+  OrdersIndexRoute: OrdersIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

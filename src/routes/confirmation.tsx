@@ -72,10 +72,7 @@ function Confirmation() {
           <Button
             size="lg"
             className="w-full h-14 rounded-2xl text-base"
-            onClick={() => {
-              // Track order placeholder — keep state so user can revisit
-              navigate({ to: "/confirmation" });
-            }}
+            onClick={() => navigate({ to: "/orders/$orderId", params: { orderId: s.orderId! } })}
           >
             Track Order
           </Button>
