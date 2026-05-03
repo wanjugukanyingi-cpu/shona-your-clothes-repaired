@@ -1,7 +1,7 @@
-import { createFileRoute, useNavigate, redirect } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, redirect, Link } from "@tanstack/react-router";
 import { MobileFrame } from "@/components/MobileFrame";
 import { Button } from "@/components/ui/button";
-import { MapPin, Navigation } from "lucide-react";
+import { MapPin, Navigation, Package } from "lucide-react";
 import { getState } from "@/lib/prototype-store";
 
 export const Route = createFileRoute("/tailors")({
@@ -18,7 +18,15 @@ function Tailors() {
   return (
     <MobileFrame>
       <div className="flex min-h-[100dvh] flex-col px-6 pt-12 pb-8">
-        <h1 className="text-3xl font-bold tracking-tight">Tailors Near You</h1>
+        <div className="flex items-center justify-between">
+          <h1 className="text-3xl font-bold tracking-tight">Tailors Near You</h1>
+          <Link
+            to="/orders"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary"
+          >
+            <Package className="h-4 w-4" /> Orders
+          </Link>
+        </div>
 
         <div className="flex-1 flex flex-col items-center justify-center gap-6">
           <button
