@@ -6,6 +6,7 @@ import { getState, TAILORS, setState } from "@/lib/prototype-store";
 
 export const Route = createFileRoute("/confirmation")({
   beforeLoad: () => {
+    if (typeof window === "undefined") return;
     const s = getState();
     if (!s.waitlistJoined) throw redirect({ to: "/landing" });
     if (!s.orderId) throw redirect({ to: "/tailors" });

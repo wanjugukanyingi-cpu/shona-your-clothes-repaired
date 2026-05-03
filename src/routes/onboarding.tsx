@@ -7,6 +7,7 @@ import { getState } from "@/lib/prototype-store";
 
 export const Route = createFileRoute("/onboarding")({
   beforeLoad: () => {
+    if (typeof window === "undefined") return;
     if (!getState().waitlistJoined) throw redirect({ to: "/landing" });
   },
   component: Onboarding,

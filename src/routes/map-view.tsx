@@ -8,6 +8,7 @@ import { getState, setState, TAILORS, type Tailor } from "@/lib/prototype-store"
 
 export const Route = createFileRoute("/map-view")({
   beforeLoad: () => {
+    if (typeof window === "undefined") return;
     if (!getState().waitlistJoined) throw redirect({ to: "/landing" });
   },
   validateSearch: (search: Record<string, unknown>) => ({
