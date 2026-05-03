@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { MobileFrame } from "@/components/MobileFrame";
 import { ArrowLeft, Sun, Sunset, Moon, Truck } from "lucide-react";
-import { getState, setState, generateOrderId } from "@/lib/prototype-store";
+import { getState, setState, commitOrder } from "@/lib/prototype-store";
 
 export const Route = createFileRoute("/schedule")({
   beforeLoad: () => {
@@ -40,8 +40,9 @@ function Schedule() {
 
   const confirm = () => {
     if (!slot) return;
-    setState({ date, timeSlot: slot, orderId: generateOrderId() });
-    navigate({ to: "/confirmation" });
+    setState({ date, timeSlot: slot });
+    const order = commitOrder();
+    if (order) navigate({ to: "/confirmation" });
   };
 
   return (
