@@ -113,7 +113,9 @@ export function setState(patch: Partial<State>) {
 }
 export function subscribe(l: Listener) {
   listeners.add(l);
-  return () => listeners.delete(l);
+  return () => {
+    listeners.delete(l);
+  };
 }
 
 export function generateOrderId() {

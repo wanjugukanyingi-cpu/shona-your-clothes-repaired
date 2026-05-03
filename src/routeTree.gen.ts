@@ -20,6 +20,9 @@ import { Route as ItemRouteImport } from './routes/item'
 import { Route as ConfirmationRouteImport } from './routes/confirmation'
 import { Route as ConfirmConditionRouteImport } from './routes/confirm-condition'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as OrdersIndexRouteImport } from './routes/orders.index'
+import { Route as OrdersOrderIdRouteImport } from './routes/orders.$orderId'
+import { Route as OrdersOrderIdReportRouteImport } from './routes/orders.$orderId.report'
 
 const WaitlistRoute = WaitlistRouteImport.update({
   id: '/waitlist',
@@ -76,6 +79,21 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrdersIndexRoute = OrdersIndexRouteImport.update({
+  id: '/orders/',
+  path: '/orders/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrdersOrderIdRoute = OrdersOrderIdRouteImport.update({
+  id: '/orders/$orderId',
+  path: '/orders/$orderId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrdersOrderIdReportRoute = OrdersOrderIdReportRouteImport.update({
+  id: '/report',
+  path: '/report',
+  getParentRoute: () => OrdersOrderIdRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -89,6 +107,9 @@ export interface FileRoutesByFullPath {
   '/summary': typeof SummaryRoute
   '/tailors': typeof TailorsRoute
   '/waitlist': typeof WaitlistRoute
+  '/orders/$orderId': typeof OrdersOrderIdRouteWithChildren
+  '/orders/': typeof OrdersIndexRoute
+  '/orders/$orderId/report': typeof OrdersOrderIdReportRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -102,6 +123,9 @@ export interface FileRoutesByTo {
   '/summary': typeof SummaryRoute
   '/tailors': typeof TailorsRoute
   '/waitlist': typeof WaitlistRoute
+  '/orders/$orderId': typeof OrdersOrderIdRouteWithChildren
+  '/orders': typeof OrdersIndexRoute
+  '/orders/$orderId/report': typeof OrdersOrderIdReportRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -116,6 +140,9 @@ export interface FileRoutesById {
   '/summary': typeof SummaryRoute
   '/tailors': typeof TailorsRoute
   '/waitlist': typeof WaitlistRoute
+  '/orders/$orderId': typeof OrdersOrderIdRouteWithChildren
+  '/orders/': typeof OrdersIndexRoute
+  '/orders/$orderId/report': typeof OrdersOrderIdReportRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -131,6 +158,9 @@ export interface FileRouteTypes {
     | '/summary'
     | '/tailors'
     | '/waitlist'
+    | '/orders/$orderId'
+    | '/orders/'
+    | '/orders/$orderId/report'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -144,6 +174,9 @@ export interface FileRouteTypes {
     | '/summary'
     | '/tailors'
     | '/waitlist'
+    | '/orders/$orderId'
+    | '/orders'
+    | '/orders/$orderId/report'
   id:
     | '__root__'
     | '/'
@@ -157,6 +190,9 @@ export interface FileRouteTypes {
     | '/summary'
     | '/tailors'
     | '/waitlist'
+    | '/orders/$orderId'
+    | '/orders/'
+    | '/orders/$orderId/report'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -171,6 +207,8 @@ export interface RootRouteChildren {
   SummaryRoute: typeof SummaryRoute
   TailorsRoute: typeof TailorsRoute
   WaitlistRoute: typeof WaitlistRoute
+  OrdersOrderIdRoute: typeof OrdersOrderIdRouteWithChildren
+  OrdersIndexRoute: typeof OrdersIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -252,8 +290,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/orders/': {
+      id: '/orders/'
+      path: '/orders'
+      fullPath: '/orders/'
+      preLoaderRoute: typeof OrdersIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/orders/$orderId': {
+      id: '/orders/$orderId'
+      path: '/orders/$orderId'
+      fullPath: '/orders/$orderId'
+      preLoaderRoute: typeof OrdersOrderIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/orders/$orderId/report': {
+      id: '/orders/$orderId/report'
+      path: '/report'
+      fullPath: '/orders/$orderId/report'
+      preLoaderRoute: typeof OrdersOrderIdReportRouteImport
+      parentRoute: typeof OrdersOrderIdRoute
+    }
   }
 }
+
+interface OrdersOrderIdRouteChildren {
+  OrdersOrderIdReportRoute: typeof OrdersOrderIdReportRoute
+}
+
+const OrdersOrderIdRouteChildren: OrdersOrderIdRouteChildren = {
+  OrdersOrderIdReportRoute: OrdersOrderIdReportRoute,
+}
+
+const OrdersOrderIdRouteWithChildren = OrdersOrderIdRoute._addFileChildren(
+  OrdersOrderIdRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -267,6 +338,8 @@ const rootRouteChildren: RootRouteChildren = {
   SummaryRoute: SummaryRoute,
   TailorsRoute: TailorsRoute,
   WaitlistRoute: WaitlistRoute,
+  OrdersOrderIdRoute: OrdersOrderIdRouteWithChildren,
+  OrdersIndexRoute: OrdersIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
