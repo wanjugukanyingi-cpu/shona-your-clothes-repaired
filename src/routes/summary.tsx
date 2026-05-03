@@ -12,6 +12,7 @@ import { getState, TAILORS } from "@/lib/prototype-store";
 
 export const Route = createFileRoute("/summary")({
   beforeLoad: () => {
+    if (typeof window === "undefined") return;
     const s = getState();
     if (!s.waitlistJoined) throw redirect({ to: "/landing" });
     if (!s.issue) throw redirect({ to: "/item" });
