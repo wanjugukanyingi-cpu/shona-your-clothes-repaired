@@ -38,13 +38,22 @@ export type Complaint = {
   submittedAt: string;
 };
 
+export type Measurements = {
+  chest?: string;
+  waist?: string;
+  length?: string;
+  sleeve?: string;
+};
+
 export type Order = {
   id: string;
   tailorId: string;
-  issue: string;
+  issues: string[];
   description: string;
+  measurements: Measurements;
   photoDataUrl: string | null;
-  date: string | null;
+  pickupDate: string | null;
+  deliveryDate: string | null;
   timeSlot: string | null;
   repairCost: number;
   deliveryFee: number;
@@ -58,23 +67,27 @@ export type State = {
   waitlistJoined: boolean;
   selectedTailorId: string | null;
   photoDataUrl: string | null;
-  issue: string | null;
+  issues: string[];
   description: string;
-  date: string | null;
+  measurements: Measurements;
+  pickupDate: string | null;
+  deliveryDate: string | null;
   timeSlot: string | null;
   orderId: string | null;
   orders: Order[];
 };
 
-const STORAGE_KEY = "shona.proto.v1";
+const STORAGE_KEY = "shona.proto.v2";
 
 const defaultState: State = {
   waitlistJoined: false,
   selectedTailorId: null,
   photoDataUrl: null,
-  issue: null,
+  issues: [],
   description: "",
-  date: null,
+  measurements: {},
+  pickupDate: null,
+  deliveryDate: null,
   timeSlot: null,
   orderId: null,
   orders: [],
@@ -122,17 +135,30 @@ export function generateOrderId() {
   return "SH-" + Math.floor(10000 + Math.random() * 90000);
 }
 
-export function priceForIssue(issue: string | null) {
+export const ISSUE_OPTIONS = [
+  "Zip repair",
+  "Tear/hole",
+  "Button replacement",
+  "Seam stitching",
+  "Minor resizing",
+  "Hemming",
+];
+
+export function priceForIssue(issue: string) {
   switch (issue) {
-    case "Repair tear/hole": return 350;
-    case "Replace zipper": return 450;
-    case "Adjust size": return 600;
-    case "Hem clothing": return 300;
-    case "Fix seam": return 300;
+    case "Zip repair": return 450;
+    case "Tear/hole": return 350;
     case "Button replacement": return 200;
-    case "General alteration": return 500;
-    default: return 400;
+    case "Seam stitching": return 300;
+    case "Minor resizing": return 600;
+    case "Hemming": return 300;
+    default: return 350;
   }
+}
+
+export function priceForIssues(issues: string[]) {
+  if (!issues.length) return 0;
+  return issues.reduce((sum, i) => sum + priceForIssue(i), 0);
 }
 
 export function deliveryFor(distanceKm: number) {
@@ -141,17 +167,19 @@ export function deliveryFor(distanceKm: number) {
 
 export function commitOrder(): Order | null {
   const tailor = TAILORS.find((t) => t.id === state.selectedTailorId);
-  if (!tailor || !state.issue) return null;
-  const repair = priceForIssue(state.issue);
+  if (!tailor || state.issues.length === 0) return null;
+  const repair = priceForIssues(state.issues);
   const delivery = deliveryFor(tailor.distanceKm);
   const id = generateOrderId();
   const order: Order = {
     id,
     tailorId: tailor.id,
-    issue: state.issue,
+    issues: state.issues,
     description: state.description,
+    measurements: state.measurements,
     photoDataUrl: state.photoDataUrl,
-    date: state.date,
+    pickupDate: state.pickupDate,
+    deliveryDate: state.deliveryDate,
     timeSlot: state.timeSlot,
     repairCost: repair,
     deliveryFee: delivery,

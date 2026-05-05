@@ -1,52 +1,46 @@
 import { createFileRoute, useNavigate, redirect, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { MobileFrame } from "@/components/MobileFrame";
-import { ArrowLeft, ShieldCheck, Clock, Star, MapPin, Check, X } from "lucide-react";
+import { ArrowLeft, ShieldCheck, Clock, Star, MapPin, Check, X, CalendarDays } from "lucide-react";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { getState, TAILORS } from "@/lib/prototype-store";
+import { getState, TAILORS, priceForIssues, deliveryFor, commitOrder } from "@/lib/prototype-store";
 
 export const Route = createFileRoute("/summary")({
   beforeLoad: () => {
     if (typeof window === "undefined") return;
     const s = getState();
     if (!s.waitlistJoined) throw redirect({ to: "/landing" });
-    if (!s.issue) throw redirect({ to: "/item" });
+    if (!s.issues || s.issues.length === 0) throw redirect({ to: "/item" });
+    if (!s.pickupDate || !s.deliveryDate || !s.timeSlot) throw redirect({ to: "/schedule" });
   },
   component: Summary,
   head: () => ({ meta: [{ title: "Order summary — Shona" }] }),
 });
 
-function priceForIssue(issue: string | null) {
-  switch (issue) {
-    case "Repair tear/hole": return 350;
-    case "Replace zipper": return 450;
-    case "Adjust size": return 600;
-    case "Hem clothing": return 300;
-    case "Fix seam": return 300;
-    case "Button replacement": return 200;
-    case "General alteration": return 500;
-    default: return 400;
-  }
-}
-
 function Summary() {
   const navigate = useNavigate();
   const s = getState();
   const tailor = TAILORS.find((t) => t.id === s.selectedTailorId);
-  const repair = priceForIssue(s.issue);
-  // Location-based delivery placeholder: scales with distance
-  const delivery = tailor ? Math.max(150, Math.round(tailor.distanceKm * 150)) : 200;
+  const repair = priceForIssues(s.issues);
+  const delivery = tailor ? deliveryFor(tailor.distanceKm) : 200;
   const total = repair + delivery;
+  const pickupDate = s.pickupDate ? new Date(s.pickupDate) : null;
+  const deliveryDate = s.deliveryDate ? new Date(s.deliveryDate) : null;
+
+  const confirm = () => {
+    const order = commitOrder();
+    if (order) navigate({ to: "/confirmation" });
+  };
 
   return (
     <MobileFrame>
       <div className="flex min-h-[100dvh] flex-col px-6 pt-12 pb-28">
-        <Link to="/confirm-condition" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground">
+        <Link to="/schedule" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground">
           <ArrowLeft className="h-4 w-4" /> Back
         </Link>
         <h1 className="text-3xl font-bold tracking-tight">Order summary</h1>
@@ -68,9 +62,53 @@ function Summary() {
           </div>
         )}
 
+        {s.photoDataUrl && (
+          <div className="mt-4 rounded-2xl overflow-hidden border border-border">
+            <img src={s.photoDataUrl} alt="Item" className="w-full aspect-[4/3] object-cover" />
+          </div>
+        )}
+
+        <div className="mt-4 rounded-2xl bg-card border border-border p-5 space-y-3" style={{ boxShadow: "var(--shadow-card)" }}>
+          <div>
+            <div className="text-xs uppercase tracking-wide text-muted-foreground mb-2">Issues</div>
+            <div className="flex flex-wrap gap-2">
+              {s.issues.map((i) => (
+                <span key={i} className="px-2.5 py-1 rounded-full bg-secondary text-xs font-medium">
+                  {i}
+                </span>
+              ))}
+            </div>
+          </div>
+          {s.description && (
+            <div>
+              <div className="text-xs uppercase tracking-wide text-muted-foreground mb-1">Description</div>
+              <div className="text-sm">{s.description}</div>
+            </div>
+          )}
+        </div>
+
         <div className="mt-4 rounded-2xl bg-card border border-border p-5" style={{ boxShadow: "var(--shadow-card)" }}>
-          <Row label="Service" value={s.issue ?? "—"} />
-          <div className="my-3 h-px bg-border" />
+          <div className="flex items-center gap-2 text-sm font-semibold mb-3">
+            <CalendarDays className="h-4 w-4 text-primary" /> Schedule
+          </div>
+          {pickupDate && (
+            <Row label="Pickup" value={pickupDate.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })} />
+          )}
+          {deliveryDate && (
+            <>
+              <div className="my-2 h-px bg-border" />
+              <Row label="Delivery" value={deliveryDate.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })} />
+            </>
+          )}
+          {s.timeSlot && (
+            <>
+              <div className="my-2 h-px bg-border" />
+              <Row label="Time slot" value={s.timeSlot.charAt(0).toUpperCase() + s.timeSlot.slice(1)} />
+            </>
+          )}
+        </div>
+
+        <div className="mt-4 rounded-2xl bg-card border border-border p-5" style={{ boxShadow: "var(--shadow-card)" }}>
           <Row label="Repair cost" value={`KES ${repair}`} />
           <div className="my-3 h-px bg-border" />
           <Row label="Delivery fee" value={`KES ${delivery}`} />
@@ -120,8 +158,8 @@ function Summary() {
 
       <div className="fixed inset-x-0 bottom-0">
         <div className="mobile-frame px-6 pb-6 pt-4 bg-gradient-to-t from-background via-background to-background/0">
-          <Button size="lg" onClick={() => navigate({ to: "/schedule" })} className="w-full h-14 rounded-2xl text-base">
-            Schedule Pickup
+          <Button size="lg" onClick={confirm} className="w-full h-14 rounded-2xl text-base">
+            Confirm Booking
           </Button>
         </div>
       </div>
