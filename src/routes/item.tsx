@@ -133,7 +133,7 @@ function Item() {
       </div>
 
       <div className="fixed inset-x-0 bottom-0">
-        <div className="mobile-frame px-6 pb-6 pt-4 bg-gradient-to-t from-background via-background to-background/0">
+        <div className="mobile-bottom-bar px-6 pb-6 pt-4 bg-gradient-to-t from-background via-background to-background/0">
           <Button size="lg" disabled={!canContinue} onClick={cont} className="w-full h-14 rounded-2xl text-base">
             Continue to Scheduling
           </Button>

@@ -103,6 +103,10 @@
   position: relative;
   overflow-x: hidden;
 }
+.mobile-bottom-bar {
+  max-width: 430px;
+  margin: 0 auto;
+}
 
 @keyframes fade-in {
   from { opacity: 0; transform: translateY(8px); }
