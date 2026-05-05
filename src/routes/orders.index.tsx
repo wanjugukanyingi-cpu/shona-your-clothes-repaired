@@ -59,7 +59,7 @@ function OrdersList() {
                     {tailor?.initials ?? "??"}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="font-semibold truncate">{o.issue}</div>
+                    <div className="font-semibold truncate">{o.issues.join(", ")}</div>
                     <div className="text-xs text-muted-foreground mt-0.5">
                       {o.id} · {STATUS_LABEL[o.status]}
                     </div>
