@@ -58,7 +58,7 @@ function OrderDetail() {
         </Link>
 
         <h1 className="text-2xl font-bold tracking-tight">Order {order.id}</h1>
-        <p className="text-sm text-muted-foreground mt-1">{order.issue}</p>
+        <p className="text-sm text-muted-foreground mt-1">{order.issues.join(", ")}</p>
 
         {isReview && (
           <div className="mt-4 flex items-start gap-3 rounded-2xl bg-amber-100 text-amber-900 p-4">

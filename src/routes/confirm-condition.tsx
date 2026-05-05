@@ -12,7 +12,7 @@ export const Route = createFileRoute("/confirm-condition")({
     const s = getState();
     if (!s.waitlistJoined) throw redirect({ to: "/landing" });
     if (!s.selectedTailorId) throw redirect({ to: "/tailors" });
-    if (!s.issue || !s.photoDataUrl) throw redirect({ to: "/item" });
+    if (s.issues.length === 0 || !s.photoDataUrl) throw redirect({ to: "/item" });
   },
   component: ConfirmCondition,
   head: () => ({ meta: [{ title: "Confirm item condition — Shona" }] }),
