@@ -19,15 +19,17 @@ function Confirmation() {
   const navigate = useNavigate();
   const s = getState();
   const tailor = TAILORS.find((t) => t.id === s.selectedTailorId);
-  const pickupDate = s.date ? new Date(s.date) : null;
+  const pickupDate = s.pickupDate ? new Date(s.pickupDate) : null;
 
   const reset = () => {
     setState({
       selectedTailorId: null,
       photoDataUrl: null,
-      issue: null,
+      issues: [],
       description: "",
-      date: null,
+      measurements: {},
+      pickupDate: null,
+      deliveryDate: null,
       timeSlot: null,
       orderId: null,
     });
@@ -56,7 +58,7 @@ function Confirmation() {
               Order summary
             </div>
             <SummaryRow label="Tailor" value={tailor?.name ?? "—"} />
-            <SummaryRow label="Service" value={s.issue ?? "—"} />
+            <SummaryRow label="Service" value={s.issues.join(", ") || "—"} />
             {pickupDate && (
               <SummaryRow
                 label="Pickup"
