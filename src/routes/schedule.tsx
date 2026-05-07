@@ -14,7 +14,7 @@ export const Route = createFileRoute("/schedule")({
     if (typeof window === "undefined") return;
     const s = getState();
     if (!s.waitlistJoined) throw redirect({ to: "/landing" });
-    if (!s.issues || s.issues.length === 0) throw redirect({ to: "/item" });
+    if (!s.garments || s.garments.length === 0) throw redirect({ to: "/item" });
   },
   component: Schedule,
   head: () => ({ meta: [{ title: "Scheduling — Shona" }] }),
