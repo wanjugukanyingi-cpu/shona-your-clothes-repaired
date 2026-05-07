@@ -61,7 +61,7 @@ function Schedule() {
   return (
     <MobileFrame>
       <div className="flex min-h-[100dvh] flex-col px-6 pt-12 pb-28">
-        <Link to="/item" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground">
+        <Link to="/batch-review" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground">
           <ArrowLeft className="h-4 w-4" /> Back
         </Link>
         <h1 className="text-3xl font-bold tracking-tight">Scheduling</h1>
