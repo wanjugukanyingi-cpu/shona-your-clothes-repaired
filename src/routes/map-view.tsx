@@ -73,7 +73,21 @@ function MapView() {
   }, []);
 
   const selectTailor = (id: string) => {
-    setState({ selectedTailorId: id });
+    const prev = getState();
+    // Reset batch when switching tailor (single pickup per tailor).
+    const reset = prev.selectedTailorId !== id;
+    setState({
+      selectedTailorId: id,
+      ...(reset
+        ? {
+            garments: [],
+            draftPhoto: null,
+            draftIssue: "",
+            draftLocation: "",
+            draftNotes: "",
+          }
+        : {}),
+    });
     navigate({ to: "/item" });
   };
 
