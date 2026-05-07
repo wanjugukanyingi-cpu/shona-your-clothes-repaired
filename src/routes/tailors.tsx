@@ -10,7 +10,7 @@ export const Route = createFileRoute("/tailors")({
     if (!getState().waitlistJoined) throw redirect({ to: "/landing" });
   },
   component: Tailors,
-  head: () => ({ meta: [{ title: "Tailors Near You — Shona" }] }),
+  head: () => ({ meta: [{ title: "Tailors Available For Your Pickup — Shona" }] }),
 });
 
 function Tailors() {
@@ -20,26 +20,27 @@ function Tailors() {
     <MobileFrame>
       <div className="flex min-h-[100dvh] flex-col px-6 pt-12 pb-8">
         <div className="flex items-center justify-between">
-          <h1 className="text-3xl font-bold tracking-tight">Tailors Near You</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Tailors Available For Your Pickup</h1>
           <Link
             to="/orders"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary shrink-0 ml-3"
           >
             <Package className="h-4 w-4" /> Orders
           </Link>
         </div>
+        <p className="mt-2 text-sm text-muted-foreground">A small, curated network of verified tailors near you.</p>
 
         <div className="flex-1 flex flex-col items-center justify-center gap-6">
           <button
             type="button"
             onClick={() => navigate({ to: "/map-view", search: { nearest: undefined } })}
-            aria-label="Tap to find tailors near you"
+            aria-label="Find verified tailors near you"
             className="group flex h-40 w-40 items-center justify-center rounded-full bg-primary/10 transition-transform active:scale-95 hover:bg-primary/15"
             style={{ boxShadow: "var(--shadow-soft)" }}
           >
             <MapPin className="h-20 w-20 text-primary" strokeWidth={1.75} />
           </button>
-          <p className="text-base font-medium text-foreground">Tap to find tailors near you</p>
+          <p className="text-base font-medium text-foreground">Find verified tailors near you</p>
         </div>
 
         <Button
@@ -47,7 +48,7 @@ function Tailors() {
           className="h-14 w-full rounded-2xl text-base font-semibold"
         >
           <Navigation className="h-5 w-5" />
-          Find Nearest Tailor
+          Match me with the nearest tailor
         </Button>
       </div>
     </MobileFrame>
