@@ -109,7 +109,6 @@ function Schedule() {
                   </div>
                   <div className="flex-1 text-left">
                     <div className="font-semibold">{s.label}</div>
-                    <div className="text-sm text-muted-foreground">{s.time}</div>
                   </div>
                 </button>
               );
