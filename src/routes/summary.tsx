@@ -8,25 +8,39 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { getState, TAILORS, priceForIssues, deliveryFor, commitOrder } from "@/lib/prototype-store";
+import {
+  getState,
+  TAILORS,
+  priceForGarments,
+  priceForIssue,
+  deliveryFor,
+  commitOrder,
+} from "@/lib/prototype-store";
 
 export const Route = createFileRoute("/summary")({
   beforeLoad: () => {
     if (typeof window === "undefined") return;
     const s = getState();
     if (!s.waitlistJoined) throw redirect({ to: "/landing" });
-    if (!s.issues || s.issues.length === 0) throw redirect({ to: "/item" });
+    if (!s.garments || s.garments.length === 0) throw redirect({ to: "/item" });
     if (!s.pickupDate || !s.deliveryDate || !s.timeSlot) throw redirect({ to: "/schedule" });
   },
   component: Summary,
   head: () => ({ meta: [{ title: "Order summary — Shona" }] }),
 });
 
+const SLOT_LABELS: Record<string, string> = {
+  "08:00": "8:00 AM – 8:30 AM",
+  "12:30": "12:30 PM – 1:00 PM",
+  "15:30": "3:30 PM – 4:00 PM",
+  "17:30": "5:30 PM – 6:00 PM",
+};
+
 function Summary() {
   const navigate = useNavigate();
   const s = getState();
   const tailor = TAILORS.find((t) => t.id === s.selectedTailorId);
-  const repair = priceForIssues(s.issues);
+  const repair = priceForGarments(s.garments);
   const delivery = tailor ? deliveryFor(tailor.distanceKm) : 200;
   const total = repair + delivery;
   const pickupDate = s.pickupDate ? new Date(s.pickupDate) : null;
@@ -47,7 +61,7 @@ function Summary() {
 
         {tailor && (
           <div className="mt-6 rounded-2xl bg-card border border-border p-5" style={{ boxShadow: "var(--shadow-card)" }}>
-            <div className="text-xs uppercase tracking-wide text-muted-foreground">Selected tailor</div>
+            <div className="text-xs uppercase tracking-wide text-muted-foreground">Verified tailor</div>
             <div className="mt-1 font-semibold text-lg">{tailor.name}</div>
             <div className="mt-1 flex items-center gap-3 text-sm text-muted-foreground">
               <span className="inline-flex items-center gap-1">
@@ -62,29 +76,24 @@ function Summary() {
           </div>
         )}
 
-        {s.photoDataUrl && (
-          <div className="mt-4 rounded-2xl overflow-hidden border border-border">
-            <img src={s.photoDataUrl} alt="Item" className="w-full aspect-[4/3] object-cover" />
+        <div className="mt-4 rounded-2xl bg-card border border-border p-5" style={{ boxShadow: "var(--shadow-card)" }}>
+          <div className="text-xs uppercase tracking-wide text-muted-foreground mb-3">
+            Garments ({s.garments.length})
           </div>
-        )}
-
-        <div className="mt-4 rounded-2xl bg-card border border-border p-5 space-y-3" style={{ boxShadow: "var(--shadow-card)" }}>
-          <div>
-            <div className="text-xs uppercase tracking-wide text-muted-foreground mb-2">Issues</div>
-            <div className="flex flex-wrap gap-2">
-              {s.issues.map((i) => (
-                <span key={i} className="px-2.5 py-1 rounded-full bg-secondary text-xs font-medium">
-                  {i}
-                </span>
-              ))}
-            </div>
+          <div className="space-y-3">
+            {s.garments.map((g, i) => (
+              <div key={g.id} className="flex items-center gap-3">
+                <img src={g.photoDataUrl} alt={`Garment ${i + 1}`} className="h-14 w-14 rounded-xl object-cover" />
+                <div className="flex-1 min-w-0">
+                  <div className="font-semibold text-sm truncate">{g.issue}</div>
+                  <div className="text-xs text-muted-foreground truncate">
+                    {g.location || "—"}{g.notes ? ` · ${g.notes}` : ""}
+                  </div>
+                </div>
+                <div className="text-sm font-semibold">KES {priceForIssue(g.issue)}</div>
+              </div>
+            ))}
           </div>
-          {s.description && (
-            <div>
-              <div className="text-xs uppercase tracking-wide text-muted-foreground mb-1">Description</div>
-              <div className="text-sm">{s.description}</div>
-            </div>
-          )}
         </div>
 
         <div className="mt-4 rounded-2xl bg-card border border-border p-5" style={{ boxShadow: "var(--shadow-card)" }}>
@@ -103,15 +112,15 @@ function Summary() {
           {s.timeSlot && (
             <>
               <div className="my-2 h-px bg-border" />
-              <Row label="Time slot" value={s.timeSlot.charAt(0).toUpperCase() + s.timeSlot.slice(1)} />
+              <Row label="Time slot" value={SLOT_LABELS[s.timeSlot] ?? s.timeSlot} />
             </>
           )}
         </div>
 
         <div className="mt-4 rounded-2xl bg-card border border-border p-5" style={{ boxShadow: "var(--shadow-card)" }}>
-          <Row label="Repair cost" value={`KES ${repair}`} />
+          <Row label={`Repair (${s.garments.length} ${s.garments.length === 1 ? "piece" : "pieces"})`} value={`KES ${repair}`} />
           <div className="my-3 h-px bg-border" />
-          <Row label="Delivery fee" value={`KES ${delivery}`} />
+          <Row label="Pickup & delivery" value={`KES ${delivery}`} />
           <div className="my-3 h-px bg-border" />
           <Row label="Total" value={`KES ${total}`} bold />
 
