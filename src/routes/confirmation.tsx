@@ -24,10 +24,11 @@ function Confirmation() {
   const reset = () => {
     setState({
       selectedTailorId: null,
-      photoDataUrl: null,
-      issues: [],
-      description: "",
-      measurements: {},
+      garments: [],
+      draftPhoto: null,
+      draftIssue: "",
+      draftLocation: "",
+      draftNotes: "",
       pickupDate: null,
       deliveryDate: null,
       timeSlot: null,
