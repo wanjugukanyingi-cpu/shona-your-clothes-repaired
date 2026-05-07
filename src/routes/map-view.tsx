@@ -133,7 +133,12 @@ function MapView() {
                     {t.initials}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="font-semibold truncate">{t.name}</div>
+                    <div className="flex items-center gap-1.5">
+                      <div className="font-semibold truncate">{t.name}</div>
+                      {t.verified && (
+                        <ShieldCheck className="h-3.5 w-3.5 text-primary shrink-0" aria-label="Verified" />
+                      )}
+                    </div>
                     <div className="mt-0.5 flex items-center gap-3 text-sm text-muted-foreground">
                       <span className="inline-flex items-center gap-1">
                         <Star className="h-3.5 w-3.5 fill-primary text-primary" />
