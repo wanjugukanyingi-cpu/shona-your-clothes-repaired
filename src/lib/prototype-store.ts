@@ -10,15 +10,18 @@ export type Tailor = {
   initials: string;
   lng: number;
   lat: number;
+  verified?: boolean;
+  yearsExperience?: number;
+  completedRepairs?: number;
 };
 
 export const TAILORS: Tailor[] = [
-  { id: "1", name: "Kenyatta Market Tailors", rating: 4.7, distanceKm: 1.1, initials: "KM", lng: 36.8186, lat: -1.2967 },
-  { id: "2", name: "Biashara Street Tailoring", rating: 4.6, distanceKm: 0.6, initials: "BS", lng: 36.8252, lat: -1.2841 },
-  { id: "3", name: "Nairobi Bespoke Tailors", rating: 4.8, distanceKm: 0.9, initials: "NB", lng: 36.8210, lat: -1.2864 },
-  { id: "4", name: "Tom Mboya Stitchworks", rating: 4.5, distanceKm: 1.3, initials: "TM", lng: 36.8275, lat: -1.2855 },
-  { id: "5", name: "Moi Avenue Custom Tailors", rating: 4.6, distanceKm: 0.8, initials: "MA", lng: 36.8240, lat: -1.2832 },
-  { id: "6", name: "Kimathi Street Designs", rating: 4.4, distanceKm: 1.0, initials: "KS", lng: 36.8222, lat: -1.2849 },
+  { id: "1", name: "Kenyatta Market Tailors", rating: 4.7, distanceKm: 1.1, initials: "KM", lng: 36.8186, lat: -1.2967, verified: true, yearsExperience: 12, completedRepairs: 480 },
+  { id: "2", name: "Biashara Street Tailoring", rating: 4.6, distanceKm: 0.6, initials: "BS", lng: 36.8252, lat: -1.2841, verified: true, yearsExperience: 8, completedRepairs: 312 },
+  { id: "3", name: "Nairobi Bespoke Tailors", rating: 4.8, distanceKm: 0.9, initials: "NB", lng: 36.8210, lat: -1.2864, verified: true, yearsExperience: 15, completedRepairs: 690 },
+  { id: "4", name: "Tom Mboya Stitchworks", rating: 4.5, distanceKm: 1.3, initials: "TM", lng: 36.8275, lat: -1.2855, verified: true, yearsExperience: 6, completedRepairs: 210 },
+  { id: "5", name: "Moi Avenue Custom Tailors", rating: 4.6, distanceKm: 0.8, initials: "MA", lng: 36.8240, lat: -1.2832, verified: true, yearsExperience: 10, completedRepairs: 405 },
+  { id: "6", name: "Kimathi Street Designs", rating: 4.4, distanceKm: 1.0, initials: "KS", lng: 36.8222, lat: -1.2849, verified: true, yearsExperience: 7, completedRepairs: 265 },
 ];
 
 export type OrderStatus =
@@ -38,19 +41,21 @@ export type Complaint = {
   submittedAt: string;
 };
 
-export type Measurements = {
-  chest?: string;
-  waist?: string;
-  length?: string;
-  sleeve?: string;
+export type Garment = {
+  id: string;
+  photoDataUrl: string;
+  issue: string;
+  location: string;
+  notes: string;
 };
 
 export type Order = {
   id: string;
   tailorId: string;
+  garments: Garment[];
+  // Derived/back-compat fields:
   issues: string[];
   description: string;
-  measurements: Measurements;
   photoDataUrl: string | null;
   pickupDate: string | null;
   deliveryDate: string | null;
@@ -66,10 +71,13 @@ export type Order = {
 export type State = {
   waitlistJoined: boolean;
   selectedTailorId: string | null;
-  photoDataUrl: string | null;
-  issues: string[];
-  description: string;
-  measurements: Measurements;
+  // Batch of garments to be picked up together:
+  garments: Garment[];
+  // Draft garment (the one currently being entered on /item):
+  draftPhoto: string | null;
+  draftIssue: string;
+  draftLocation: string;
+  draftNotes: string;
   pickupDate: string | null;
   deliveryDate: string | null;
   timeSlot: string | null;
@@ -77,15 +85,16 @@ export type State = {
   orders: Order[];
 };
 
-const STORAGE_KEY = "shona.proto.v2";
+const STORAGE_KEY = "shona.proto.v3";
 
 const defaultState: State = {
   waitlistJoined: false,
   selectedTailorId: null,
-  photoDataUrl: null,
-  issues: [],
-  description: "",
-  measurements: {},
+  garments: [],
+  draftPhoto: null,
+  draftIssue: "",
+  draftLocation: "",
+  draftNotes: "",
   pickupDate: null,
   deliveryDate: null,
   timeSlot: null,
@@ -136,24 +145,41 @@ export function generateOrderId() {
 }
 
 export const ISSUE_OPTIONS = [
+  "Hem adjustment",
+  "Torn seam",
   "Zip repair",
-  "Tear/hole",
+  "Too loose",
+  "Too tight",
+  "Restyling",
   "Button replacement",
-  "Seam stitching",
-  "Minor resizing",
-  "Hemming",
+  "Other",
+];
+
+export const LOCATION_OPTIONS = [
+  "Waist",
+  "Sleeve",
+  "Hem",
+  "Shoulder",
+  "Zip area",
+  "Back",
+  "Other",
 ];
 
 export function priceForIssue(issue: string) {
   switch (issue) {
+    case "Hem adjustment": return 300;
+    case "Torn seam": return 350;
     case "Zip repair": return 450;
-    case "Tear/hole": return 350;
+    case "Too loose": return 600;
+    case "Too tight": return 600;
+    case "Restyling": return 900;
     case "Button replacement": return 200;
-    case "Seam stitching": return 300;
-    case "Minor resizing": return 600;
-    case "Hemming": return 300;
-    default: return 350;
+    default: return 400;
   }
+}
+
+export function priceForGarments(garments: Garment[]) {
+  return garments.reduce((sum, g) => sum + priceForIssue(g.issue), 0);
 }
 
 export function priceForIssues(issues: string[]) {
@@ -162,22 +188,55 @@ export function priceForIssues(issues: string[]) {
 }
 
 export function deliveryFor(distanceKm: number) {
+  // One pickup serves the whole batch — flat-ish fee.
   return Math.max(150, Math.round(distanceKm * 150));
+}
+
+export function clearDraftGarment() {
+  setState({
+    draftPhoto: null,
+    draftIssue: "",
+    draftLocation: "",
+    draftNotes: "",
+  });
+}
+
+export function commitDraftGarment(): Garment | null {
+  if (!state.draftPhoto || !state.draftIssue) return null;
+  const g: Garment = {
+    id: "g-" + Math.random().toString(36).slice(2, 8),
+    photoDataUrl: state.draftPhoto,
+    issue: state.draftIssue,
+    location: state.draftLocation,
+    notes: state.draftNotes,
+  };
+  setState({
+    garments: [...state.garments, g],
+    draftPhoto: null,
+    draftIssue: "",
+    draftLocation: "",
+    draftNotes: "",
+  });
+  return g;
+}
+
+export function removeGarment(id: string) {
+  setState({ garments: state.garments.filter((g) => g.id !== id) });
 }
 
 export function commitOrder(): Order | null {
   const tailor = TAILORS.find((t) => t.id === state.selectedTailorId);
-  if (!tailor || state.issues.length === 0) return null;
-  const repair = priceForIssues(state.issues);
+  if (!tailor || state.garments.length === 0) return null;
+  const repair = priceForGarments(state.garments);
   const delivery = deliveryFor(tailor.distanceKm);
   const id = generateOrderId();
   const order: Order = {
     id,
     tailorId: tailor.id,
-    issues: state.issues,
-    description: state.description,
-    measurements: state.measurements,
-    photoDataUrl: state.photoDataUrl,
+    garments: state.garments,
+    issues: state.garments.map((g) => g.issue),
+    description: state.garments.map((g) => g.notes).filter(Boolean).join(" · "),
+    photoDataUrl: state.garments[0]?.photoDataUrl ?? null,
     pickupDate: state.pickupDate,
     deliveryDate: state.deliveryDate,
     timeSlot: state.timeSlot,

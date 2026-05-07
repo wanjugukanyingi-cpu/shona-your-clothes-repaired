@@ -24,10 +24,11 @@ function Confirmation() {
   const reset = () => {
     setState({
       selectedTailorId: null,
-      photoDataUrl: null,
-      issues: [],
-      description: "",
-      measurements: {},
+      garments: [],
+      draftPhoto: null,
+      draftIssue: "",
+      draftLocation: "",
+      draftNotes: "",
       pickupDate: null,
       deliveryDate: null,
       timeSlot: null,
@@ -58,7 +59,7 @@ function Confirmation() {
               Order summary
             </div>
             <SummaryRow label="Tailor" value={tailor?.name ?? "—"} />
-            <SummaryRow label="Service" value={s.issues.join(", ") || "—"} />
+            <SummaryRow label={s.garments.length > 1 ? "Garments" : "Service"} value={s.garments.map((g) => g.issue).join(", ") || "—"} />
             {pickupDate && (
               <SummaryRow
                 label="Pickup"

@@ -3,7 +3,7 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { MobileFrame } from "@/components/MobileFrame";
 import { TailorsMap } from "@/components/TailorsMap";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Star } from "lucide-react";
+import { ArrowLeft, Star, ShieldCheck } from "lucide-react";
 import { getState, setState, TAILORS, type Tailor } from "@/lib/prototype-store";
 
 export const Route = createFileRoute("/map-view")({
@@ -73,7 +73,21 @@ function MapView() {
   }, []);
 
   const selectTailor = (id: string) => {
-    setState({ selectedTailorId: id });
+    const prev = getState();
+    // Reset batch when switching tailor (single pickup per tailor).
+    const reset = prev.selectedTailorId !== id;
+    setState({
+      selectedTailorId: id,
+      ...(reset
+        ? {
+            garments: [],
+            draftPhoto: null,
+            draftIssue: "",
+            draftLocation: "",
+            draftNotes: "",
+          }
+        : {}),
+    });
     navigate({ to: "/item" });
   };
 
@@ -119,7 +133,12 @@ function MapView() {
                     {t.initials}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="font-semibold truncate">{t.name}</div>
+                    <div className="flex items-center gap-1.5">
+                      <div className="font-semibold truncate">{t.name}</div>
+                      {t.verified && (
+                        <ShieldCheck className="h-3.5 w-3.5 text-primary shrink-0" aria-label="Verified" />
+                      )}
+                    </div>
                     <div className="mt-0.5 flex items-center gap-3 text-sm text-muted-foreground">
                       <span className="inline-flex items-center gap-1">
                         <Star className="h-3.5 w-3.5 fill-primary text-primary" />

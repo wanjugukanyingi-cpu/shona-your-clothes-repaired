@@ -14,16 +14,17 @@ export const Route = createFileRoute("/schedule")({
     if (typeof window === "undefined") return;
     const s = getState();
     if (!s.waitlistJoined) throw redirect({ to: "/landing" });
-    if (!s.issues || s.issues.length === 0) throw redirect({ to: "/item" });
+    if (!s.garments || s.garments.length === 0) throw redirect({ to: "/item" });
   },
   component: Schedule,
   head: () => ({ meta: [{ title: "Scheduling — Shona" }] }),
 });
 
 const SLOTS = [
-  { id: "morning", label: "Morning", time: "8 – 11 AM", icon: Sun },
-  { id: "afternoon", label: "Afternoon", time: "12 – 4 PM", icon: Sunset },
-  { id: "evening", label: "Evening", time: "5 – 8 PM", icon: Moon },
+  { id: "08:00", label: "8:00 AM – 8:30 AM", icon: Sun },
+  { id: "12:30", label: "12:30 PM – 1:00 PM", icon: Sun },
+  { id: "15:30", label: "3:30 PM – 4:00 PM", icon: Sunset },
+  { id: "17:30", label: "5:30 PM – 6:00 PM", icon: Moon },
 ];
 
 function Schedule() {
@@ -60,7 +61,7 @@ function Schedule() {
   return (
     <MobileFrame>
       <div className="flex min-h-[100dvh] flex-col px-6 pt-12 pb-28">
-        <Link to="/item" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground">
+        <Link to="/batch-review" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground">
           <ArrowLeft className="h-4 w-4" /> Back
         </Link>
         <h1 className="text-3xl font-bold tracking-tight">Scheduling</h1>
@@ -108,7 +109,6 @@ function Schedule() {
                   </div>
                   <div className="flex-1 text-left">
                     <div className="font-semibold">{s.label}</div>
-                    <div className="text-sm text-muted-foreground">{s.time}</div>
                   </div>
                 </button>
               );
