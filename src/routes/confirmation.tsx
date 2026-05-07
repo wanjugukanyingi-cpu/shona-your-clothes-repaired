@@ -59,7 +59,7 @@ function Confirmation() {
               Order summary
             </div>
             <SummaryRow label="Tailor" value={tailor?.name ?? "—"} />
-            <SummaryRow label="Service" value={s.issues.join(", ") || "—"} />
+            <SummaryRow label={s.garments.length > 1 ? "Garments" : "Service"} value={s.garments.map((g) => g.issue).join(", ") || "—"} />
             {pickupDate && (
               <SummaryRow
                 label="Pickup"
