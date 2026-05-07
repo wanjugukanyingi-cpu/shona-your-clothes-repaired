@@ -21,9 +21,11 @@ export const Route = createFileRoute("/schedule")({
 });
 
 const SLOTS = [
-  { id: "morning", label: "Morning", time: "8 – 11 AM", icon: Sun },
-  { id: "afternoon", label: "Afternoon", time: "12 – 4 PM", icon: Sunset },
-  { id: "evening", label: "Evening", time: "5 – 8 PM", icon: Moon },
+const SLOTS = [
+  { id: "08:00", label: "8:00 AM – 8:30 AM", icon: Sun },
+  { id: "12:30", label: "12:30 PM – 1:00 PM", icon: Sun },
+  { id: "15:30", label: "3:30 PM – 4:00 PM", icon: Sunset },
+  { id: "17:30", label: "5:30 PM – 6:00 PM", icon: Moon },
 ];
 
 function Schedule() {
