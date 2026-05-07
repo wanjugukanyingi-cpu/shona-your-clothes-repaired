@@ -3,7 +3,7 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { MobileFrame } from "@/components/MobileFrame";
 import { TailorsMap } from "@/components/TailorsMap";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Star } from "lucide-react";
+import { ArrowLeft, Star, ShieldCheck } from "lucide-react";
 import { getState, setState, TAILORS, type Tailor } from "@/lib/prototype-store";
 
 export const Route = createFileRoute("/map-view")({
