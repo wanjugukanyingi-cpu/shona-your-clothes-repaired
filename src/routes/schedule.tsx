@@ -21,7 +21,6 @@ export const Route = createFileRoute("/schedule")({
 });
 
 const SLOTS = [
-const SLOTS = [
   { id: "08:00", label: "8:00 AM – 8:30 AM", icon: Sun },
   { id: "12:30", label: "12:30 PM – 1:00 PM", icon: Sun },
   { id: "15:30", label: "3:30 PM – 4:00 PM", icon: Sunset },
