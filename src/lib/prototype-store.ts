@@ -93,6 +93,9 @@ export type State = {
   garments: Garment[];
   // Draft garment (the one currently being entered on /item):
   draftPhoto: string | null;
+  draftIssue: string;
+  draftLocation: string;
+  draftNotes: string;
   pickupDate: string | null;
   deliveryDate: string | null;
   pickupTime: string | null; // "HH:MM" 24h preferred pickup time
