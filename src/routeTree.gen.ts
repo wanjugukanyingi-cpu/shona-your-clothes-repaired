@@ -20,6 +20,7 @@ import { Route as ItemRouteImport } from './routes/item'
 import { Route as ConfirmationRouteImport } from './routes/confirmation'
 import { Route as ConfirmConditionRouteImport } from './routes/confirm-condition'
 import { Route as BatchReviewRouteImport } from './routes/batch-review'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as OrdersIndexRouteImport } from './routes/orders.index'
 import { Route as ServicesZipRepairNairobiRouteImport } from './routes/services.zip-repair-nairobi'
@@ -83,6 +84,11 @@ const BatchReviewRoute = BatchReviewRouteImport.update({
   path: '/batch-review',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -124,6 +130,7 @@ const OrdersOrderIdReportRoute = OrdersOrderIdReportRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/batch-review': typeof BatchReviewRoute
   '/confirm-condition': typeof ConfirmConditionRoute
   '/confirmation': typeof ConfirmationRoute
@@ -144,6 +151,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/batch-review': typeof BatchReviewRoute
   '/confirm-condition': typeof ConfirmConditionRoute
   '/confirmation': typeof ConfirmationRoute
@@ -165,6 +173,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/batch-review': typeof BatchReviewRoute
   '/confirm-condition': typeof ConfirmConditionRoute
   '/confirmation': typeof ConfirmationRoute
@@ -187,6 +196,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/batch-review'
     | '/confirm-condition'
     | '/confirmation'
@@ -207,6 +217,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin'
     | '/batch-review'
     | '/confirm-condition'
     | '/confirmation'
@@ -227,6 +238,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/batch-review'
     | '/confirm-condition'
     | '/confirmation'
@@ -248,6 +260,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
   BatchReviewRoute: typeof BatchReviewRoute
   ConfirmConditionRoute: typeof ConfirmConditionRoute
   ConfirmationRoute: typeof ConfirmationRoute
@@ -345,6 +358,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BatchReviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -411,6 +431,7 @@ const OrdersOrderIdRouteWithChildren = OrdersOrderIdRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
   BatchReviewRoute: BatchReviewRoute,
   ConfirmConditionRoute: ConfirmConditionRoute,
   ConfirmationRoute: ConfirmationRoute,
