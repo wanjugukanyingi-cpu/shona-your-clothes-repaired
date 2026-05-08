@@ -23,18 +23,21 @@ export const Route = createFileRoute("/summary")({
     const s = getState();
     if (!s.waitlistJoined) throw redirect({ to: "/landing" });
     if (!s.garments || s.garments.length === 0) throw redirect({ to: "/item" });
-    if (!s.pickupDate || !s.deliveryDate || !s.timeSlot) throw redirect({ to: "/schedule" });
+    if (!s.pickupDate || !s.deliveryDate || !s.pickupTime || !s.deliveryTime) {
+      throw redirect({ to: "/schedule" });
+    }
   },
   component: Summary,
   head: () => ({ meta: [{ title: "Order summary — Shona" }] }),
 });
 
-const SLOT_LABELS: Record<string, string> = {
-  "08:00": "8:00 AM – 8:30 AM",
-  "12:30": "12:30 PM – 1:00 PM",
-  "15:30": "3:30 PM – 4:00 PM",
-  "17:30": "5:30 PM – 6:00 PM",
-};
+function formatTime(t: string | null) {
+  if (!t) return "";
+  const [h, m] = t.split(":").map(Number);
+  const ampm = h >= 12 ? "PM" : "AM";
+  const hr = ((h + 11) % 12) + 1;
+  return `${hr}:${m.toString().padStart(2, "0")} ${ampm}`;
+}
 
 function Summary() {
   const navigate = useNavigate();
@@ -101,20 +104,21 @@ function Summary() {
             <CalendarDays className="h-4 w-4 text-primary" /> Schedule
           </div>
           {pickupDate && (
-            <Row label="Pickup" value={pickupDate.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })} />
+            <Row
+              label="Preferred pickup"
+              value={`${pickupDate.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })} · ${formatTime(s.pickupTime)}`}
+            />
           )}
           {deliveryDate && (
             <>
               <div className="my-2 h-px bg-border" />
-              <Row label="Delivery" value={deliveryDate.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })} />
+              <Row
+                label="Preferred delivery"
+                value={`${deliveryDate.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })} · ${formatTime(s.deliveryTime)}`}
+              />
             </>
           )}
-          {s.timeSlot && (
-            <>
-              <div className="my-2 h-px bg-border" />
-              <Row label="Time slot" value={SLOT_LABELS[s.timeSlot] ?? s.timeSlot} />
-            </>
-          )}
+          <div className="mt-3 text-xs text-muted-foreground">We'll do our best to match your selected schedule.</div>
         </div>
 
         <div className="mt-4 rounded-2xl bg-card border border-border p-5" style={{ boxShadow: "var(--shadow-card)" }}>

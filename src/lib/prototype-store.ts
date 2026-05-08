@@ -30,9 +30,27 @@ export type OrderStatus =
   | "in_repair"
   | "out_for_delivery"
   | "delivered"
-  | "under_review";
+  | "under_review"
+  | "redo_approved"
+  | "refund_approved"
+  | "resolved";
 
-export type ComplaintType = "poor_quality" | "wrong_repair" | "damaged_item";
+export type ComplaintType =
+  | "poor_finishing"
+  | "incorrect_outcome"
+  | "garment_damaged"
+  | "wrong_fit"
+  | "logistics_concern"
+  | "other";
+
+export const COMPLAINT_TYPES: { id: ComplaintType; label: string }[] = [
+  { id: "poor_finishing", label: "Poor finishing quality" },
+  { id: "incorrect_outcome", label: "Incorrect repair outcome" },
+  { id: "garment_damaged", label: "Garment damaged" },
+  { id: "wrong_fit", label: "Wrong fit result" },
+  { id: "logistics_concern", label: "Pickup or delivery concern" },
+  { id: "other", label: "Other" },
+];
 
 export type Complaint = {
   type: ComplaintType;
@@ -80,7 +98,9 @@ export type State = {
   draftNotes: string;
   pickupDate: string | null;
   deliveryDate: string | null;
-  timeSlot: string | null;
+  pickupTime: string | null; // "HH:MM" 24h preferred pickup time
+  deliveryTime: string | null;
+  timeSlot: string | null; // legacy, kept for compat
   orderId: string | null;
   orders: Order[];
 };
@@ -97,6 +117,8 @@ const defaultState: State = {
   draftNotes: "",
   pickupDate: null,
   deliveryDate: null,
+  pickupTime: null,
+  deliveryTime: null,
   timeSlot: null,
   orderId: null,
   orders: [],

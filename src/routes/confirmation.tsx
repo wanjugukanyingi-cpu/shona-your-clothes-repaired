@@ -31,6 +31,8 @@ function Confirmation() {
       draftNotes: "",
       pickupDate: null,
       deliveryDate: null,
+      pickupTime: null,
+      deliveryTime: null,
       timeSlot: null,
       orderId: null,
     });

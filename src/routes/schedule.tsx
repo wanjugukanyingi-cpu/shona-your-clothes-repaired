@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { MobileFrame } from "@/components/MobileFrame";
-import { ArrowLeft, CalendarIcon, Sun, Sunset, Moon } from "lucide-react";
+import { ArrowLeft, CalendarIcon, Clock, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getState, setState } from "@/lib/prototype-store";
 
@@ -20,13 +20,6 @@ export const Route = createFileRoute("/schedule")({
   head: () => ({ meta: [{ title: "Scheduling — Shona" }] }),
 });
 
-const SLOTS = [
-  { id: "08:00", label: "8:00 AM – 8:30 AM", icon: Sun },
-  { id: "12:30", label: "12:30 PM – 1:00 PM", icon: Sun },
-  { id: "15:30", label: "3:30 PM – 4:00 PM", icon: Sunset },
-  { id: "17:30", label: "5:30 PM – 6:00 PM", icon: Moon },
-];
-
 function Schedule() {
   const navigate = useNavigate();
   const initial = getState();
@@ -36,24 +29,27 @@ function Schedule() {
   const [delivery, setDelivery] = useState<Date | undefined>(
     initial.deliveryDate ? new Date(initial.deliveryDate) : undefined,
   );
-  const [slot, setSlot] = useState<string | null>(initial.timeSlot);
+  const [pickupTime, setPickupTime] = useState<string>(initial.pickupTime ?? "");
+  const [deliveryTime, setDeliveryTime] = useState<string>(initial.deliveryTime ?? "");
   const [error, setError] = useState<string | null>(null);
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  const valid = pickup && delivery && slot && delivery > pickup;
+  const valid = pickup && delivery && pickupTime && deliveryTime && delivery >= pickup;
 
   const cont = () => {
-    if (!pickup || !delivery || !slot) return;
-    if (delivery <= pickup) {
-      setError("Delivery date must be after pickup date.");
+    if (!pickup || !delivery || !pickupTime || !deliveryTime) return;
+    if (delivery < pickup) {
+      setError("Delivery date must be on or after pickup date.");
       return;
     }
     setState({
       pickupDate: pickup.toISOString(),
       deliveryDate: delivery.toISOString(),
-      timeSlot: slot,
+      pickupTime,
+      deliveryTime,
+      timeSlot: pickupTime, // legacy compat
     });
     navigate({ to: "/summary" });
   };
@@ -64,56 +60,50 @@ function Schedule() {
         <Link to="/batch-review" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground">
           <ArrowLeft className="h-4 w-4" /> Back
         </Link>
-        <h1 className="text-3xl font-bold tracking-tight">Scheduling</h1>
-        <p className="mt-1 text-muted-foreground">Choose pickup and delivery dates.</p>
+        <h1 className="text-3xl font-bold tracking-tight">Set your schedule</h1>
+        <p className="mt-1 text-muted-foreground">Choose a time that fits your day.</p>
 
-        <div className="mt-6 space-y-4">
+        <div className="mt-6 rounded-2xl border border-border bg-card p-5" style={{ boxShadow: "var(--shadow-card)" }}>
+          <div className="text-xs uppercase tracking-wide text-muted-foreground mb-3">Pickup</div>
           <DateField
-            label="Pickup date"
+            label="Preferred pickup date"
             value={pickup}
             onChange={(d) => {
               setPickup(d);
               setError(null);
-              if (delivery && d && delivery <= d) setDelivery(undefined);
+              if (delivery && d && delivery < d) setDelivery(undefined);
             }}
             disabled={(d) => d < today}
           />
-          <DateField
-            label="Delivery date"
-            value={delivery}
-            onChange={(d) => {
-              setDelivery(d);
-              setError(null);
-            }}
-            disabled={(d) => !pickup || d <= pickup}
-          />
+          <div className="mt-4">
+            <TimeField
+              label="Preferred pickup time"
+              value={pickupTime}
+              onChange={(v) => { setPickupTime(v); setError(null); }}
+            />
+          </div>
         </div>
 
-        <div className="mt-6">
-          <div className="text-sm font-medium mb-3">Pickup time slot</div>
-          <div className="space-y-3">
-            {SLOTS.map((s) => {
-              const Icon = s.icon;
-              const active = slot === s.id;
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => setSlot(s.id)}
-                  className={`w-full flex items-center gap-4 p-4 rounded-2xl border transition-colors ${
-                    active ? "border-primary bg-primary/5" : "border-border bg-card"
-                  }`}
-                >
-                  <div className={`h-10 w-10 rounded-xl flex items-center justify-center ${active ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground"}`}>
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <div className="flex-1 text-left">
-                    <div className="font-semibold">{s.label}</div>
-                  </div>
-                </button>
-              );
-            })}
+        <div className="mt-4 rounded-2xl border border-border bg-card p-5" style={{ boxShadow: "var(--shadow-card)" }}>
+          <div className="text-xs uppercase tracking-wide text-muted-foreground mb-3">Delivery</div>
+          <DateField
+            label="Preferred delivery date"
+            value={delivery}
+            onChange={(d) => { setDelivery(d); setError(null); }}
+            disabled={(d) => !pickup || d < pickup}
+          />
+          <div className="mt-4">
+            <TimeField
+              label="Preferred delivery time"
+              value={deliveryTime}
+              onChange={(v) => { setDeliveryTime(v); setError(null); }}
+            />
           </div>
+        </div>
+
+        <div className="mt-4 flex items-start gap-3 rounded-2xl bg-secondary/60 p-4 text-sm text-muted-foreground">
+          <Info className="h-4 w-4 mt-0.5 shrink-0" />
+          <div>We'll do our best to match your selected schedule. Your tailor will confirm the exact time once your pickup is assigned.</div>
         </div>
 
         {error && <div className="mt-4 text-sm text-destructive">{error}</div>}
@@ -168,6 +158,24 @@ function DateField({
           />
         </PopoverContent>
       </Popover>
+    </div>
+  );
+}
+
+function TimeField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <div>
+      <div className="text-sm font-medium mb-2">{label}</div>
+      <div className="relative">
+        <Clock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <input
+          type="time"
+          step={300}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="w-full h-12 rounded-xl border border-input bg-transparent pl-10 pr-3 text-base font-medium tabular-nums focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        />
+      </div>
     </div>
   );
 }
