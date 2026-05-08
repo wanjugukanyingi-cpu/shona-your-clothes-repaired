@@ -17,6 +17,9 @@ const STATUS_LABEL: Record<Order["status"], string> = {
   out_for_delivery: "Out for delivery",
   delivered: "Delivered",
   under_review: "Under review",
+  redo_approved: "Redo approved",
+  refund_approved: "Refund approved",
+  resolved: "Resolved",
 };
 
 function OrdersList() {
