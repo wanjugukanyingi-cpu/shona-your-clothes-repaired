@@ -3,33 +3,38 @@ import { useRef, useState } from "react";
 import { MobileFrame } from "@/components/MobileFrame";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { ArrowLeft, Camera, Check, X } from "lucide-react";
-import { getOrder, submitComplaint, type ComplaintType } from "@/lib/prototype-store";
+import { ArrowLeft, Camera, Check, X, ShieldCheck, Sparkles, ChevronRight } from "lucide-react";
+import {
+  getOrder,
+  submitComplaint,
+  COMPLAINT_TYPES,
+  type ComplaintType,
+} from "@/lib/prototype-store";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/orders/$orderId/report")({
-  component: ReportIssue,
+  component: RequestSupport,
   loader: ({ params }) => {
     const o = getOrder(params.orderId);
     if (!o) throw notFound();
     return null;
   },
-  head: () => ({ meta: [{ title: "Report an issue — Shona" }] }),
+  head: () => ({ meta: [{ title: "Request Support — Shona" }] }),
 });
 
-const TYPES: { id: ComplaintType; label: string }[] = [
-  { id: "poor_quality", label: "Poor quality" },
-  { id: "wrong_repair", label: "Wrong repair" },
-  { id: "damaged_item", label: "Damaged item" },
-];
+type Step = 1 | 2 | 3 | 4 | 5;
 
-function ReportIssue() {
+function RequestSupport() {
   const { orderId } = Route.useParams();
   const navigate = useNavigate();
   const fileRef = useRef<HTMLInputElement>(null);
+  const [step, setStep] = useState<Step>(1);
   const [type, setType] = useState<ComplaintType | null>(null);
   const [desc, setDesc] = useState("");
   const [images, setImages] = useState<string[]>([]);
+
+  const order = getOrder(orderId);
+  if (!order) return null;
 
   const onFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
@@ -41,8 +46,6 @@ function ReportIssue() {
     e.target.value = "";
   };
 
-  const canSubmit = !!type && images.length > 0;
-
   const submit = () => {
     if (!type || images.length === 0) return;
     submitComplaint(orderId, {
@@ -51,92 +54,274 @@ function ReportIssue() {
       imageDataUrls: images,
       submittedAt: new Date().toISOString(),
     });
-    toast.success("Complaint submitted. We'll review within 3–5 business days.");
-    navigate({ to: "/orders/$orderId", params: { orderId } });
+    setStep(5);
+  };
+
+  const back = () => {
+    if (step === 1) {
+      navigate({ to: "/orders/$orderId", params: { orderId } });
+    } else if (step === 5) {
+      navigate({ to: "/orders/$orderId", params: { orderId } });
+    } else {
+      setStep((s) => (s - 1) as Step);
+    }
   };
 
   return (
     <MobileFrame>
       <div className="flex min-h-[100dvh] flex-col px-6 pt-12 pb-28">
-        <Link
-          to="/orders/$orderId"
-          params={{ orderId }}
-          className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground"
-        >
-          <ArrowLeft className="h-4 w-4" /> Back
-        </Link>
-        <h1 className="text-3xl font-bold tracking-tight">Report an Issue</h1>
-        <p className="mt-1 text-muted-foreground">Help us make it right.</p>
+        {step !== 5 && (
+          <button onClick={back} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground self-start">
+            <ArrowLeft className="h-4 w-4" /> Back
+          </button>
+        )}
 
-        <div className="mt-6">
-          <div className="text-sm font-medium mb-3">Issue type</div>
-          <div className="grid grid-cols-1 gap-2">
-            {TYPES.map((t) => {
-              const active = type === t.id;
-              return (
-                <button
-                  key={t.id}
-                  onClick={() => setType(t.id)}
-                  className={`flex items-center justify-between p-4 rounded-xl border text-sm font-medium transition-colors ${
-                    active ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border"
-                  }`}
-                >
-                  <span>{t.label}</span>
-                  {active && <Check className="h-4 w-4" />}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="mt-6">
-          <div className="text-sm font-medium mb-2">
-            Photos <span className="text-muted-foreground font-normal">(required)</span>
-          </div>
-          <div className="grid grid-cols-3 gap-2">
-            {images.map((src, i) => (
-              <div key={i} className="relative aspect-square rounded-xl overflow-hidden bg-secondary">
-                <img src={src} alt={`Evidence ${i + 1}`} className="h-full w-full object-cover" />
-                <button
-                  onClick={() => setImages((prev) => prev.filter((_, idx) => idx !== i))}
-                  className="absolute top-1 right-1 h-6 w-6 rounded-full bg-black/70 text-white grid place-items-center"
-                  aria-label="Remove image"
-                >
-                  <X className="h-3 w-3" />
-                </button>
-              </div>
+        {step !== 5 && (
+          <div className="mb-4 flex items-center gap-1.5">
+            {[1, 2, 3, 4].map((n) => (
+              <div
+                key={n}
+                className={`h-1 flex-1 rounded-full transition-colors ${n <= step ? "bg-primary" : "bg-secondary"}`}
+              />
             ))}
-            <button
-              onClick={() => fileRef.current?.click()}
-              className="aspect-square rounded-xl border-2 border-dashed border-border flex flex-col items-center justify-center gap-1 text-muted-foreground"
-            >
-              <Camera className="h-5 w-5" />
-              <span className="text-xs">Add photo</span>
-            </button>
           </div>
-          <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={onFiles} />
-        </div>
+        )}
 
-        <div className="mt-6">
-          <div className="text-sm font-medium mb-2">
-            Description <span className="text-muted-foreground font-normal">(optional)</span>
-          </div>
-          <Textarea
-            value={desc}
-            onChange={(e) => setDesc(e.target.value.slice(0, 500))}
-            placeholder="What went wrong?"
-            className="rounded-xl min-h-[110px] resize-none"
+        {step === 1 && (
+          <Step1 type={type} setType={setType} onNext={() => setStep(2)} />
+        )}
+        {step === 2 && (
+          <Step2
+            images={images}
+            onAdd={() => fileRef.current?.click()}
+            onRemove={(i) => setImages((prev) => prev.filter((_, idx) => idx !== i))}
+            onNext={() => setStep(3)}
           />
-        </div>
-      </div>
+        )}
+        {step === 3 && (
+          <Step3 desc={desc} setDesc={setDesc} onNext={() => setStep(4)} />
+        )}
+        {step === 4 && (
+          <Step4 order={order} type={type} desc={desc} images={images} onSubmit={submit} />
+        )}
+        {step === 5 && <Step5 onDone={() => navigate({ to: "/orders/$orderId", params: { orderId } })} />}
 
-      <div className="fixed inset-x-0 bottom-0">
-        <div className="mobile-bottom-bar px-6 pb-6 pt-4 bg-gradient-to-t from-background via-background to-background/0">
-          <Button size="lg" disabled={!canSubmit} onClick={submit} className="w-full h-14 rounded-2xl text-base">
-            Submit complaint
-          </Button>
-        </div>
+        <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={onFiles} />
       </div>
     </MobileFrame>
   );
 }
+
+function Step1({ type, setType, onNext }: { type: ComplaintType | null; setType: (t: ComplaintType) => void; onNext: () => void }) {
+  return (
+    <>
+      <h1 className="text-3xl font-bold tracking-tight">Request Support</h1>
+      <p className="mt-1 text-muted-foreground">What would you like help with?</p>
+
+      <div className="mt-6 grid grid-cols-1 gap-2">
+        {COMPLAINT_TYPES.map((t) => {
+          const active = type === t.id;
+          return (
+            <button
+              key={t.id}
+              onClick={() => setType(t.id)}
+              className={`flex items-center justify-between p-4 rounded-2xl border text-sm font-medium transition-colors ${
+                active ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border"
+              }`}
+            >
+              <span>{t.label}</span>
+              {active ? <Check className="h-4 w-4" /> : <ChevronRight className="h-4 w-4 opacity-40" />}
+            </button>
+          );
+        })}
+      </div>
+
+      <BottomBar>
+        <Button size="lg" disabled={!type} onClick={onNext} className="w-full h-14 rounded-2xl text-base">
+          Continue
+        </Button>
+      </BottomBar>
+    </>
+  );
+}
+
+function Step2({ images, onAdd, onRemove, onNext }: { images: string[]; onAdd: () => void; onRemove: (i: number) => void; onNext: () => void }) {
+  return (
+    <>
+      <h1 className="text-3xl font-bold tracking-tight">Share after-repair photos</h1>
+      <p className="mt-1 text-muted-foreground">Photos help us review your request fairly and accurately.</p>
+
+      <div className="mt-6 grid grid-cols-3 gap-2">
+        {images.map((src, i) => (
+          <div key={i} className="relative aspect-square rounded-xl overflow-hidden bg-secondary">
+            <img src={src} alt={`Evidence ${i + 1}`} className="h-full w-full object-cover" />
+            <button
+              onClick={() => onRemove(i)}
+              className="absolute top-1 right-1 h-6 w-6 rounded-full bg-black/70 text-white grid place-items-center"
+              aria-label="Remove image"
+            >
+              <X className="h-3 w-3" />
+            </button>
+          </div>
+        ))}
+        <button
+          onClick={onAdd}
+          className="aspect-square rounded-xl border-2 border-dashed border-border flex flex-col items-center justify-center gap-1 text-muted-foreground"
+        >
+          <Camera className="h-5 w-5" />
+          <span className="text-xs">Add photo</span>
+        </button>
+      </div>
+
+      <div className="mt-4 flex items-start gap-2 text-xs text-muted-foreground">
+        <ShieldCheck className="h-4 w-4 mt-0.5 shrink-0 text-primary" />
+        <span>Photos protect both you and your tailor — and help us resolve quickly.</span>
+      </div>
+
+      <BottomBar>
+        <Button size="lg" disabled={images.length === 0} onClick={onNext} className="w-full h-14 rounded-2xl text-base">
+          Continue
+        </Button>
+      </BottomBar>
+    </>
+  );
+}
+
+function Step3({ desc, setDesc, onNext }: { desc: string; setDesc: (v: string) => void; onNext: () => void }) {
+  return (
+    <>
+      <h1 className="text-3xl font-bold tracking-tight">Tell us more</h1>
+      <p className="mt-1 text-muted-foreground">Optional — adds context for our review.</p>
+      <div className="mt-6">
+        <Textarea
+          value={desc}
+          onChange={(e) => setDesc(e.target.value.slice(0, 600))}
+          placeholder="Describe what went wrong with the repair."
+          className="rounded-xl min-h-[140px] resize-none"
+        />
+      </div>
+      <BottomBar>
+        <Button size="lg" onClick={onNext} className="w-full h-14 rounded-2xl text-base">
+          Continue
+        </Button>
+      </BottomBar>
+    </>
+  );
+}
+
+function Step4({
+  order,
+  type,
+  desc,
+  images,
+  onSubmit,
+}: {
+  order: ReturnType<typeof getOrder>;
+  type: ComplaintType | null;
+  desc: string;
+  images: string[];
+  onSubmit: () => void;
+}) {
+  if (!order) return null;
+  const typeLabel = COMPLAINT_TYPES.find((c) => c.id === type)?.label ?? "—";
+  const beforeImages = order.garments.map((g) => g.photoDataUrl).filter(Boolean) as string[];
+  return (
+    <>
+      <h1 className="text-3xl font-bold tracking-tight">Review your request</h1>
+      <p className="mt-1 text-muted-foreground">Take a moment to confirm everything looks right.</p>
+
+      <div className="mt-6 rounded-2xl border border-border bg-card p-5 space-y-3" style={{ boxShadow: "var(--shadow-card)" }}>
+        <Row label="Order ID" value={order.id} />
+        <div className="h-px bg-border" />
+        <Row label="Original request" value={order.issues.join(", ") || "—"} />
+        <div className="h-px bg-border" />
+        <Row label="Concern" value={typeLabel} />
+      </div>
+
+      <div className="mt-4">
+        <div className="text-xs uppercase tracking-wide text-muted-foreground mb-2">Before pickup</div>
+        <ImageStrip images={beforeImages} empty="No before images" />
+      </div>
+
+      <div className="mt-4">
+        <div className="text-xs uppercase tracking-wide text-muted-foreground mb-2">After repair</div>
+        <ImageStrip images={images} empty="No after images" />
+      </div>
+
+      {desc && (
+        <div className="mt-4 rounded-2xl border border-border bg-card p-4 text-sm" style={{ boxShadow: "var(--shadow-card)" }}>
+          <div className="text-xs uppercase tracking-wide text-muted-foreground mb-1">Your note</div>
+          {desc}
+        </div>
+      )}
+
+      <BottomBar>
+        <Button size="lg" onClick={onSubmit} className="w-full h-14 rounded-2xl text-base">
+          Submit request
+        </Button>
+      </BottomBar>
+    </>
+  );
+}
+
+function Step5({ onDone }: { onDone: () => void }) {
+  return (
+    <div className="flex-1 flex flex-col items-center justify-center text-center pt-10">
+      <div className="h-16 w-16 rounded-full bg-primary/10 grid place-items-center text-primary mb-5">
+        <Sparkles className="h-7 w-7" />
+      </div>
+      <h1 className="text-3xl font-bold tracking-tight">Request received</h1>
+      <p className="mt-2 text-muted-foreground max-w-xs">
+        Your request has been submitted for review. Shona typically responds within 24–48 hours.
+      </p>
+      <div className="mt-6 flex items-center gap-2 rounded-full bg-primary/10 text-primary px-4 py-2 text-sm font-medium">
+        <ShieldCheck className="h-4 w-4" /> Protected by the Shona Quality Guarantee
+      </div>
+      <BottomBar>
+        <Button size="lg" onClick={onDone} className="w-full h-14 rounded-2xl text-base">
+          Back to order
+        </Button>
+      </BottomBar>
+    </div>
+  );
+}
+
+function ImageStrip({ images, empty }: { images: string[]; empty: string }) {
+  if (images.length === 0) {
+    return <div className="text-sm text-muted-foreground">{empty}</div>;
+  }
+  return (
+    <div className="flex gap-2 overflow-x-auto pb-1">
+      {images.map((src, i) => (
+        <img
+          key={i}
+          src={src}
+          alt={`img ${i + 1}`}
+          className="h-20 w-20 rounded-xl object-cover shrink-0 border border-border"
+        />
+      ))}
+    </div>
+  );
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-center justify-between gap-3 text-sm">
+      <span className="text-muted-foreground">{label}</span>
+      <span className="font-medium text-right">{value}</span>
+    </div>
+  );
+}
+
+function BottomBar({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="fixed inset-x-0 bottom-0">
+      <div className="mobile-bottom-bar px-6 pb-6 pt-4 bg-gradient-to-t from-background via-background to-background/0">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+// Suppress unused-import warning for Link in some bundles
+void Link;
