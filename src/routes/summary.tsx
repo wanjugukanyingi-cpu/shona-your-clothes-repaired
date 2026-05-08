@@ -104,20 +104,21 @@ function Summary() {
             <CalendarDays className="h-4 w-4 text-primary" /> Schedule
           </div>
           {pickupDate && (
-            <Row label="Pickup" value={pickupDate.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })} />
+            <Row
+              label="Preferred pickup"
+              value={`${pickupDate.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })} · ${formatTime(s.pickupTime)}`}
+            />
           )}
           {deliveryDate && (
             <>
               <div className="my-2 h-px bg-border" />
-              <Row label="Delivery" value={deliveryDate.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })} />
+              <Row
+                label="Preferred delivery"
+                value={`${deliveryDate.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })} · ${formatTime(s.deliveryTime)}`}
+              />
             </>
           )}
-          {s.timeSlot && (
-            <>
-              <div className="my-2 h-px bg-border" />
-              <Row label="Time slot" value={SLOT_LABELS[s.timeSlot] ?? s.timeSlot} />
-            </>
-          )}
+          <div className="mt-3 text-xs text-muted-foreground">We'll do our best to match your selected schedule.</div>
         </div>
 
         <div className="mt-4 rounded-2xl bg-card border border-border p-5" style={{ boxShadow: "var(--shadow-card)" }}>
