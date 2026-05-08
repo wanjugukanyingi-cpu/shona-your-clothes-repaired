@@ -64,8 +64,8 @@ function OrderDetail() {
           <div className="mt-4 flex items-start gap-3 rounded-2xl bg-amber-100 text-amber-900 p-4">
             <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5" />
             <div className="text-sm">
-              <div className="font-semibold">Under review</div>
-              <div className="opacity-80">We're investigating your complaint. Resolution within 3–5 business days.</div>
+              <div className="font-semibold">Support request under review</div>
+              <div className="opacity-80">We're carefully reviewing your request. You'll hear back within 24–48 hours.</div>
             </div>
           </div>
         )}
