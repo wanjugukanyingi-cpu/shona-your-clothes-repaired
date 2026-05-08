@@ -93,12 +93,11 @@ export type State = {
   garments: Garment[];
   // Draft garment (the one currently being entered on /item):
   draftPhoto: string | null;
-  draftIssue: string;
-  draftLocation: string;
-  draftNotes: string;
   pickupDate: string | null;
   deliveryDate: string | null;
-  timeSlot: string | null;
+  pickupTime: string | null; // "HH:MM" 24h preferred pickup time
+  deliveryTime: string | null;
+  timeSlot: string | null; // legacy, kept for compat
   orderId: string | null;
   orders: Order[];
 };
@@ -115,6 +114,8 @@ const defaultState: State = {
   draftNotes: "",
   pickupDate: null,
   deliveryDate: null,
+  pickupTime: null,
+  deliveryTime: null,
   timeSlot: null,
   orderId: null,
   orders: [],
