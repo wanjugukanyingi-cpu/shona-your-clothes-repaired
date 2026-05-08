@@ -140,7 +140,7 @@ function OrderDetail() {
             onClick={() => navigate({ to: "/orders/$orderId/report", params: { orderId } })}
             className="w-full h-14 rounded-2xl text-base"
           >
-            {isReview ? "Complaint submitted" : "Report an Issue"}
+            {isReview ? "Support request submitted" : "Request Support"}
           </Button>
         </div>
       </div>
