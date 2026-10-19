@@ -9,79 +9,29 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as WaitlistRouteImport } from './routes/waitlist'
-import { Route as TailorsRouteImport } from './routes/tailors'
-import { Route as SummaryRouteImport } from './routes/summary'
-import { Route as ScheduleRouteImport } from './routes/schedule'
-import { Route as OnboardingRouteImport } from './routes/onboarding'
-import { Route as MapViewRouteImport } from './routes/map-view'
-import { Route as LandingRouteImport } from './routes/landing'
-import { Route as ItemRouteImport } from './routes/item'
-import { Route as ConfirmationRouteImport } from './routes/confirmation'
-import { Route as ConfirmConditionRouteImport } from './routes/confirm-condition'
-import { Route as BatchReviewRouteImport } from './routes/batch-review'
-import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as BatchReviewRouteImport } from './routes/batch-review'
+import { Route as ConfirmConditionRouteImport } from './routes/confirm-condition'
+import { Route as ConfirmationRouteImport } from './routes/confirmation'
+import { Route as ItemRouteImport } from './routes/item'
+import { Route as LandingRouteImport } from './routes/landing'
+import { Route as MapViewRouteImport } from './routes/map-view'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as ScheduleRouteImport } from './routes/schedule'
+import { Route as SummaryRouteImport } from './routes/summary'
+import { Route as TailorsRouteImport } from './routes/tailors'
+import { Route as WaitlistRouteImport } from './routes/waitlist'
 import { Route as OrdersIndexRouteImport } from './routes/orders.index'
-import { Route as ServicesZipRepairNairobiRouteImport } from './routes/services.zip-repair-nairobi'
-import { Route as ServicesSuitRepairNairobiRouteImport } from './routes/services.suit-repair-nairobi'
-import { Route as ServicesDressAlterationNairobiRouteImport } from './routes/services.dress-alteration-nairobi'
 import { Route as OrdersOrderIdRouteImport } from './routes/orders.$orderId'
+import { Route as ServicesDressAlterationNairobiRouteImport } from './routes/services.dress-alteration-nairobi'
+import { Route as ServicesSuitRepairNairobiRouteImport } from './routes/services.suit-repair-nairobi'
+import { Route as ServicesZipRepairNairobiRouteImport } from './routes/services.zip-repair-nairobi'
 import { Route as OrdersOrderIdReportRouteImport } from './routes/orders.$orderId.report'
 
-const WaitlistRoute = WaitlistRouteImport.update({
-  id: '/waitlist',
-  path: '/waitlist',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TailorsRoute = TailorsRouteImport.update({
-  id: '/tailors',
-  path: '/tailors',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SummaryRoute = SummaryRouteImport.update({
-  id: '/summary',
-  path: '/summary',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ScheduleRoute = ScheduleRouteImport.update({
-  id: '/schedule',
-  path: '/schedule',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OnboardingRoute = OnboardingRouteImport.update({
-  id: '/onboarding',
-  path: '/onboarding',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MapViewRoute = MapViewRouteImport.update({
-  id: '/map-view',
-  path: '/map-view',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LandingRoute = LandingRouteImport.update({
-  id: '/landing',
-  path: '/landing',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ItemRoute = ItemRouteImport.update({
-  id: '/item',
-  path: '/item',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ConfirmationRoute = ConfirmationRouteImport.update({
-  id: '/confirmation',
-  path: '/confirmation',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ConfirmConditionRoute = ConfirmConditionRouteImport.update({
-  id: '/confirm-condition',
-  path: '/confirm-condition',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BatchReviewRoute = BatchReviewRouteImport.update({
-  id: '/batch-review',
-  path: '/batch-review',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -89,9 +39,59 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const BatchReviewRoute = BatchReviewRouteImport.update({
+  id: '/batch-review',
+  path: '/batch-review',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfirmConditionRoute = ConfirmConditionRouteImport.update({
+  id: '/confirm-condition',
+  path: '/confirm-condition',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfirmationRoute = ConfirmationRouteImport.update({
+  id: '/confirmation',
+  path: '/confirmation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ItemRoute = ItemRouteImport.update({
+  id: '/item',
+  path: '/item',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LandingRoute = LandingRouteImport.update({
+  id: '/landing',
+  path: '/landing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MapViewRoute = MapViewRouteImport.update({
+  id: '/map-view',
+  path: '/map-view',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnboardingRoute = OnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ScheduleRoute = ScheduleRouteImport.update({
+  id: '/schedule',
+  path: '/schedule',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SummaryRoute = SummaryRouteImport.update({
+  id: '/summary',
+  path: '/summary',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TailorsRoute = TailorsRouteImport.update({
+  id: '/tailors',
+  path: '/tailors',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WaitlistRoute = WaitlistRouteImport.update({
+  id: '/waitlist',
+  path: '/waitlist',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrdersIndexRoute = OrdersIndexRouteImport.update({
@@ -99,10 +99,15 @@ const OrdersIndexRoute = OrdersIndexRouteImport.update({
   path: '/orders/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ServicesZipRepairNairobiRoute =
-  ServicesZipRepairNairobiRouteImport.update({
-    id: '/services/zip-repair-nairobi',
-    path: '/services/zip-repair-nairobi',
+const OrdersOrderIdRoute = OrdersOrderIdRouteImport.update({
+  id: '/orders/$orderId',
+  path: '/orders/$orderId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesDressAlterationNairobiRoute =
+  ServicesDressAlterationNairobiRouteImport.update({
+    id: '/services/dress-alteration-nairobi',
+    path: '/services/dress-alteration-nairobi',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ServicesSuitRepairNairobiRoute =
@@ -111,17 +116,12 @@ const ServicesSuitRepairNairobiRoute =
     path: '/services/suit-repair-nairobi',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ServicesDressAlterationNairobiRoute =
-  ServicesDressAlterationNairobiRouteImport.update({
-    id: '/services/dress-alteration-nairobi',
-    path: '/services/dress-alteration-nairobi',
+const ServicesZipRepairNairobiRoute =
+  ServicesZipRepairNairobiRouteImport.update({
+    id: '/services/zip-repair-nairobi',
+    path: '/services/zip-repair-nairobi',
     getParentRoute: () => rootRouteImport,
   } as any)
-const OrdersOrderIdRoute = OrdersOrderIdRouteImport.update({
-  id: '/orders/$orderId',
-  path: '/orders/$orderId',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const OrdersOrderIdReportRoute = OrdersOrderIdReportRouteImport.update({
   id: '/report',
   path: '/report',
@@ -281,81 +281,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/waitlist': {
-      id: '/waitlist'
-      path: '/waitlist'
-      fullPath: '/waitlist'
-      preLoaderRoute: typeof WaitlistRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/tailors': {
-      id: '/tailors'
-      path: '/tailors'
-      fullPath: '/tailors'
-      preLoaderRoute: typeof TailorsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/summary': {
-      id: '/summary'
-      path: '/summary'
-      fullPath: '/summary'
-      preLoaderRoute: typeof SummaryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/schedule': {
-      id: '/schedule'
-      path: '/schedule'
-      fullPath: '/schedule'
-      preLoaderRoute: typeof ScheduleRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/onboarding': {
-      id: '/onboarding'
-      path: '/onboarding'
-      fullPath: '/onboarding'
-      preLoaderRoute: typeof OnboardingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/map-view': {
-      id: '/map-view'
-      path: '/map-view'
-      fullPath: '/map-view'
-      preLoaderRoute: typeof MapViewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/landing': {
-      id: '/landing'
-      path: '/landing'
-      fullPath: '/landing'
-      preLoaderRoute: typeof LandingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/item': {
-      id: '/item'
-      path: '/item'
-      fullPath: '/item'
-      preLoaderRoute: typeof ItemRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/confirmation': {
-      id: '/confirmation'
-      path: '/confirmation'
-      fullPath: '/confirmation'
-      preLoaderRoute: typeof ConfirmationRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/confirm-condition': {
-      id: '/confirm-condition'
-      path: '/confirm-condition'
-      fullPath: '/confirm-condition'
-      preLoaderRoute: typeof ConfirmConditionRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/batch-review': {
-      id: '/batch-review'
-      path: '/batch-review'
-      fullPath: '/batch-review'
-      preLoaderRoute: typeof BatchReviewRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -365,11 +295,81 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/batch-review': {
+      id: '/batch-review'
+      path: '/batch-review'
+      fullPath: '/batch-review'
+      preLoaderRoute: typeof BatchReviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/confirm-condition': {
+      id: '/confirm-condition'
+      path: '/confirm-condition'
+      fullPath: '/confirm-condition'
+      preLoaderRoute: typeof ConfirmConditionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/confirmation': {
+      id: '/confirmation'
+      path: '/confirmation'
+      fullPath: '/confirmation'
+      preLoaderRoute: typeof ConfirmationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/item': {
+      id: '/item'
+      path: '/item'
+      fullPath: '/item'
+      preLoaderRoute: typeof ItemRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/landing': {
+      id: '/landing'
+      path: '/landing'
+      fullPath: '/landing'
+      preLoaderRoute: typeof LandingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/map-view': {
+      id: '/map-view'
+      path: '/map-view'
+      fullPath: '/map-view'
+      preLoaderRoute: typeof MapViewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/schedule': {
+      id: '/schedule'
+      path: '/schedule'
+      fullPath: '/schedule'
+      preLoaderRoute: typeof ScheduleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/summary': {
+      id: '/summary'
+      path: '/summary'
+      fullPath: '/summary'
+      preLoaderRoute: typeof SummaryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tailors': {
+      id: '/tailors'
+      path: '/tailors'
+      fullPath: '/tailors'
+      preLoaderRoute: typeof TailorsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/waitlist': {
+      id: '/waitlist'
+      path: '/waitlist'
+      fullPath: '/waitlist'
+      preLoaderRoute: typeof WaitlistRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/orders/': {
@@ -379,18 +379,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrdersIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/services/zip-repair-nairobi': {
-      id: '/services/zip-repair-nairobi'
-      path: '/services/zip-repair-nairobi'
-      fullPath: '/services/zip-repair-nairobi'
-      preLoaderRoute: typeof ServicesZipRepairNairobiRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/services/suit-repair-nairobi': {
-      id: '/services/suit-repair-nairobi'
-      path: '/services/suit-repair-nairobi'
-      fullPath: '/services/suit-repair-nairobi'
-      preLoaderRoute: typeof ServicesSuitRepairNairobiRouteImport
+    '/orders/$orderId': {
+      id: '/orders/$orderId'
+      path: '/orders/$orderId'
+      fullPath: '/orders/$orderId'
+      preLoaderRoute: typeof OrdersOrderIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/services/dress-alteration-nairobi': {
@@ -400,11 +393,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesDressAlterationNairobiRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/orders/$orderId': {
-      id: '/orders/$orderId'
-      path: '/orders/$orderId'
-      fullPath: '/orders/$orderId'
-      preLoaderRoute: typeof OrdersOrderIdRouteImport
+    '/services/suit-repair-nairobi': {
+      id: '/services/suit-repair-nairobi'
+      path: '/services/suit-repair-nairobi'
+      fullPath: '/services/suit-repair-nairobi'
+      preLoaderRoute: typeof ServicesSuitRepairNairobiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/zip-repair-nairobi': {
+      id: '/services/zip-repair-nairobi'
+      path: '/services/zip-repair-nairobi'
+      fullPath: '/services/zip-repair-nairobi'
+      preLoaderRoute: typeof ServicesZipRepairNairobiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/orders/$orderId/report': {
