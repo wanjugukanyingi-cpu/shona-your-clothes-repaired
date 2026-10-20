@@ -8,6 +8,7 @@ import { MobileFrame } from "@/components/MobileFrame";
 import { ArrowLeft, CalendarIcon, Clock, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getState, setState } from "@/lib/prototype-store";
+import { TIME_SLOTS } from '@/lib/core-rules';
 
 export const Route = createFileRoute("/schedule")({
   beforeLoad: () => {
@@ -36,12 +37,12 @@ function Schedule() {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  const valid = pickup && delivery && pickupTime && deliveryTime && delivery >= pickup;
+  const valid = pickup && delivery && pickupTime && deliveryTime && delivery > pickup;
 
   const cont = () => {
     if (!pickup || !delivery || !pickupTime || !deliveryTime) return;
-    if (delivery < pickup) {
-      setError("Delivery date must be on or after pickup date.");
+    if (delivery <= pickup) {
+      setError("Delivery date must be after pickup date.");
       return;
     }
     setState({
@@ -90,7 +91,7 @@ function Schedule() {
             label="Preferred delivery date"
             value={delivery}
             onChange={(d) => { setDelivery(d); setError(null); }}
-            disabled={(d) => !pickup || d < pickup}
+            disabled={(d) => !pickup || d <= pickup}
           />
           <div className="mt-4">
             <TimeField
@@ -168,13 +169,12 @@ function TimeField({ label, value, onChange }: { label: string; value: string; o
       <div className="text-sm font-medium mb-2">{label}</div>
       <div className="relative">
         <Clock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <input
-          type="time"
-          step={300}
+        <select
+          aria-label={label}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           className="w-full h-12 rounded-xl border border-input bg-transparent pl-10 pr-3 text-base font-medium tabular-nums focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-        />
+        ><option value="">Select a time</option>{TIME_SLOTS.map(time=><option key={time} value={time}>{time} – {time==='08:00'?'08:30':time==='12:30'?'13:00':time==='15:30'?'16:00':'18:00'}</option>)}</select>
       </div>
     </div>
   );

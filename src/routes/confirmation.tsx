@@ -35,6 +35,7 @@ function Confirmation() {
       deliveryTime: null,
       timeSlot: null,
       orderId: null,
+      submissionKey: null,
     });
   };
 
@@ -45,9 +46,9 @@ function Confirmation() {
           <div className="h-24 w-24 rounded-full bg-primary/10 flex items-center justify-center mb-6">
             <CheckCircle2 className="h-12 w-12 text-primary" />
           </div>
-          <h1 className="text-3xl font-bold tracking-tight">Booking Confirmed 🎉</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Pickup request received</h1>
           <p className="mt-3 text-muted-foreground max-w-xs">
-            We'll pick up your item at the scheduled time.
+            Your request is saved. Your price, partner and schedule still need confirmation.
           </p>
 
           <div className="mt-6 w-full rounded-2xl bg-secondary px-6 py-4 text-center">
@@ -78,7 +79,7 @@ function Confirmation() {
           <Button
             size="lg"
             className="w-full h-14 rounded-2xl text-base"
-            onClick={() => navigate({ to: "/orders/$orderId", params: { orderId: s.orderId! } })}
+            onClick={() => { if(s.orderId) navigate({ to: "/orders/$orderId", params: { orderId: s.orderId } }); }}
           >
             Track Order
           </Button>

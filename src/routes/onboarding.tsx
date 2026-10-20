@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { MobileFrame } from "@/components/MobileFrame";
 import { Home, Scissors, Truck } from "lucide-react";
-import { getState } from "@/lib/prototype-store";
+import { getState, setState } from "@/lib/prototype-store";
 
 export const Route = createFileRoute("/onboarding")({
   beforeLoad: () => {
@@ -27,13 +27,14 @@ function Onboarding() {
   const Icon = slide.icon;
   const last = i === SLIDES.length - 1;
 
-  const next = () => (last ? navigate({ to: "/tailors" }) : setI(i + 1));
+  const choose = (serviceType: 'repair' | 'alteration') => { setState({serviceType}); navigate({to:'/tailors'}); };
+  const next = () => setI(Math.min(i + 1,2));
 
   return (
     <MobileFrame>
       <div className="flex min-h-[100dvh] flex-col px-6 pt-12 pb-8">
         <div className="flex justify-end">
-          <button onClick={() => navigate({ to: "/tailors" })} className="text-sm text-muted-foreground">
+          <button onClick={() => setI(2)} className="text-sm text-muted-foreground">
             Skip
           </button>
         </div>
@@ -52,9 +53,7 @@ function Onboarding() {
           ))}
         </div>
 
-        <Button size="lg" className="h-14 rounded-2xl text-base" onClick={next}>
-          {last ? "Get Started" : "Next"}
-        </Button>
+        {last ? <div className="grid grid-cols-2 gap-3"><Button size="lg" className="h-14 rounded-2xl text-base" onClick={()=>choose('repair')}>Repair</Button><Button size="lg" variant="outline" className="h-14 rounded-2xl text-base" onClick={()=>choose('alteration')}>Alteration</Button></div> : <Button size="lg" className="h-14 rounded-2xl text-base" onClick={next}>Next</Button>}
       </div>
     </MobileFrame>
   );

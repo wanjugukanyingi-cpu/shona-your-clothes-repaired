@@ -68,6 +68,13 @@ export type Garment = {
 };
 
 export type Order = {
+  userId?: string;
+  neighborhood?: string | null;
+  serviceType?: string;
+  pickupTime?: string;
+  deliveryTime?: string;
+  supportStatus?: 'under_review' | 'redo_approved' | 'refund_approved' | 'resolved';
+  supportId?: string;
   id: string;
   tailorId: string;
   garments: Garment[];
@@ -87,6 +94,8 @@ export type Order = {
 };
 
 export type State = {
+  serviceType: 'repair' | 'alteration';
+  submissionKey: string | null;
   waitlistJoined: boolean;
   selectedTailorId: string | null;
   // Batch of garments to be picked up together:
@@ -108,6 +117,8 @@ export type State = {
 const STORAGE_KEY = "shona.proto.v3";
 
 const defaultState: State = {
+  serviceType: 'repair',
+  submissionKey: null,
   waitlistJoined: false,
   selectedTailorId: null,
   garments: [],
@@ -129,7 +140,7 @@ function load(): State {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultState;
-    return { ...defaultState, ...JSON.parse(raw) };
+    return { ...defaultState, ...JSON.parse(raw), orders: [], waitlistJoined: false };
   } catch {
     return defaultState;
   }
@@ -141,7 +152,7 @@ const listeners = new Set<Listener>();
 function persist() {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, orders: [], waitlistJoined: false }));
   } catch {
     /* ignore quota */
   }
@@ -247,29 +258,8 @@ export function removeGarment(id: string) {
 }
 
 export function commitOrder(): Order | null {
-  const tailor = TAILORS.find((t) => t.id === state.selectedTailorId);
-  if (!tailor || state.garments.length === 0) return null;
-  const repair = priceForGarments(state.garments);
-  const delivery = deliveryFor(tailor.distanceKm);
-  const id = generateOrderId();
-  const order: Order = {
-    id,
-    tailorId: tailor.id,
-    garments: state.garments,
-    issues: state.garments.map((g) => g.issue),
-    description: state.garments.map((g) => g.notes).filter(Boolean).join(" · "),
-    photoDataUrl: state.garments[0]?.photoDataUrl ?? null,
-    pickupDate: state.pickupDate,
-    deliveryDate: state.deliveryDate,
-    timeSlot: state.timeSlot,
-    repairCost: repair,
-    deliveryFee: delivery,
-    total: repair + delivery,
-    status: "pending",
-    createdAt: new Date().toISOString(),
-  };
-  setState({ orders: [order, ...state.orders], orderId: id });
-  return order;
+  // Submitted orders must be created by the authenticated Cloud transaction.
+  return null;
 }
 
 export function getOrder(id: string) {
@@ -283,5 +273,6 @@ export function updateOrder(id: string, patch: Partial<Order>) {
 }
 
 export function submitComplaint(id: string, complaint: Complaint) {
-  updateOrder(id, { complaint, status: "under_review" });
+  // Only refresh local read-through state after a successful Cloud submission.
+  updateOrder(id, { complaint, supportStatus: "under_review" });
 }

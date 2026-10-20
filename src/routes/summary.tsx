@@ -1,5 +1,11 @@
 import { createFileRoute, useNavigate, redirect, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
+import { useState } from 'react';
+import { useServerFn } from '@tanstack/react-start';
+import { saveBooking } from '@/lib/cloud.functions';
+import { uploadPrivateImage } from '@/lib/cloud-client';
+import { setState } from '@/lib/prototype-store';
+import { toast } from 'sonner';
 import { MobileFrame } from "@/components/MobileFrame";
 import { ArrowLeft, ShieldCheck, Clock, Star, MapPin, Check, X, CalendarDays } from "lucide-react";
 import {
@@ -40,18 +46,29 @@ function formatTime(t: string | null) {
 }
 
 function Summary() {
+  const [busy,setBusy]=useState(false);
+  const save=useServerFn(saveBooking);
   const navigate = useNavigate();
   const s = getState();
   const tailor = TAILORS.find((t) => t.id === s.selectedTailorId);
   const repair = priceForGarments(s.garments);
-  const delivery = tailor ? deliveryFor(tailor.distanceKm) : 200;
+  const delivery = 200;
   const total = repair + delivery;
   const pickupDate = s.pickupDate ? new Date(s.pickupDate) : null;
   const deliveryDate = s.deliveryDate ? new Date(s.deliveryDate) : null;
 
-  const confirm = () => {
-    const order = commitOrder();
-    if (order) navigate({ to: "/confirmation" });
+  const confirm = async () => {
+    if(busy || !s.selectedTailorId || !s.pickupDate || !s.deliveryDate || !s.pickupTime || !s.deliveryTime) return;
+    setBusy(true);
+    const key=s.submissionKey ?? crypto.randomUUID();
+    setState({submissionKey:key});
+    try {
+      const garments=await Promise.all(s.garments.map(async(g,i)=>({issue:g.issue,location:g.location,notes:g.notes,image_path:await uploadPrivateImage(g.photoDataUrl,key,i)})));
+      const id=await save({data:{key,tailorId:s.selectedTailorId,serviceType:s.serviceType,pickupDate:s.pickupDate,deliveryDate:s.deliveryDate,pickupTime:s.pickupTime,deliveryTime:s.deliveryTime,garments}});
+      setState({orderId:id});
+      await navigate({to:'/confirmation'});
+    } catch(e) { toast.error(e instanceof Error ? e.message : 'Your booking could not be saved.'); }
+    finally {setBusy(false);}
   };
 
   return (
@@ -64,7 +81,7 @@ function Summary() {
 
         {tailor && (
           <div className="mt-6 rounded-2xl bg-card border border-border p-5" style={{ boxShadow: "var(--shadow-card)" }}>
-            <div className="text-xs uppercase tracking-wide text-muted-foreground">Verified tailor</div>
+            <div className="text-xs uppercase tracking-wide text-muted-foreground">Requested tailor · subject to verification</div>
             <div className="mt-1 font-semibold text-lg">{tailor.name}</div>
             <div className="mt-1 flex items-center gap-3 text-sm text-muted-foreground">
               <span className="inline-flex items-center gap-1">
@@ -126,7 +143,7 @@ function Summary() {
           <div className="my-3 h-px bg-border" />
           <Row label="Pickup & delivery" value={`KES ${delivery}`} />
           <div className="my-3 h-px bg-border" />
-          <Row label="Total" value={`KES ${total}`} bold />
+          <Row label="Estimated total" value={`KES ${total}`} bold />
 
           <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
             <Clock className="h-4 w-4" />
@@ -171,8 +188,8 @@ function Summary() {
 
       <div className="fixed inset-x-0 bottom-0">
         <div className="mobile-bottom-bar px-6 pb-6 pt-4 bg-gradient-to-t from-background via-background to-background/0">
-          <Button size="lg" onClick={confirm} className="w-full h-14 rounded-2xl text-base">
-            Confirm Booking
+          <Button size="lg" disabled={busy} onClick={confirm} className="w-full h-14 rounded-2xl text-base">
+            {busy ? 'Saving your request…' : 'Confirm Booking'}
           </Button>
         </div>
       </div>
