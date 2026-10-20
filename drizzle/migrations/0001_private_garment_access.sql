@@ -1,0 +1,2 @@
+CREATE POLICY garment_image_upload ON storage.objects FOR INSERT TO authenticated WITH CHECK(bucket_id='garment-images' AND (storage.foldername(name))[1]=auth.uid()::text AND lower(storage.extension(name)) IN ('jpg','jpeg','png','webp'));
+CREATE POLICY garment_image_read ON storage.objects FOR SELECT TO authenticated USING(bucket_id='garment-images' AND ((storage.foldername(name))[1]=auth.uid()::text OR public.is_shona_staff()));

@@ -2,6 +2,8 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { MobileFrame } from "@/components/MobileFrame";
 import { Truck, Scissors, Package } from "lucide-react";
+import { useEffect,useState } from 'react';
+import { supabase } from '@/integrations/supabase/client';
 
 export const Route = createFileRoute("/landing")({
   component: Landing,
@@ -9,6 +11,8 @@ export const Route = createFileRoute("/landing")({
 });
 
 function Landing() {
+  const [signedIn,setSignedIn]=useState(false);
+  useEffect(()=>{supabase.auth.getUser().then(({data})=>setSignedIn(!!data.user));},[]);
   const navigate = useNavigate();
   return (
     <MobileFrame>
@@ -33,8 +37,8 @@ function Landing() {
           </div>
         </div>
 
-        <Button size="lg" className="h-14 text-base rounded-2xl mt-8" onClick={() => navigate({ to: "/waitlist" })}>
-          Join Waitlist
+        <Button size="lg" className="h-14 text-base rounded-2xl mt-8" onClick={() => navigate({ to: signedIn ? "/tailors" : "/auth" })}>
+          {signedIn ? 'Continue to Shona' : 'Sign Up'}
         </Button>
       </div>
     </MobileFrame>
