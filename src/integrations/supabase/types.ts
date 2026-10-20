@@ -14,6 +14,303 @@ export type Database = {
   }
   public: {
     Tables: {
+      notification_events: {
+        Row: {
+          attempts: number
+          created_at: string
+          event_key: string
+          event_type: string
+          id: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          attempts?: number
+          created_at?: string
+          event_key: string
+          event_type: string
+          id?: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          event_key?: string
+          event_type?: string
+          id?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      notification_preferences: {
+        Row: {
+          consent_at: string | null
+          marketing_opt_in: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          consent_at?: string | null
+          marketing_opt_in?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          consent_at?: string | null
+          marketing_opt_in?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      order_garments: {
+        Row: {
+          id: string
+          image_path: string
+          issue: string
+          location: string
+          notes: string
+          order_id: string
+        }
+        Insert: {
+          id?: string
+          image_path: string
+          issue: string
+          location?: string
+          notes?: string
+          order_id: string
+        }
+        Update: {
+          id?: string
+          image_path?: string
+          issue?: string
+          location?: string
+          notes?: string
+          order_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_garments_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          created_at: string
+          delivery_date: string
+          delivery_fee: number
+          delivery_partner_id: string | null
+          delivery_time: string
+          id: string
+          neighborhood: string | null
+          pickup_date: string
+          pickup_time: string
+          repair_cost: number
+          requested_tailor: string
+          service_type: string
+          status: string
+          submission_key: string
+          tailor_id: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          delivery_date: string
+          delivery_fee: number
+          delivery_partner_id?: string | null
+          delivery_time: string
+          id: string
+          neighborhood?: string | null
+          pickup_date: string
+          pickup_time: string
+          repair_cost: number
+          requested_tailor: string
+          service_type?: string
+          status?: string
+          submission_key: string
+          tailor_id?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          delivery_date?: string
+          delivery_fee?: number
+          delivery_partner_id?: string | null
+          delivery_time?: string
+          id?: string
+          neighborhood?: string | null
+          pickup_date?: string
+          pickup_time?: string
+          repair_cost?: number
+          requested_tailor?: string
+          service_type?: string
+          status?: string
+          submission_key?: string
+          tailor_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_delivery_partner_id_fkey"
+            columns: ["delivery_partner_id"]
+            isOneToOne: false
+            referencedRelation: "provider_applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_tailor_id_fkey"
+            columns: ["tailor_id"]
+            isOneToOne: false
+            referencedRelation: "provider_applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      provider_applications: {
+        Row: {
+          checks: Json
+          created_at: string
+          id: string
+          kind: string
+          name: string
+          neighborhood: string | null
+          phone: string | null
+          reason: string | null
+          reviewed_at: string | null
+          reviewer_id: string | null
+          status: string
+        }
+        Insert: {
+          checks?: Json
+          created_at?: string
+          id?: string
+          kind: string
+          name: string
+          neighborhood?: string | null
+          phone?: string | null
+          reason?: string | null
+          reviewed_at?: string | null
+          reviewer_id?: string | null
+          status?: string
+        }
+        Update: {
+          checks?: Json
+          created_at?: string
+          id?: string
+          kind?: string
+          name?: string
+          neighborhood?: string | null
+          phone?: string | null
+          reason?: string | null
+          reviewed_at?: string | null
+          reviewer_id?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
+      support_history: {
+        Row: {
+          actor_id: string
+          created_at: string
+          id: string
+          outcome: string
+          reason: string
+          request_id: string
+        }
+        Insert: {
+          actor_id: string
+          created_at?: string
+          id?: string
+          outcome: string
+          reason: string
+          request_id: string
+        }
+        Update: {
+          actor_id?: string
+          created_at?: string
+          id?: string
+          outcome?: string
+          reason?: string
+          request_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_history_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "support_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      support_requests: {
+        Row: {
+          concern: string
+          created_at: string
+          description: string
+          id: string
+          image_paths: Json
+          order_id: string
+          reviewer_id: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          concern: string
+          created_at?: string
+          description?: string
+          id?: string
+          image_paths?: Json
+          order_id: string
+          reviewer_id?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          concern?: string
+          created_at?: string
+          description?: string
+          id?: string
+          image_paths?: Json
+          order_id?: string
+          reviewer_id?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_requests_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       waitlist: {
         Row: {
           created_at: string
@@ -40,10 +337,34 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      create_shona_order: {
+        Args: { p_data: Json; p_garments: Json; p_key: string }
+        Returns: string
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_shona_staff: { Args: never; Returns: boolean }
+      resolve_shona_support: {
+        Args: { p_outcome: string; p_reason: string; p_request: string }
+        Returns: undefined
+      }
+      submit_shona_support: {
+        Args: {
+          p_concern: string
+          p_description: string
+          p_images: Json
+          p_order: string
+        }
+        Returns: string
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "staff"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -170,6 +491,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "staff"],
+    },
   },
 } as const
