@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BatchReviewRouteImport } from './routes/batch-review'
 import { Route as ConfirmConditionRouteImport } from './routes/confirm-condition'
 import { Route as ConfirmationRouteImport } from './routes/confirmation'
@@ -18,6 +19,7 @@ import { Route as ItemRouteImport } from './routes/item'
 import { Route as LandingRouteImport } from './routes/landing'
 import { Route as MapViewRouteImport } from './routes/map-view'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ScheduleRouteImport } from './routes/schedule'
 import { Route as SummaryRouteImport } from './routes/summary'
 import { Route as TailorsRouteImport } from './routes/tailors'
@@ -37,6 +39,11 @@ const IndexRoute = IndexRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BatchReviewRoute = BatchReviewRouteImport.update({
@@ -72,6 +79,11 @@ const MapViewRoute = MapViewRouteImport.update({
 const OnboardingRoute = OnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ScheduleRoute = ScheduleRouteImport.update({
@@ -131,6 +143,7 @@ const OrdersOrderIdReportRoute = OrdersOrderIdReportRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/auth': typeof AuthRoute
   '/batch-review': typeof BatchReviewRoute
   '/confirm-condition': typeof ConfirmConditionRoute
   '/confirmation': typeof ConfirmationRoute
@@ -138,6 +151,7 @@ export interface FileRoutesByFullPath {
   '/landing': typeof LandingRoute
   '/map-view': typeof MapViewRoute
   '/onboarding': typeof OnboardingRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/schedule': typeof ScheduleRoute
   '/summary': typeof SummaryRoute
   '/tailors': typeof TailorsRoute
@@ -152,6 +166,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/auth': typeof AuthRoute
   '/batch-review': typeof BatchReviewRoute
   '/confirm-condition': typeof ConfirmConditionRoute
   '/confirmation': typeof ConfirmationRoute
@@ -159,6 +174,7 @@ export interface FileRoutesByTo {
   '/landing': typeof LandingRoute
   '/map-view': typeof MapViewRoute
   '/onboarding': typeof OnboardingRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/schedule': typeof ScheduleRoute
   '/summary': typeof SummaryRoute
   '/tailors': typeof TailorsRoute
@@ -174,6 +190,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/auth': typeof AuthRoute
   '/batch-review': typeof BatchReviewRoute
   '/confirm-condition': typeof ConfirmConditionRoute
   '/confirmation': typeof ConfirmationRoute
@@ -181,6 +198,7 @@ export interface FileRoutesById {
   '/landing': typeof LandingRoute
   '/map-view': typeof MapViewRoute
   '/onboarding': typeof OnboardingRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/schedule': typeof ScheduleRoute
   '/summary': typeof SummaryRoute
   '/tailors': typeof TailorsRoute
@@ -197,6 +215,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/auth'
     | '/batch-review'
     | '/confirm-condition'
     | '/confirmation'
@@ -204,6 +223,7 @@ export interface FileRouteTypes {
     | '/landing'
     | '/map-view'
     | '/onboarding'
+    | '/reset-password'
     | '/schedule'
     | '/summary'
     | '/tailors'
@@ -218,6 +238,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin'
+    | '/auth'
     | '/batch-review'
     | '/confirm-condition'
     | '/confirmation'
@@ -225,6 +246,7 @@ export interface FileRouteTypes {
     | '/landing'
     | '/map-view'
     | '/onboarding'
+    | '/reset-password'
     | '/schedule'
     | '/summary'
     | '/tailors'
@@ -239,6 +261,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/auth'
     | '/batch-review'
     | '/confirm-condition'
     | '/confirmation'
@@ -246,6 +269,7 @@ export interface FileRouteTypes {
     | '/landing'
     | '/map-view'
     | '/onboarding'
+    | '/reset-password'
     | '/schedule'
     | '/summary'
     | '/tailors'
@@ -261,6 +285,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  AuthRoute: typeof AuthRoute
   BatchReviewRoute: typeof BatchReviewRoute
   ConfirmConditionRoute: typeof ConfirmConditionRoute
   ConfirmationRoute: typeof ConfirmationRoute
@@ -268,6 +293,7 @@ export interface RootRouteChildren {
   LandingRoute: typeof LandingRoute
   MapViewRoute: typeof MapViewRoute
   OnboardingRoute: typeof OnboardingRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   ScheduleRoute: typeof ScheduleRoute
   SummaryRoute: typeof SummaryRoute
   TailorsRoute: typeof TailorsRoute
@@ -293,6 +319,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/batch-review': {
@@ -342,6 +375,13 @@ declare module '@tanstack/react-router' {
       path: '/onboarding'
       fullPath: '/onboarding'
       preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/schedule': {
@@ -432,6 +472,7 @@ const OrdersOrderIdRouteWithChildren = OrdersOrderIdRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  AuthRoute: AuthRoute,
   BatchReviewRoute: BatchReviewRoute,
   ConfirmConditionRoute: ConfirmConditionRoute,
   ConfirmationRoute: ConfirmationRoute,
@@ -439,6 +480,7 @@ const rootRouteChildren: RootRouteChildren = {
   LandingRoute: LandingRoute,
   MapViewRoute: MapViewRoute,
   OnboardingRoute: OnboardingRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   ScheduleRoute: ScheduleRoute,
   SummaryRoute: SummaryRoute,
   TailorsRoute: TailorsRoute,
