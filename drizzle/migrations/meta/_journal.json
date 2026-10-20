@@ -8,6 +8,13 @@
       "when": 1792472454477,
       "tag": "0000_shona_core_records",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1792472476245,
+      "tag": "0001_private_garment_access",
+      "breakpoints": true
     }
   ]
 }
