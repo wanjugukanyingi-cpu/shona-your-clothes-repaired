@@ -12,7 +12,7 @@ import {
 } from "@/lib/prototype-store";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/orders/$orderId/report")({
+export const Route = createFileRoute("/_authenticated/orders/$orderId/report")({
   component: RequestSupport,
   loader: ({ params }) => {
     const o = getOrder(params.orderId);

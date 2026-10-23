@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { getState, setState } from "@/lib/prototype-store";
 import { TIME_SLOTS } from '@/lib/core-rules';
 
-export const Route = createFileRoute("/schedule")({
+export const Route = createFileRoute("/_authenticated/schedule")({
   beforeLoad: () => {
     if (typeof window === "undefined") return;
     const s = getState();

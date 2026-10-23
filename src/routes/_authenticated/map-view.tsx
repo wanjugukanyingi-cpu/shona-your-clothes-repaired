@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, Star, ShieldCheck } from "lucide-react";
 import { getState, setState, TAILORS, type Tailor } from "@/lib/prototype-store";
 
-export const Route = createFileRoute("/map-view")({
+export const Route = createFileRoute("/_authenticated/map-view")({
   beforeLoad: () => {
     if (typeof window === "undefined") return;
     if (!getState().waitlistJoined) throw redirect({ to: "/landing" });

@@ -14,7 +14,7 @@ import {
   clearDraftGarment,
 } from "@/lib/prototype-store";
 
-export const Route = createFileRoute("/batch-review")({
+export const Route = createFileRoute("/_authenticated/batch-review")({
   beforeLoad: () => {
     if (typeof window === "undefined") return;
     const s = getState();

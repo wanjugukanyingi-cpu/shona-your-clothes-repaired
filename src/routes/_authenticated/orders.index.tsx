@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, Package, ChevronRight } from "lucide-react";
 import { getState, subscribe, TAILORS, type Order } from "@/lib/prototype-store";
 
-export const Route = createFileRoute("/orders/")({
+export const Route = createFileRoute("/_authenticated/orders/")({
   component: OrdersList,
   head: () => ({ meta: [{ title: "My Orders — Shona" }] }),
 });

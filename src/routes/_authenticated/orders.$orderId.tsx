@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, CheckCircle2, Circle, AlertTriangle, ShieldCheck, Star, MapPin } from "lucide-react";
 import { getOrder, TAILORS, subscribe, updateOrder, type OrderStatus } from "@/lib/prototype-store";
 
-export const Route = createFileRoute("/orders/$orderId")({
+export const Route = createFileRoute("/_authenticated/orders/$orderId")({
   component: OrderDetail,
   notFoundComponent: () => (
     <MobileFrame>

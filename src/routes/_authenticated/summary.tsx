@@ -23,7 +23,7 @@ import {
   commitOrder,
 } from "@/lib/prototype-store";
 
-export const Route = createFileRoute("/summary")({
+export const Route = createFileRoute("/_authenticated/summary")({
   beforeLoad: () => {
     if (typeof window === "undefined") return;
     const s = getState();

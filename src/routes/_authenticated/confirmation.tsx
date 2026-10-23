@@ -4,7 +4,7 @@ import { MobileFrame } from "@/components/MobileFrame";
 import { CheckCircle2, Package } from "lucide-react";
 import { getState, TAILORS, setState } from "@/lib/prototype-store";
 
-export const Route = createFileRoute("/confirmation")({
+export const Route = createFileRoute("/_authenticated/confirmation")({
   beforeLoad: () => {
     if (typeof window === "undefined") return;
     const s = getState();
