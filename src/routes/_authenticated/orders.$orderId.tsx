@@ -1,10 +1,8 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
-import { MobileFrame } from "@/components/MobileFrame";
 import { AlertTriangle, CheckCircle2, Circle, ShieldCheck, Star, MapPin } from "lucide-react";
 import { readOrders } from "@/lib/cloud.functions";
 import { TAILORS, type OrderStatus } from "@/lib/prototype-store";
-import { notFound } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_authenticated/orders/$orderId")({
   loader: async ({ params }) => {
