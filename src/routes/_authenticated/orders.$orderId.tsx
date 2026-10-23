@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
-import { AlertTriangle, CheckCircle2, Circle, ShieldCheck, Star, MapPin } from "lucide-react";
+import { ArrowLeft, AlertTriangle, CheckCircle2, Circle, ShieldCheck, Star, MapPin } from "lucide-react";
+import { MobileFrame } from "@/components/MobileFrame";
 import { readOrders } from "@/lib/cloud.functions";
 import { TAILORS, type OrderStatus } from "@/lib/prototype-store";
 
@@ -42,7 +42,7 @@ function OrderDetail() {
     <MobileFrame>
       <div className="flex min-h-[100dvh] flex-col px-6 pt-12 pb-28">
         <Link to="/orders" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground">
-          <ArrowLeftIcon /> Back
+          <ArrowLeft className="h-4 w-4" /> Back
         </Link>
 
         <h1 className="text-2xl font-bold tracking-tight">Order {order.id}</h1>
@@ -127,15 +127,6 @@ function OrderDetail() {
         </div>
       </div>
     </MobileFrame>
-  );
-}
-
-function ArrowLeftIcon() {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="m12 19-7-7 7-7" />
-      <path d="M19 12H5" />
-    </svg>
   );
 }
 
