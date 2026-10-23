@@ -1,4 +1,4 @@
-import { createFileRoute, Link, redirect, isRedirect, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
 import { isStaff, readOrders, resolveSupport } from "@/lib/cloud.functions";
