@@ -10,30 +10,35 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
-import { Route as BatchReviewRouteImport } from './routes/batch-review'
-import { Route as ConfirmConditionRouteImport } from './routes/confirm-condition'
-import { Route as ConfirmationRouteImport } from './routes/confirmation'
-import { Route as ItemRouteImport } from './routes/item'
 import { Route as LandingRouteImport } from './routes/landing'
-import { Route as MapViewRouteImport } from './routes/map-view'
-import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as ScheduleRouteImport } from './routes/schedule'
-import { Route as SummaryRouteImport } from './routes/summary'
-import { Route as TailorsRouteImport } from './routes/tailors'
 import { Route as WaitlistRouteImport } from './routes/waitlist'
-import { Route as OrdersIndexRouteImport } from './routes/orders.index'
-import { Route as OrdersOrderIdRouteImport } from './routes/orders.$orderId'
+import { Route as AuthenticatedBatchReviewRouteImport } from './routes/_authenticated/batch-review'
+import { Route as AuthenticatedConfirmConditionRouteImport } from './routes/_authenticated/confirm-condition'
+import { Route as AuthenticatedConfirmationRouteImport } from './routes/_authenticated/confirmation'
+import { Route as AuthenticatedItemRouteImport } from './routes/_authenticated/item'
+import { Route as AuthenticatedMapViewRouteImport } from './routes/_authenticated/map-view'
+import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
+import { Route as AuthenticatedScheduleRouteImport } from './routes/_authenticated/schedule'
+import { Route as AuthenticatedSummaryRouteImport } from './routes/_authenticated/summary'
+import { Route as AuthenticatedTailorsRouteImport } from './routes/_authenticated/tailors'
 import { Route as ServicesDressAlterationNairobiRouteImport } from './routes/services.dress-alteration-nairobi'
 import { Route as ServicesSuitRepairNairobiRouteImport } from './routes/services.suit-repair-nairobi'
 import { Route as ServicesZipRepairNairobiRouteImport } from './routes/services.zip-repair-nairobi'
-import { Route as OrdersOrderIdReportRouteImport } from './routes/orders.$orderId.report'
+import { Route as AuthenticatedOrdersIndexRouteImport } from './routes/_authenticated/orders.index'
+import { Route as AuthenticatedOrdersOrderIdRouteImport } from './routes/_authenticated/orders.$orderId'
+import { Route as AuthenticatedOrdersOrderIdReportRouteImport } from './routes/_authenticated/orders.$orderId.report'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -46,39 +51,9 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BatchReviewRoute = BatchReviewRouteImport.update({
-  id: '/batch-review',
-  path: '/batch-review',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ConfirmConditionRoute = ConfirmConditionRouteImport.update({
-  id: '/confirm-condition',
-  path: '/confirm-condition',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ConfirmationRoute = ConfirmationRouteImport.update({
-  id: '/confirmation',
-  path: '/confirmation',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ItemRoute = ItemRouteImport.update({
-  id: '/item',
-  path: '/item',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const LandingRoute = LandingRouteImport.update({
   id: '/landing',
   path: '/landing',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MapViewRoute = MapViewRouteImport.update({
-  id: '/map-view',
-  path: '/map-view',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OnboardingRoute = OnboardingRouteImport.update({
-  id: '/onboarding',
-  path: '/onboarding',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -86,35 +61,58 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ScheduleRoute = ScheduleRouteImport.update({
-  id: '/schedule',
-  path: '/schedule',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SummaryRoute = SummaryRouteImport.update({
-  id: '/summary',
-  path: '/summary',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TailorsRoute = TailorsRouteImport.update({
-  id: '/tailors',
-  path: '/tailors',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const WaitlistRoute = WaitlistRouteImport.update({
   id: '/waitlist',
   path: '/waitlist',
   getParentRoute: () => rootRouteImport,
 } as any)
-const OrdersIndexRoute = OrdersIndexRouteImport.update({
-  id: '/orders/',
-  path: '/orders/',
-  getParentRoute: () => rootRouteImport,
+const AuthenticatedBatchReviewRoute =
+  AuthenticatedBatchReviewRouteImport.update({
+    id: '/batch-review',
+    path: '/batch-review',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedConfirmConditionRoute =
+  AuthenticatedConfirmConditionRouteImport.update({
+    id: '/confirm-condition',
+    path: '/confirm-condition',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedConfirmationRoute =
+  AuthenticatedConfirmationRouteImport.update({
+    id: '/confirmation',
+    path: '/confirmation',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedItemRoute = AuthenticatedItemRouteImport.update({
+  id: '/item',
+  path: '/item',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const OrdersOrderIdRoute = OrdersOrderIdRouteImport.update({
-  id: '/orders/$orderId',
-  path: '/orders/$orderId',
-  getParentRoute: () => rootRouteImport,
+const AuthenticatedMapViewRoute = AuthenticatedMapViewRouteImport.update({
+  id: '/map-view',
+  path: '/map-view',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedScheduleRoute = AuthenticatedScheduleRouteImport.update({
+  id: '/schedule',
+  path: '/schedule',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSummaryRoute = AuthenticatedSummaryRouteImport.update({
+  id: '/summary',
+  path: '/summary',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedTailorsRoute = AuthenticatedTailorsRouteImport.update({
+  id: '/tailors',
+  path: '/tailors',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const ServicesDressAlterationNairobiRoute =
   ServicesDressAlterationNairobiRouteImport.update({
@@ -134,81 +132,95 @@ const ServicesZipRepairNairobiRoute =
     path: '/services/zip-repair-nairobi',
     getParentRoute: () => rootRouteImport,
   } as any)
-const OrdersOrderIdReportRoute = OrdersOrderIdReportRouteImport.update({
-  id: '/report',
-  path: '/report',
-  getParentRoute: () => OrdersOrderIdRoute,
-} as any)
+const AuthenticatedOrdersIndexRoute =
+  AuthenticatedOrdersIndexRouteImport.update({
+    id: '/orders/',
+    path: '/orders/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedOrdersOrderIdRoute =
+  AuthenticatedOrdersOrderIdRouteImport.update({
+    id: '/orders/$orderId',
+    path: '/orders/$orderId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedOrdersOrderIdReportRoute =
+  AuthenticatedOrdersOrderIdReportRouteImport.update({
+    id: '/report',
+    path: '/report',
+    getParentRoute: () => AuthenticatedOrdersOrderIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
-  '/batch-review': typeof BatchReviewRoute
-  '/confirm-condition': typeof ConfirmConditionRoute
-  '/confirmation': typeof ConfirmationRoute
-  '/item': typeof ItemRoute
   '/landing': typeof LandingRoute
-  '/map-view': typeof MapViewRoute
-  '/onboarding': typeof OnboardingRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/schedule': typeof ScheduleRoute
-  '/summary': typeof SummaryRoute
-  '/tailors': typeof TailorsRoute
   '/waitlist': typeof WaitlistRoute
-  '/orders/$orderId': typeof OrdersOrderIdRouteWithChildren
+  '/batch-review': typeof AuthenticatedBatchReviewRoute
+  '/confirm-condition': typeof AuthenticatedConfirmConditionRoute
+  '/confirmation': typeof AuthenticatedConfirmationRoute
+  '/item': typeof AuthenticatedItemRoute
+  '/map-view': typeof AuthenticatedMapViewRoute
+  '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/schedule': typeof AuthenticatedScheduleRoute
+  '/summary': typeof AuthenticatedSummaryRoute
+  '/tailors': typeof AuthenticatedTailorsRoute
   '/services/dress-alteration-nairobi': typeof ServicesDressAlterationNairobiRoute
   '/services/suit-repair-nairobi': typeof ServicesSuitRepairNairobiRoute
   '/services/zip-repair-nairobi': typeof ServicesZipRepairNairobiRoute
-  '/orders/': typeof OrdersIndexRoute
-  '/orders/$orderId/report': typeof OrdersOrderIdReportRoute
+  '/orders/$orderId': typeof AuthenticatedOrdersOrderIdRouteWithChildren
+  '/orders/': typeof AuthenticatedOrdersIndexRoute
+  '/orders/$orderId/report': typeof AuthenticatedOrdersOrderIdReportRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
-  '/batch-review': typeof BatchReviewRoute
-  '/confirm-condition': typeof ConfirmConditionRoute
-  '/confirmation': typeof ConfirmationRoute
-  '/item': typeof ItemRoute
   '/landing': typeof LandingRoute
-  '/map-view': typeof MapViewRoute
-  '/onboarding': typeof OnboardingRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/schedule': typeof ScheduleRoute
-  '/summary': typeof SummaryRoute
-  '/tailors': typeof TailorsRoute
   '/waitlist': typeof WaitlistRoute
-  '/orders/$orderId': typeof OrdersOrderIdRouteWithChildren
+  '/batch-review': typeof AuthenticatedBatchReviewRoute
+  '/confirm-condition': typeof AuthenticatedConfirmConditionRoute
+  '/confirmation': typeof AuthenticatedConfirmationRoute
+  '/item': typeof AuthenticatedItemRoute
+  '/map-view': typeof AuthenticatedMapViewRoute
+  '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/schedule': typeof AuthenticatedScheduleRoute
+  '/summary': typeof AuthenticatedSummaryRoute
+  '/tailors': typeof AuthenticatedTailorsRoute
   '/services/dress-alteration-nairobi': typeof ServicesDressAlterationNairobiRoute
   '/services/suit-repair-nairobi': typeof ServicesSuitRepairNairobiRoute
   '/services/zip-repair-nairobi': typeof ServicesZipRepairNairobiRoute
-  '/orders': typeof OrdersIndexRoute
-  '/orders/$orderId/report': typeof OrdersOrderIdReportRoute
+  '/orders/$orderId': typeof AuthenticatedOrdersOrderIdRouteWithChildren
+  '/orders': typeof AuthenticatedOrdersIndexRoute
+  '/orders/$orderId/report': typeof AuthenticatedOrdersOrderIdReportRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
-  '/batch-review': typeof BatchReviewRoute
-  '/confirm-condition': typeof ConfirmConditionRoute
-  '/confirmation': typeof ConfirmationRoute
-  '/item': typeof ItemRoute
   '/landing': typeof LandingRoute
-  '/map-view': typeof MapViewRoute
-  '/onboarding': typeof OnboardingRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/schedule': typeof ScheduleRoute
-  '/summary': typeof SummaryRoute
-  '/tailors': typeof TailorsRoute
   '/waitlist': typeof WaitlistRoute
-  '/orders/$orderId': typeof OrdersOrderIdRouteWithChildren
+  '/_authenticated/batch-review': typeof AuthenticatedBatchReviewRoute
+  '/_authenticated/confirm-condition': typeof AuthenticatedConfirmConditionRoute
+  '/_authenticated/confirmation': typeof AuthenticatedConfirmationRoute
+  '/_authenticated/item': typeof AuthenticatedItemRoute
+  '/_authenticated/map-view': typeof AuthenticatedMapViewRoute
+  '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
+  '/_authenticated/schedule': typeof AuthenticatedScheduleRoute
+  '/_authenticated/summary': typeof AuthenticatedSummaryRoute
+  '/_authenticated/tailors': typeof AuthenticatedTailorsRoute
   '/services/dress-alteration-nairobi': typeof ServicesDressAlterationNairobiRoute
   '/services/suit-repair-nairobi': typeof ServicesSuitRepairNairobiRoute
   '/services/zip-repair-nairobi': typeof ServicesZipRepairNairobiRoute
-  '/orders/': typeof OrdersIndexRoute
-  '/orders/$orderId/report': typeof OrdersOrderIdReportRoute
+  '/_authenticated/orders/$orderId': typeof AuthenticatedOrdersOrderIdRouteWithChildren
+  '/_authenticated/orders/': typeof AuthenticatedOrdersIndexRoute
+  '/_authenticated/orders/$orderId/report': typeof AuthenticatedOrdersOrderIdReportRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -216,22 +228,22 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/auth'
+    | '/landing'
+    | '/reset-password'
+    | '/waitlist'
     | '/batch-review'
     | '/confirm-condition'
     | '/confirmation'
     | '/item'
-    | '/landing'
     | '/map-view'
     | '/onboarding'
-    | '/reset-password'
     | '/schedule'
     | '/summary'
     | '/tailors'
-    | '/waitlist'
-    | '/orders/$orderId'
     | '/services/dress-alteration-nairobi'
     | '/services/suit-repair-nairobi'
     | '/services/zip-repair-nairobi'
+    | '/orders/$orderId'
     | '/orders/'
     | '/orders/$orderId/report'
   fileRoutesByTo: FileRoutesByTo
@@ -239,70 +251,61 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/auth'
+    | '/landing'
+    | '/reset-password'
+    | '/waitlist'
     | '/batch-review'
     | '/confirm-condition'
     | '/confirmation'
     | '/item'
-    | '/landing'
     | '/map-view'
     | '/onboarding'
-    | '/reset-password'
     | '/schedule'
     | '/summary'
     | '/tailors'
-    | '/waitlist'
-    | '/orders/$orderId'
     | '/services/dress-alteration-nairobi'
     | '/services/suit-repair-nairobi'
     | '/services/zip-repair-nairobi'
+    | '/orders/$orderId'
     | '/orders'
     | '/orders/$orderId/report'
   id:
     | '__root__'
     | '/'
+    | '/_authenticated'
     | '/admin'
     | '/auth'
-    | '/batch-review'
-    | '/confirm-condition'
-    | '/confirmation'
-    | '/item'
     | '/landing'
-    | '/map-view'
-    | '/onboarding'
     | '/reset-password'
-    | '/schedule'
-    | '/summary'
-    | '/tailors'
     | '/waitlist'
-    | '/orders/$orderId'
+    | '/_authenticated/batch-review'
+    | '/_authenticated/confirm-condition'
+    | '/_authenticated/confirmation'
+    | '/_authenticated/item'
+    | '/_authenticated/map-view'
+    | '/_authenticated/onboarding'
+    | '/_authenticated/schedule'
+    | '/_authenticated/summary'
+    | '/_authenticated/tailors'
     | '/services/dress-alteration-nairobi'
     | '/services/suit-repair-nairobi'
     | '/services/zip-repair-nairobi'
-    | '/orders/'
-    | '/orders/$orderId/report'
+    | '/_authenticated/orders/$orderId'
+    | '/_authenticated/orders/'
+    | '/_authenticated/orders/$orderId/report'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AdminRoute: typeof AdminRoute
   AuthRoute: typeof AuthRoute
-  BatchReviewRoute: typeof BatchReviewRoute
-  ConfirmConditionRoute: typeof ConfirmConditionRoute
-  ConfirmationRoute: typeof ConfirmationRoute
-  ItemRoute: typeof ItemRoute
   LandingRoute: typeof LandingRoute
-  MapViewRoute: typeof MapViewRoute
-  OnboardingRoute: typeof OnboardingRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
-  ScheduleRoute: typeof ScheduleRoute
-  SummaryRoute: typeof SummaryRoute
-  TailorsRoute: typeof TailorsRoute
   WaitlistRoute: typeof WaitlistRoute
-  OrdersOrderIdRoute: typeof OrdersOrderIdRouteWithChildren
   ServicesDressAlterationNairobiRoute: typeof ServicesDressAlterationNairobiRoute
   ServicesSuitRepairNairobiRoute: typeof ServicesSuitRepairNairobiRoute
   ServicesZipRepairNairobiRoute: typeof ServicesZipRepairNairobiRoute
-  OrdersIndexRoute: typeof OrdersIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -312,6 +315,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -328,53 +338,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/batch-review': {
-      id: '/batch-review'
-      path: '/batch-review'
-      fullPath: '/batch-review'
-      preLoaderRoute: typeof BatchReviewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/confirm-condition': {
-      id: '/confirm-condition'
-      path: '/confirm-condition'
-      fullPath: '/confirm-condition'
-      preLoaderRoute: typeof ConfirmConditionRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/confirmation': {
-      id: '/confirmation'
-      path: '/confirmation'
-      fullPath: '/confirmation'
-      preLoaderRoute: typeof ConfirmationRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/item': {
-      id: '/item'
-      path: '/item'
-      fullPath: '/item'
-      preLoaderRoute: typeof ItemRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/landing': {
       id: '/landing'
       path: '/landing'
       fullPath: '/landing'
       preLoaderRoute: typeof LandingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/map-view': {
-      id: '/map-view'
-      path: '/map-view'
-      fullPath: '/map-view'
-      preLoaderRoute: typeof MapViewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/onboarding': {
-      id: '/onboarding'
-      path: '/onboarding'
-      fullPath: '/onboarding'
-      preLoaderRoute: typeof OnboardingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -384,27 +352,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/schedule': {
-      id: '/schedule'
-      path: '/schedule'
-      fullPath: '/schedule'
-      preLoaderRoute: typeof ScheduleRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/summary': {
-      id: '/summary'
-      path: '/summary'
-      fullPath: '/summary'
-      preLoaderRoute: typeof SummaryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/tailors': {
-      id: '/tailors'
-      path: '/tailors'
-      fullPath: '/tailors'
-      preLoaderRoute: typeof TailorsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/waitlist': {
       id: '/waitlist'
       path: '/waitlist'
@@ -412,19 +359,68 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WaitlistRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/orders/': {
-      id: '/orders/'
-      path: '/orders'
-      fullPath: '/orders/'
-      preLoaderRoute: typeof OrdersIndexRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_authenticated/batch-review': {
+      id: '/_authenticated/batch-review'
+      path: '/batch-review'
+      fullPath: '/batch-review'
+      preLoaderRoute: typeof AuthenticatedBatchReviewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/orders/$orderId': {
-      id: '/orders/$orderId'
-      path: '/orders/$orderId'
-      fullPath: '/orders/$orderId'
-      preLoaderRoute: typeof OrdersOrderIdRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_authenticated/confirm-condition': {
+      id: '/_authenticated/confirm-condition'
+      path: '/confirm-condition'
+      fullPath: '/confirm-condition'
+      preLoaderRoute: typeof AuthenticatedConfirmConditionRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/confirmation': {
+      id: '/_authenticated/confirmation'
+      path: '/confirmation'
+      fullPath: '/confirmation'
+      preLoaderRoute: typeof AuthenticatedConfirmationRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/item': {
+      id: '/_authenticated/item'
+      path: '/item'
+      fullPath: '/item'
+      preLoaderRoute: typeof AuthenticatedItemRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/map-view': {
+      id: '/_authenticated/map-view'
+      path: '/map-view'
+      fullPath: '/map-view'
+      preLoaderRoute: typeof AuthenticatedMapViewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/onboarding': {
+      id: '/_authenticated/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/schedule': {
+      id: '/_authenticated/schedule'
+      path: '/schedule'
+      fullPath: '/schedule'
+      preLoaderRoute: typeof AuthenticatedScheduleRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/summary': {
+      id: '/_authenticated/summary'
+      path: '/summary'
+      fullPath: '/summary'
+      preLoaderRoute: typeof AuthenticatedSummaryRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/tailors': {
+      id: '/_authenticated/tailors'
+      path: '/tailors'
+      fullPath: '/tailors'
+      preLoaderRoute: typeof AuthenticatedTailorsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/services/dress-alteration-nairobi': {
       id: '/services/dress-alteration-nairobi'
@@ -447,59 +443,98 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesZipRepairNairobiRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/orders/$orderId/report': {
-      id: '/orders/$orderId/report'
+    '/_authenticated/orders/': {
+      id: '/_authenticated/orders/'
+      path: '/orders'
+      fullPath: '/orders/'
+      preLoaderRoute: typeof AuthenticatedOrdersIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/orders/$orderId': {
+      id: '/_authenticated/orders/$orderId'
+      path: '/orders/$orderId'
+      fullPath: '/orders/$orderId'
+      preLoaderRoute: typeof AuthenticatedOrdersOrderIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/orders/$orderId/report': {
+      id: '/_authenticated/orders/$orderId/report'
       path: '/report'
       fullPath: '/orders/$orderId/report'
-      preLoaderRoute: typeof OrdersOrderIdReportRouteImport
-      parentRoute: typeof OrdersOrderIdRoute
+      preLoaderRoute: typeof AuthenticatedOrdersOrderIdReportRouteImport
+      parentRoute: typeof AuthenticatedOrdersOrderIdRoute
     }
   }
 }
 
-interface OrdersOrderIdRouteChildren {
-  OrdersOrderIdReportRoute: typeof OrdersOrderIdReportRoute
+interface AuthenticatedOrdersOrderIdRouteChildren {
+  AuthenticatedOrdersOrderIdReportRoute: typeof AuthenticatedOrdersOrderIdReportRoute
 }
 
-const OrdersOrderIdRouteChildren: OrdersOrderIdRouteChildren = {
-  OrdersOrderIdReportRoute: OrdersOrderIdReportRoute,
+const AuthenticatedOrdersOrderIdRouteChildren: AuthenticatedOrdersOrderIdRouteChildren =
+  {
+    AuthenticatedOrdersOrderIdReportRoute:
+      AuthenticatedOrdersOrderIdReportRoute,
+  }
+
+const AuthenticatedOrdersOrderIdRouteWithChildren =
+  AuthenticatedOrdersOrderIdRoute._addFileChildren(
+    AuthenticatedOrdersOrderIdRouteChildren,
+  )
+
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedBatchReviewRoute: typeof AuthenticatedBatchReviewRoute
+  AuthenticatedConfirmConditionRoute: typeof AuthenticatedConfirmConditionRoute
+  AuthenticatedConfirmationRoute: typeof AuthenticatedConfirmationRoute
+  AuthenticatedItemRoute: typeof AuthenticatedItemRoute
+  AuthenticatedMapViewRoute: typeof AuthenticatedMapViewRoute
+  AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
+  AuthenticatedScheduleRoute: typeof AuthenticatedScheduleRoute
+  AuthenticatedSummaryRoute: typeof AuthenticatedSummaryRoute
+  AuthenticatedTailorsRoute: typeof AuthenticatedTailorsRoute
+  AuthenticatedOrdersOrderIdRoute: typeof AuthenticatedOrdersOrderIdRouteWithChildren
+  AuthenticatedOrdersIndexRoute: typeof AuthenticatedOrdersIndexRoute
 }
 
-const OrdersOrderIdRouteWithChildren = OrdersOrderIdRoute._addFileChildren(
-  OrdersOrderIdRouteChildren,
-)
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedBatchReviewRoute: AuthenticatedBatchReviewRoute,
+  AuthenticatedConfirmConditionRoute: AuthenticatedConfirmConditionRoute,
+  AuthenticatedConfirmationRoute: AuthenticatedConfirmationRoute,
+  AuthenticatedItemRoute: AuthenticatedItemRoute,
+  AuthenticatedMapViewRoute: AuthenticatedMapViewRoute,
+  AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
+  AuthenticatedScheduleRoute: AuthenticatedScheduleRoute,
+  AuthenticatedSummaryRoute: AuthenticatedSummaryRoute,
+  AuthenticatedTailorsRoute: AuthenticatedTailorsRoute,
+  AuthenticatedOrdersOrderIdRoute: AuthenticatedOrdersOrderIdRouteWithChildren,
+  AuthenticatedOrdersIndexRoute: AuthenticatedOrdersIndexRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AdminRoute: AdminRoute,
   AuthRoute: AuthRoute,
-  BatchReviewRoute: BatchReviewRoute,
-  ConfirmConditionRoute: ConfirmConditionRoute,
-  ConfirmationRoute: ConfirmationRoute,
-  ItemRoute: ItemRoute,
   LandingRoute: LandingRoute,
-  MapViewRoute: MapViewRoute,
-  OnboardingRoute: OnboardingRoute,
   ResetPasswordRoute: ResetPasswordRoute,
-  ScheduleRoute: ScheduleRoute,
-  SummaryRoute: SummaryRoute,
-  TailorsRoute: TailorsRoute,
   WaitlistRoute: WaitlistRoute,
-  OrdersOrderIdRoute: OrdersOrderIdRouteWithChildren,
   ServicesDressAlterationNairobiRoute: ServicesDressAlterationNairobiRoute,
   ServicesSuitRepairNairobiRoute: ServicesSuitRepairNairobiRoute,
   ServicesZipRepairNairobiRoute: ServicesZipRepairNairobiRoute,
-  OrdersIndexRoute: OrdersIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
+import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }

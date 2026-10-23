@@ -6,11 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, Star, ShieldCheck } from "lucide-react";
 import { getState, setState, TAILORS, type Tailor } from "@/lib/prototype-store";
 
-export const Route = createFileRoute("/map-view")({
-  beforeLoad: () => {
-    if (typeof window === "undefined") return;
-    if (!getState().waitlistJoined) throw redirect({ to: "/landing" });
-  },
+export const Route = createFileRoute("/_authenticated/map-view")({
   validateSearch: (search: Record<string, unknown>) => ({
     nearest: search.nearest === 1 || search.nearest === "1" ? 1 : undefined,
   }),

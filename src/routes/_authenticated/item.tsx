@@ -12,11 +12,10 @@ import {
   commitDraftGarment,
 } from "@/lib/prototype-store";
 
-export const Route = createFileRoute("/item")({
+export const Route = createFileRoute("/_authenticated/item")({
   beforeLoad: () => {
     if (typeof window === "undefined") return;
     const s = getState();
-    if (!s.waitlistJoined) throw redirect({ to: "/landing" });
     if (!s.selectedTailorId) throw redirect({ to: "/tailors" });
   },
   component: Item,

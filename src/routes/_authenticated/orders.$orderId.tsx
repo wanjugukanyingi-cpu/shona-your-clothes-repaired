@@ -1,11 +1,16 @@
-import { createFileRoute, Link, useNavigate, notFound } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { ArrowLeft, AlertTriangle, CheckCircle2, Circle, ShieldCheck, Star, MapPin } from "lucide-react";
 import { MobileFrame } from "@/components/MobileFrame";
-import { Button } from "@/components/ui/button";
-import { ArrowLeft, CheckCircle2, Circle, AlertTriangle, ShieldCheck, Star, MapPin } from "lucide-react";
-import { getOrder, TAILORS, subscribe, updateOrder, type OrderStatus } from "@/lib/prototype-store";
+import { readOrders } from "@/lib/cloud.functions";
+import { TAILORS, type OrderStatus } from "@/lib/prototype-store";
 
-export const Route = createFileRoute("/orders/$orderId")({
+export const Route = createFileRoute("/_authenticated/orders/$orderId")({
+  loader: async ({ params }) => {
+    const orders = await readOrders();
+    const order = orders.find((o) => o.id === params.orderId);
+    if (!order) throw notFound();
+    return { order };
+  },
   component: OrderDetail,
   notFoundComponent: () => (
     <MobileFrame>
@@ -16,11 +21,6 @@ export const Route = createFileRoute("/orders/$orderId")({
     </MobileFrame>
   ),
   head: ({ params }) => ({ meta: [{ title: `Order ${params.orderId} — Shona` }] }),
-  loader: ({ params }) => {
-    const order = getOrder(params.orderId);
-    if (!order) throw notFound();
-    return { orderId: params.orderId };
-  },
 });
 
 const TIMELINE: { id: OrderStatus; label: string }[] = [
@@ -32,23 +32,11 @@ const TIMELINE: { id: OrderStatus; label: string }[] = [
 ];
 
 function OrderDetail() {
-  const { orderId } = Route.useParams();
-  const navigate = useNavigate();
-  const [, force] = useState(0);
-  useEffect(() => subscribe(() => force((x) => x + 1)), []);
-  const order = getOrder(orderId);
-  if (!order) return null;
+  const { order } = Route.useLoaderData();
 
   const tailor = TAILORS.find((t) => t.id === order.tailorId);
   const isReview = order.status === "under_review";
   const currentIdx = TIMELINE.findIndex((s) => s.id === order.status);
-
-  // Demo helper: advance order status
-  const advance = () => {
-    if (isReview) return;
-    const next = TIMELINE[Math.min(currentIdx + 1, TIMELINE.length - 1)].id;
-    updateOrder(orderId, { status: next });
-  };
 
   return (
     <MobileFrame>
@@ -106,14 +94,6 @@ function OrderDetail() {
                 );
               })}
             </ol>
-            {currentIdx < TIMELINE.length - 1 && (
-              <button
-                onClick={advance}
-                className="mt-4 text-xs text-primary underline"
-              >
-                (demo) advance status
-              </button>
-            )}
           </div>
         )}
 
@@ -133,15 +113,17 @@ function OrderDetail() {
 
       <div className="fixed inset-x-0 bottom-0">
         <div className="mobile-bottom-bar px-6 pb-6 pt-4 bg-gradient-to-t from-background via-background to-background/0">
-          <Button
-            variant={isReview ? "outline" : "default"}
-            size="lg"
-            disabled={isReview}
-            onClick={() => navigate({ to: "/orders/$orderId/report", params: { orderId } })}
-            className="w-full h-14 rounded-2xl text-base"
+          <Link
+            to="/orders/$orderId/report"
+            params={{ orderId: order.id }}
+            className={`inline-flex items-center justify-center w-full h-14 rounded-2xl text-base font-medium ${
+              isReview
+                ? "border border-input bg-background text-foreground"
+                : "bg-primary text-primary-foreground"
+            }`}
           >
             {isReview ? "Support request submitted" : "Request Support"}
-          </Button>
+          </Link>
         </div>
       </div>
     </MobileFrame>
