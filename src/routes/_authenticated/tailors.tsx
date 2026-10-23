@@ -1,5 +1,4 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
 import { MobileFrame } from "@/components/MobileFrame";
 import { Button } from "@/components/ui/button";
 import { MapPin, Navigation, Package } from "lucide-react";
@@ -12,11 +11,8 @@ export const Route = createFileRoute("/_authenticated/tailors")({
 
 function Tailors() {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
 
   async function handleSignOut() {
-    await queryClient.cancelQueries();
-    queryClient.clear();
     await supabase.auth.signOut();
     navigate({ to: "/auth", replace: true });
   }

@@ -21,10 +21,10 @@ function Auth(){
         if(error) throw error; setNotice('If an account exists, check your email for a reset link.'); return;
       }
       const result=mode==='signup' ? await supabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin,data:{marketing_opt_in:marketing}}}) : await supabase.auth.signInWithPassword({email,password});
-      if(result.error) throw result.error;
+      if(result.error) throw new Error(result.error.message);
       if(!result.data.session){setNotice('Check your email to confirm your account, then sign in.');return;}
       await navigate({to:'/onboarding'});
-    }catch{toast.error('Unable to continue. Check your details and try again.');}finally{setBusy(false);}
+    }catch(err){toast.error(err instanceof Error && err.message ? err.message : 'Unable to continue. Check your details and try again.');}finally{setBusy(false);}
   }
   async function social(provider:'google'|'lovable'){
     setBusy(true);
