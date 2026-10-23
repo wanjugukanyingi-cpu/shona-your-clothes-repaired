@@ -4,20 +4,18 @@ import { MobileFrame } from "@/components/MobileFrame";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ArrowLeft, Camera, Check, X, ShieldCheck, Sparkles, ChevronRight } from "lucide-react";
-import {
-  getOrder,
-  submitComplaint,
-  COMPLAINT_TYPES,
-  type ComplaintType,
-} from "@/lib/prototype-store";
+import { readOrders, saveSupport } from "@/lib/cloud.functions";
+import { uploadPrivateImage } from "@/lib/cloud-client";
+import { COMPLAINT_TYPES, type ComplaintType, type Order } from "@/lib/prototype-store";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/orders/$orderId/report")({
   component: RequestSupport,
-  loader: ({ params }) => {
-    const o = getOrder(params.orderId);
-    if (!o) throw notFound();
-    return null;
+  loader: async ({ params }) => {
+    const orders = await readOrders();
+    const order = orders.find((o) => o.id === params.orderId);
+    if (!order) throw notFound();
+    return { order };
   },
   head: () => ({ meta: [{ title: "Request Support — Shona" }] }),
 });
@@ -25,16 +23,15 @@ export const Route = createFileRoute("/_authenticated/orders/$orderId/report")({
 type Step = 1 | 2 | 3 | 4 | 5;
 
 function RequestSupport() {
-  const { orderId } = Route.useParams();
+  const { order } = Route.useLoaderData();
+  const orderId = order.id;
   const navigate = useNavigate();
   const fileRef = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState<Step>(1);
   const [type, setType] = useState<ComplaintType | null>(null);
   const [desc, setDesc] = useState("");
   const [images, setImages] = useState<string[]>([]);
-
-  const order = getOrder(orderId);
-  if (!order) return null;
+  const [busy, setBusy] = useState(false);
 
   const onFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
@@ -46,21 +43,22 @@ function RequestSupport() {
     e.target.value = "";
   };
 
-  const submit = () => {
-    if (!type || images.length === 0) return;
-    submitComplaint(orderId, {
-      type,
-      description: desc,
-      imageDataUrls: images,
-      submittedAt: new Date().toISOString(),
-    });
-    setStep(5);
+  const submit = async () => {
+    if (!type || busy) return;
+    setBusy(true);
+    try {
+      const saved = await Promise.all(images.map((src, i) => uploadPrivateImage(src, orderId, 100 + i)));
+      await saveSupport({ data: { orderId, concern: type, description: desc, images: saved } });
+      setStep(5);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Your request could not be saved. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const back = () => {
-    if (step === 1) {
-      navigate({ to: "/orders/$orderId", params: { orderId } });
-    } else if (step === 5) {
+    if (step === 1 || step === 5) {
       navigate({ to: "/orders/$orderId", params: { orderId } });
     } else {
       setStep((s) => (s - 1) as Step);
@@ -102,7 +100,7 @@ function RequestSupport() {
           <Step3 desc={desc} setDesc={setDesc} onNext={() => setStep(4)} />
         )}
         {step === 4 && (
-          <Step4 order={order} type={type} desc={desc} images={images} onSubmit={submit} />
+          <Step4 order={order} type={type} desc={desc} images={images} onSubmit={submit} busy={busy} />
         )}
         {step === 5 && <Step5 onDone={() => navigate({ to: "/orders/$orderId", params: { orderId } })} />}
 
@@ -215,14 +213,15 @@ function Step4({
   desc,
   images,
   onSubmit,
+  busy,
 }: {
-  order: ReturnType<typeof getOrder>;
+  order: Order;
   type: ComplaintType | null;
   desc: string;
   images: string[];
   onSubmit: () => void;
+  busy: boolean;
 }) {
-  if (!order) return null;
   const typeLabel = COMPLAINT_TYPES.find((c) => c.id === type)?.label ?? "—";
   const beforeImages = order.garments.map((g) => g.photoDataUrl).filter(Boolean) as string[];
   return (
@@ -256,8 +255,8 @@ function Step4({
       )}
 
       <BottomBar>
-        <Button size="lg" onClick={onSubmit} className="w-full h-14 rounded-2xl text-base">
-          Submit request
+        <Button size="lg" disabled={busy} onClick={onSubmit} className="w-full h-14 rounded-2xl text-base">
+          {busy ? "Submitting…" : "Submit request"}
         </Button>
       </BottomBar>
     </>
@@ -322,6 +321,3 @@ function BottomBar({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
-
-// Suppress unused-import warning for Link in some bundles
-void Link;
