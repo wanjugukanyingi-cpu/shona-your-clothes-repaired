@@ -27,7 +27,6 @@ export const Route = createFileRoute("/_authenticated/summary")({
   beforeLoad: () => {
     if (typeof window === "undefined") return;
     const s = getState();
-    if (!s.waitlistJoined) throw redirect({ to: "/landing" });
     if (!s.garments || s.garments.length === 0) throw redirect({ to: "/item" });
     if (!s.pickupDate || !s.deliveryDate || !s.pickupTime || !s.deliveryTime) {
       throw redirect({ to: "/schedule" });

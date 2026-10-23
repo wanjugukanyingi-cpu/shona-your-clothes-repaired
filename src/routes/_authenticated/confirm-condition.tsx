@@ -10,7 +10,6 @@ export const Route = createFileRoute("/_authenticated/confirm-condition")({
   beforeLoad: () => {
     if (typeof window === "undefined") return;
     const s = getState();
-    if (!s.waitlistJoined) throw redirect({ to: "/landing" });
     if (!s.selectedTailorId) throw redirect({ to: "/tailors" });
     if (s.garments.length === 0) throw redirect({ to: "/item" });
   },
