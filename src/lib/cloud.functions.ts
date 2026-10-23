@@ -64,3 +64,9 @@ export const resolveSupport = createServerFn({method:'POST'}).middleware([requir
     if(error) throw new Error('Decision not recorded. Check your permissions or whether this decision already exists.');
     return {ok:true};
   });
+
+export const isStaff = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase.rpc('is_shona_staff');
+    return !error && !!data;
+  });
