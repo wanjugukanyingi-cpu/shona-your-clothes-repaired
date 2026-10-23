@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { MobileFrame } from "@/components/MobileFrame";
 import { Button } from "@/components/ui/button";
 import { MapPin, Navigation, Package } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/tailors")({
   component: Tailors,
@@ -11,17 +12,31 @@ export const Route = createFileRoute("/_authenticated/tailors")({
 function Tailors() {
   const navigate = useNavigate();
 
+  async function handleSignOut() {
+    await supabase.auth.signOut();
+    navigate({ to: "/auth", replace: true });
+  }
+
   return (
     <MobileFrame>
       <div className="flex min-h-[100dvh] flex-col px-6 pt-12 pb-8">
         <div className="flex items-center justify-between">
           <h1 className="text-3xl font-bold tracking-tight">Tailors Available For Your Pickup</h1>
-          <Link
-            to="/orders"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary shrink-0 ml-3"
-          >
-            <Package className="h-4 w-4" /> Orders
-          </Link>
+          <div className="flex flex-col items-end gap-1 shrink-0 ml-3">
+            <Link
+              to="/orders"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-primary"
+            >
+              <Package className="h-4 w-4" /> Orders
+            </Link>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="text-sm text-muted-foreground hover:text-foreground"
+            >
+              Sign out
+            </button>
+          </div>
         </div>
         <p className="mt-2 text-sm text-muted-foreground">A small, curated network of verified tailors near you.</p>
 
