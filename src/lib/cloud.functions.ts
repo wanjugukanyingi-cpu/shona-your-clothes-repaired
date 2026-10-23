@@ -4,8 +4,18 @@ import { z } from 'zod';
 import type { Order, ComplaintType } from './prototype-store';
 import { validSchedule, requiresEvidence } from './core-rules';
 
+// Auth middleware rejections arrive client-side as a raw error Response instead
+// of a rejection; convert them into thrown errors so callers can handle them.
+function unwrapClient<T extends (...a: never[]) => Promise<unknown>>(fn: T): T {
+  return (async (...a: Parameters<T>) => {
+    const v = await fn(...a);
+    if (v instanceof Response) throw new Error(v.ok ? 'Unexpected server response.' : await v.text());
+    return v;
+  }) as T;
+}
+
 const garment = z.object({ issue: z.string().max(60), location: z.string().max(60), notes: z.string().max(500), image_path: z.string().max(300) });
-export const saveBooking = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+const saveBookingFn = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .inputValidator(z.object({ key: z.string().uuid(), tailorId: z.string().min(1).max(150), serviceType: z.enum(['repair','alteration']), pickupDate: z.string(), deliveryDate: z.string(), pickupTime: z.string(), deliveryTime: z.string(), garments: z.array(garment).min(1).max(20) }))
   .handler(async ({ data, context }) => {
     if (!validSchedule(data.pickupDate,data.deliveryDate,data.pickupTime,data.deliveryTime)) throw new Error('Choose valid pickup and delivery times.');
@@ -14,7 +24,7 @@ export const saveBooking = createServerFn({ method: 'POST' }).middleware([requir
     return id;
   });
 
-export const readOrders = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth])
+const readOrdersFn = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth])
   .inputValidator((input: { staff?: boolean } = {}) => input)
   .handler(async ({ data, context }): Promise<Order[]> => {
     if (data.staff) {
@@ -48,7 +58,7 @@ export const readOrders = createServerFn({ method: 'GET' }).middleware([requireS
     }));
   });
 
-export const saveSupport = createServerFn({ method:'POST' }).middleware([requireSupabaseAuth])
+const saveSupportFn = createServerFn({ method:'POST' }).middleware([requireSupabaseAuth])
   .inputValidator(z.object({ orderId:z.string(), concern:z.enum(['poor_finishing','incorrect_outcome','garment_damaged','wrong_fit','logistics_concern','other']), description:z.string().max(600), images:z.array(z.string().max(300)).max(6) }))
   .handler(async ({data,context}) => {
     if (requiresEvidence(data.concern) && !data.images.length) throw new Error('Please add a photo.');
@@ -57,7 +67,7 @@ export const saveSupport = createServerFn({ method:'POST' }).middleware([require
     return id;
   });
 
-export const resolveSupport = createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
+const resolveSupportFn = createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
   .inputValidator(z.object({id:z.string().uuid(),outcome:z.enum(['redo_approved','refund_approved','resolved']),reason:z.string().trim().min(5).max(1000)}))
   .handler(async ({data,context})=>{
     const {error}=await context.supabase.rpc('resolve_shona_support',{p_request:data.id,p_outcome:data.outcome,p_reason:data.reason});
@@ -65,8 +75,13 @@ export const resolveSupport = createServerFn({method:'POST'}).middleware([requir
     return {ok:true};
   });
 
-export const isStaff = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth])
+const isStaffFn = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase.rpc('is_shona_staff');
     return !error && !!data;
   });
+export const saveBooking = unwrapClient(saveBookingFn);
+export const readOrders = unwrapClient(readOrdersFn);
+export const saveSupport = unwrapClient(saveSupportFn);
+export const resolveSupport = unwrapClient(resolveSupportFn);
+export const isStaff = unwrapClient(isStaffFn);
