@@ -1,4 +1,4 @@
-import { createFileRoute, Link, redirect, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, isRedirect, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
 import { isStaff, readOrders, resolveSupport } from "@/lib/cloud.functions";
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/admin")({
     try {
       if (!(await isStaff())) throw redirect({ to: "/auth" });
     } catch (e) {
-      if (e instanceof Response) throw e;
+      if (isRedirect(e)) throw e;
       throw redirect({ to: "/auth" });
     }
   },
