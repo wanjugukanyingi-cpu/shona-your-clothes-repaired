@@ -18,10 +18,10 @@ import { Textarea } from "@/components/ui/textarea";
 export const Route = createFileRoute("/admin")({
   ssr: false,
   beforeLoad: async () => {
-    const staff = await isStaff().catch(() => false);
+    const staff = await isStaff().then((r) => (console.log('DBG isStaff resolved', r), r)).catch((e) => { console.log('DBG isStaff rejected', e); return false; });
     if (!staff) throw redirect({ to: "/auth" });
   },
-  loader: () => readOrders({ data: { staff: true } }),
+  loader: () => readOrders({ data: { staff: true } }).then((r) => { console.log('DBG loader resolved', Array.isArray(r), r && typeof r); return r; }).catch((e) => { console.log('DBG loader rejected', e); throw e; }),
   component: AdminDashboard,
   head: () => ({
     meta: [
