@@ -22,6 +22,13 @@
       "when": 1792741845909,
       "tag": "0002_garment_images_owner_access",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1792742569196,
+      "tag": "0003_fix_create_shona_order_alias",
+      "breakpoints": true
     }
   ]
 }
