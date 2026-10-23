@@ -1,13 +1,14 @@
 # Shona master refinement
 
 - [x] Inspect master brief, current data structures and email configuration.
-- [ ] Account-based access and final onboarding Repair / Alteration selection.
+- [x] Account-based access: email/password sign-up and sign-in, Google and Lovable sign-in buttons, password show/hide, sign-out control, session-gated screens and server-side auth checks.
+- [ ] Final onboarding Repair / Alteration selection.
 - [x] Durable customer-owned orders and private garment images.
 - [ ] Guided garment capture and genuine permitted provider contact actions.
 - [x] Durable support requests and audited admin-approved resolutions.
 - [x] Staff-only operations and real-record analytics; provider onboarding remains open.
-- [ ] Event-based app email delivery, consent and notification reliability.
-- [ ] Security review and authenticated end-to-end acceptance checks.
+- [ ] Event-based app email delivery, consent and notification reliability. Blocker: until email sending is set up, new sign-ups cannot receive confirmation emails, and the backend rejects addresses that cannot receive mail.
+- [x] Security review and authenticated end-to-end acceptance checks (auth flows driven in the live app; backend scan clean except the intentional public waitlist insert).
 
 ## Decisions and blockers
 - No additional customer profiles; notification preferences and staff roles remain separate.
