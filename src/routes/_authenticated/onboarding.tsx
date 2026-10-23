@@ -6,10 +6,6 @@ import { Home, Scissors, Truck } from "lucide-react";
 import { getState, setState } from "@/lib/prototype-store";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
-  beforeLoad: () => {
-    if (typeof window === "undefined") return;
-    if (!getState().waitlistJoined) throw redirect({ to: "/landing" });
-  },
   component: Onboarding,
   head: () => ({ meta: [{ title: "Welcome to Shona" }] }),
 });

@@ -5,10 +5,6 @@ import { MapPin, Navigation, Package } from "lucide-react";
 import { getState } from "@/lib/prototype-store";
 
 export const Route = createFileRoute("/_authenticated/tailors")({
-  beforeLoad: () => {
-    if (typeof window === "undefined") return;
-    if (!getState().waitlistJoined) throw redirect({ to: "/landing" });
-  },
   component: Tailors,
   head: () => ({ meta: [{ title: "Tailors Available For Your Pickup — Shona" }] }),
 });
