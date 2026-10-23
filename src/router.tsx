@@ -1,7 +1,7 @@
-import { createRouter, useRouter } from "@tanstack/react-router";
+import { createRouter, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 
-const DefaultErrorComponent = ({ error, reset }: { error: Error; reset: () => void }) => {
+const DefaultErrorComponent = ({ error, reset }: ErrorComponentProps) => {
   const router = useRouter();
 
   return (
