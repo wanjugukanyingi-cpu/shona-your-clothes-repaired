@@ -4,7 +4,7 @@
 - [ ] Account-based access and final onboarding Repair / Alteration selection.
 - [x] Durable customer-owned orders and private garment images.
 - [ ] Guided garment capture and genuine permitted provider contact actions.
-- [ ] Durable support requests and audited admin-approved resolutions.
+- [x] Durable support requests and audited admin-approved resolutions.
 - [x] Staff-only operations and real-record analytics; provider onboarding remains open.
 - [ ] Event-based app email delivery, consent and notification reliability.
 - [ ] Security review and authenticated end-to-end acceptance checks.
