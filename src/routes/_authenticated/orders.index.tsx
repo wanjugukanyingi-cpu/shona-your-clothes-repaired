@@ -1,11 +1,12 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
 import { MobileFrame } from "@/components/MobileFrame";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Package, ChevronRight } from "lucide-react";
-import { getState, subscribe, TAILORS, type Order } from "@/lib/prototype-store";
+import { readOrders } from "@/lib/cloud.functions";
+import { TAILORS, type Order } from "@/lib/prototype-store";
 
 export const Route = createFileRoute("/_authenticated/orders/")({
+  loader: () => readOrders(),
   component: OrdersList,
   head: () => ({ meta: [{ title: "My Orders — Shona" }] }),
 });
@@ -24,9 +25,7 @@ const STATUS_LABEL: Record<Order["status"], string> = {
 
 function OrdersList() {
   const navigate = useNavigate();
-  const [, force] = useState(0);
-  useEffect(() => subscribe(() => force((x) => x + 1)), []);
-  const orders = getState().orders;
+  const orders = Route.useLoaderData();
 
   return (
     <MobileFrame>
