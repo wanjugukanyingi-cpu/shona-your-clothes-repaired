@@ -18,12 +18,8 @@ import { Textarea } from "@/components/ui/textarea";
 export const Route = createFileRoute("/admin")({
   ssr: false,
   beforeLoad: async () => {
-    try {
-      if (!(await isStaff())) throw redirect({ to: "/auth" });
-    } catch (e) {
-      if (isRedirect(e)) throw e;
-      throw redirect({ to: "/auth" });
-    }
+    const staff = await isStaff().catch(() => false);
+    if (!staff) throw redirect({ to: "/auth" });
   },
   loader: () => readOrders({ data: { staff: true } }),
   component: AdminDashboard,
