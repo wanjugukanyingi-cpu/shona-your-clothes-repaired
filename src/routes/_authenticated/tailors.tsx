@@ -1,8 +1,7 @@
-import { createFileRoute, useNavigate, redirect, Link } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { MobileFrame } from "@/components/MobileFrame";
 import { Button } from "@/components/ui/button";
 import { MapPin, Navigation, Package } from "lucide-react";
-import { getState } from "@/lib/prototype-store";
 
 export const Route = createFileRoute("/_authenticated/tailors")({
   component: Tailors,

@@ -1,9 +1,9 @@
-import { createFileRoute, useNavigate, redirect } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { MobileFrame } from "@/components/MobileFrame";
 import { Home, Scissors, Truck } from "lucide-react";
-import { getState, setState } from "@/lib/prototype-store";
+import { setState } from "@/lib/prototype-store";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
   component: Onboarding,
