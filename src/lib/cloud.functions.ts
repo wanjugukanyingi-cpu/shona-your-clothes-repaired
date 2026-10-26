@@ -6,7 +6,7 @@ import { validSchedule, requiresEvidence } from './core-rules';
 
 // Auth middleware rejections arrive client-side as a raw error Response instead
 // of a rejection; convert them into thrown errors so callers can handle them.
-function unwrapClient<T extends (...a: never[]) => Promise<unknown>>(fn: T): T {
+export function unwrapClient<T extends (...a: never[]) => Promise<unknown>>(fn: T): T {
   return (async (...a: Parameters<T>) => {
     const v = await fn(...a);
     if (v instanceof Response) throw new Error(v.ok ? 'Unexpected server response.' : await v.text());
