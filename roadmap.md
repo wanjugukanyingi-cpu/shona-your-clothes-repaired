@@ -4,7 +4,7 @@
 - [x] Account-based access: email/password sign-up and sign-in, Google and Lovable sign-in buttons, password show/hide, sign-out control, session-gated screens and server-side auth checks.
 - [ ] Final onboarding Repair / Alteration selection.
 - [x] Durable customer-owned orders and private garment images.
-- [ ] Guided garment capture and genuine permitted provider contact actions.
+- [x] Guided garment capture, AI photo check and tailor contact button (blocker: real tailor phone numbers).
 - [x] Durable support requests and audited admin-approved resolutions.
 - [x] Staff-only operations and real-record analytics; provider onboarding remains open.
 - [ ] Event-based app email delivery, consent and notification reliability. Blocker: until email sending is set up, new sign-ups cannot receive confirmation emails, and the backend rejects addresses that cannot receive mail.
