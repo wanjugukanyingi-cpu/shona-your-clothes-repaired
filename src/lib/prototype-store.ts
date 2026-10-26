@@ -13,7 +13,12 @@ export type Tailor = {
   verified?: boolean;
   yearsExperience?: number;
   completedRepairs?: number;
+  /** Real, tailor-approved business phone (E.164). Leave unset until confirmed. */
+  phone?: string;
 };
+
+export const GARMENT_TYPES = ["Shirt / Blouse", "Trouser", "Dress", "Skirt", "Suit jacket", "Coat", "Other"];
+export const FABRIC_TYPES = ["Cotton", "Denim", "Wool", "Silk", "Polyester", "Kitenge", "Leather", "Not sure"];
 
 export const TAILORS: Tailor[] = [
   { id: "1", name: "Kenyatta Market Tailors", rating: 4.7, distanceKm: 1.1, initials: "KM", lng: 36.8186, lat: -1.2967, verified: true, yearsExperience: 12, completedRepairs: 480 },

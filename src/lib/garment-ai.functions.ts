@@ -1,0 +1,75 @@
+import { createServerFn } from '@tanstack/react-start';
+import { getRequest } from '@tanstack/react-start/server';
+import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { z } from 'zod';
+
+export type GarmentCheck = {
+  safe: boolean;
+  clear: boolean;
+  garmentVisible: boolean;
+  instruction: string;
+  inspect: string;
+  message: string;
+};
+
+const input = z.object({
+  image: z.string().startsWith('data:image/jpeg;base64,').max(2_800_000),
+  garmentType: z.string().max(40),
+  fabric: z.string().max(40),
+  issue: z.string().max(60),
+  location: z.string().max(60),
+  note: z.string().max(500),
+});
+
+const PROMPT = `You help a clothing repair service. You look at ONE customer photo.
+1. Moderation: set safe=false if the photo contains nudity, sexual content, violence, gore, an identity document, or mainly shows a person's face or body instead of clothing. Never identify people or describe bodies.
+2. garmentVisible=true only if a garment or fabric item is clearly the main subject.
+3. clear=false if the photo is too dark, blurry or cropped to judge.
+4. If safe, garmentVisible and clear: write "instruction" as ONE short plain-English repair instruction for a tailor (max 12 words, e.g. "Stitch the loose seam." or "Shorten the trouser length."). Base it on what the customer selected; only mention damage you can actually see or that the customer stated. Never mention prices. Write "inspect" as one short sentence of what the tailor should check before accepting (e.g. "Check fabric strength around the tear.").
+5. Otherwise leave instruction and inspect empty.
+6. "message" is one short plain-English sentence for the customer (e.g. "Take another photo in better light." or "This looks good.").`;
+
+export const checkGarmentPhoto = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(input)
+  .handler(async ({ data }): Promise<GarmentCheck> => {
+    const apiKey = process.env['LOVABLE_API_KEY'];
+    if (!apiKey) throw new Error('Photo check is not available right now.');
+    const { createOpenAI } = await import('@ai-sdk/openai');
+    const { streamText, Output } = await import('ai');
+    const provider = createOpenAI({
+      baseURL: 'https://ai.gateway.lovable.dev/v1',
+      apiKey,
+      headers: { 'Lovable-API-Key': apiKey, 'X-Lovable-AIG-SDK': 'vercel-ai-sdk' },
+    });
+    const schema = z.object({
+      safe: z.boolean(), garmentVisible: z.boolean(), clear: z.boolean(),
+      instruction: z.string(), inspect: z.string(), message: z.string(),
+    });
+    const request = getRequest();
+    const result = streamText({
+      model: provider.responses('openai/gpt-6-astra'),
+      system: PROMPT,
+      output: Output.object({ schema }),
+      abortSignal: request?.signal,
+      messages: [{
+        role: 'user',
+        content: [
+          { type: 'text', text: `Customer selections — garment: ${data.garmentType || 'not given'}; fabric: ${data.fabric || 'not given'}; problem: ${data.issue || 'not given'}; where: ${data.location || 'not given'}; customer note: ${data.note || 'none'}.` },
+          { type: 'image', image: data.image.slice('data:image/jpeg;base64,'.length), mediaType: 'image/jpeg' },
+        ],
+      }],
+      providerOptions: { openai: { store: false, forceReasoning: true, reasoningEffort: 'low', reasoningSummary: 'auto', include: ['reasoning.encrypted_content'] } },
+    });
+    try {
+      const out = await result.output;
+      const ok = out.safe && out.garmentVisible && out.clear;
+      return { ...out, instruction: ok ? out.instruction.slice(0, 120) : '', inspect: ok ? out.inspect.slice(0, 160) : '' };
+    } catch (e) {
+      const status = (e as { statusCode?: number })?.statusCode;
+      console.error('garment check failed', status, e);
+      if (status === 402 || status === 403) throw new Error('Photo check is paused right now. Please try again later.');
+      if (status === 429) throw new Error('Too many photo checks. Please wait a moment and try again.');
+      throw new Error('We could not check this photo. Please try again.');
+    }
+  });
