@@ -71,7 +71,7 @@ function RepairJourney({initial}:{initial:Saved}){
   };
   const submit=async(value:string)=>{
     if(!value.trim()||generating||busy||!keyRef.current)return;
-    setError('');setText('');composer.current?.focus();
+    setError('');setSaved(previous=>({...previous,brief:null}));setText('');composer.current?.focus();
     await sendMessage({text:value}).catch(e=>setError(e.message));
   };
   const remove=async(path:string)=>{

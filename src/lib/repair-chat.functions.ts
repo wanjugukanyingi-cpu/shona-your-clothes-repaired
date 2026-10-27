@@ -60,6 +60,8 @@ const review = createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
     const parsed=repairBriefSchema.safeParse(row?.brief);
     const paths=(Array.isArray(row?.photo_paths) ? row.photo_paths : []).filter((p):p is string=>typeof p==='string');
     if(error || row.garment_key!==data.key || !parsed.success || !canReviewRepair(parsed.data,paths)) throw new Error('Complete your repair instructions with Shona first.');
+    const {data:approvals,error:approvalError}=await context.supabase.from('approved_repair_photos').select('path').in('path',paths).eq('user_id',context.userId);
+    if(approvalError || approvals.length!==paths.length) throw new Error('Replace your photos so Shona can check them before booking.');
     const {error:updateError}=await context.supabase.from('repair_conversations').update({reviewed_key:data.key}).eq('user_id',context.userId);
     if(updateError) throw new Error('Your review could not be saved.');
     return {brief:parsed.data,paths,key:data.key};
