@@ -14,7 +14,10 @@ export function createResponsesCall(
   instructions?: string,
   options?: { tools?: ToolSet; fetch?: typeof fetch },
 ) {
-  const runIdFetch = createLovableAiGatewayRunIdFetch(getLovableAiGatewayRunId(request), options?.fetch);
+  const runIdFetch = createLovableAiGatewayRunIdFetch(
+    getLovableAiGatewayRunId(request),
+    options?.fetch,
+  );
   const provider = createOpenAI({
     baseURL: `${config.baseURL.replace(/\/+$/, "").replace(/\/v1$/, "")}/v1`,
     apiKey: config.apiKey,
@@ -49,6 +52,9 @@ export function createResponsesCall(
     result,
     gateway: runIdFetch,
     response: () =>
-      withLovableAiGatewayRunIdHeader(result.toUIMessageStreamResponse({ sendReasoning: true }), runIdFetch),
+      withLovableAiGatewayRunIdHeader(
+        result.toUIMessageStreamResponse({ sendReasoning: true }),
+        runIdFetch,
+      ),
   };
 }
