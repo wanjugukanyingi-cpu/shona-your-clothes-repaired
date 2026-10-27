@@ -390,6 +390,10 @@ export type Database = {
         Args: { p_data: Json; p_garments: Json; p_key: string }
         Returns: string
       }
+      create_shona_order_with_briefs: {
+        Args: { p_data: Json; p_garments: Json; p_key: string }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

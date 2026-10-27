@@ -52,10 +52,12 @@ export async function handleRepairChat(request:Request) {
     }
     let safeError='Shona could not answer. Your conversation is saved; please try again.';
     let denied=false;
+    let upstreamStatus=200;
     // Preserve terminal upstream statuses and denial reasons before sending stream headers.
     const gatewayFetch:typeof fetch=async (input,init)=>{
       const response=await fetch(input,init);
       if(!response.ok) {
+        upstreamStatus=response.status;
         const details=await response.clone().json().catch(()=>null) as {message?:string;error?:{message?:string}}|null;
         safeError=details?.message ?? details?.error?.message ?? safeError;
         if(response.status===402 || response.status===403) {
@@ -72,7 +74,12 @@ export async function handleRepairChat(request:Request) {
       const {error}=await client.from('repair_conversations').update({messages:JSON.parse(JSON.stringify(completed)),brief:!isAborted && hasAnswer && !denied && brief ? JSON.parse(JSON.stringify(brief)) : null,updated_at:new Date().toISOString()}).eq('user_id',userId).eq('garment_key',body.garmentKey);
       if(error) throw new Error('Your answer could not be saved. Reload before continuing.');
     }});
-    return withLovableAiGatewayRunIdHeader(response,call.gateway);
+    const streamed=await withLovableAiGatewayRunIdHeader(response,call.gateway);
+    if(upstreamStatus!==200) {
+      await streamed.body?.cancel().catch(()=>{});
+      return new Response(safeError,{status:upstreamStatus});
+    }
+    return streamed;
   } catch(error) {
     if(error instanceof z.ZodError) return new Response('This message or photo could not be read.',{status:400});
     if(error instanceof Error && error.name==='AbortError') return new Response(null,{status:499});

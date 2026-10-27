@@ -14,12 +14,12 @@ export function unwrapClient<T extends (...a: never[]) => Promise<unknown>>(fn: 
   }) as T;
 }
 
-const garment = z.object({ issue: z.string().max(60), location: z.string().max(60), notes: z.string().max(500), image_path: z.string().max(300) });
+const garment = z.object({ issue: z.string().max(60), location: z.string().max(60), notes: z.string().max(500), image_path: z.string().max(300), image_paths:z.array(z.string().max(300)).max(6).optional(), brief:z.record(z.unknown()).optional() });
 const saveBookingFn = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .inputValidator(z.object({ key: z.string().uuid(), tailorId: z.string().min(1).max(150), serviceType: z.enum(['repair','alteration']), pickupDate: z.string(), deliveryDate: z.string(), pickupTime: z.string(), deliveryTime: z.string(), garments: z.array(garment).min(1).max(20) }))
   .handler(async ({ data, context }) => {
     if (!validSchedule(data.pickupDate,data.deliveryDate,data.pickupTime,data.deliveryTime)) throw new Error('Choose valid pickup and delivery times.');
-    const { data: id, error } = await context.supabase.rpc('create_shona_order', { p_key: data.key, p_data: { tailorId: data.tailorId, serviceType: data.serviceType, pickupDate: data.pickupDate, deliveryDate: data.deliveryDate, pickupTime: data.pickupTime, deliveryTime: data.deliveryTime }, p_garments: data.garments });
+    const { data: id, error } = await context.supabase.rpc('create_shona_order_with_briefs', { p_key: data.key, p_data: { tailorId: data.tailorId, serviceType: data.serviceType, pickupDate: data.pickupDate, deliveryDate: data.deliveryDate, pickupTime: data.pickupTime, deliveryTime: data.deliveryTime }, p_garments: JSON.parse(JSON.stringify(data.garments)) });
     if (error || !id) throw new Error('Your booking could not be saved. Please try again.');
     return id;
   });
@@ -40,7 +40,8 @@ const readOrdersFn = createServerFn({ method: 'GET' }).middleware([requireSupaba
       if (garmentError) throw new Error('Unable to load garments.');
       const garments = await Promise.all((rows ?? []).map(async (g) => {
         const { data: image } = await context.supabase.storage.from('garment-images').createSignedUrl(g.image_path,3600);
-        return { id:g.id, issue:g.issue, location:g.location, notes:g.notes, photoDataUrl:image?.signedUrl ?? '' };
+        const imagePaths=(Array.isArray(g.image_paths) ? g.image_paths : []).filter((p):p is string=>typeof p==='string');
+        return { id:g.id, issue:g.issue, location:g.location, notes:g.notes, photoDataUrl:image?.signedUrl ?? '', imagePaths };
       }));
       const { data: request } = await context.supabase.from('support_requests').select('*').eq('order_id',o.id).maybeSingle();
       const evidence: string[] = [];
