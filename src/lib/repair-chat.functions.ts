@@ -3,7 +3,6 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { unwrapClient } from "./cloud.functions";
 import { canReviewRepair, repairBriefSchema } from "./repair-brief";
-import { checkGarmentPhoto } from "./garment-ai.functions";
 
 const load = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -61,8 +60,9 @@ const addPhoto = createServerFn({ method: "POST" })
           (p): p is string => typeof p === "string",
         );
     if (paths.length >= 6) throw new Error("Use up to six photos for this garment.");
-    const checked = await checkGarmentPhoto({
-      data: { image: data.image, garmentType: "", fabric: "", issue: "", location: "", note: "" },
+    const { runGarmentCheck } = await import("./garment-check.server");
+    const checked = await runGarmentCheck(context.supabase, context.userId, {
+      image: data.image, garmentType: "", fabric: "", issue: "", location: "", note: "",
     });
     if (!checked.safe || !checked.garmentVisible || !checked.clear)
       return {
