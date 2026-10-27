@@ -8,7 +8,9 @@ function toJpeg(src: CanvasImageSource, w: number, h: number) {
   const c = document.createElement("canvas");
   c.width = Math.round(w * scale);
   c.height = Math.round(h * scale);
-  c.getContext("2d")!.drawImage(src, 0, 0, c.width, c.height);
+  const context = c.getContext("2d");
+  if (!context) throw new Error("Photo processing is unavailable.");
+  context.drawImage(src, 0, 0, c.width, c.height);
   return c.toDataURL("image/jpeg", 0.85);
 }
 
@@ -120,7 +122,7 @@ export function GuidedCamera({ photo, onChange }: { photo: string | null; onChan
           <>
             <Button type="button" className="h-12 rounded-xl" onClick={start}><Camera className="h-4 w-4" /> Open camera</Button>
             <Button type="button" variant="outline" className="h-12 rounded-xl" onClick={() => fileRef.current?.click()}>
-              <ImagePlus className="h-4 w-4" /> Choose photo
+              <ImagePlus className="h-4 w-4" /> Choose from gallery
             </Button>
           </>
         )}

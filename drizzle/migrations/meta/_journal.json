@@ -29,6 +29,13 @@
       "when": 1792742569196,
       "tag": "0003_fix_create_shona_order_alias",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793088436966,
+      "tag": "0004_shona_repair_conversation",
+      "breakpoints": true
     }
   ]
 }
