@@ -48,17 +48,16 @@ export function repairNotes(brief: RepairBrief) {
     .slice(0, 500);
 }
 export const SHONA_WHATSAPP = "+254727409131";
-export function tailorContactLinks(tailor: Tailor | undefined, brief: RepairBrief | null, appUrl?: string) {
+export function tailorContactLinks(tailor: Tailor | undefined, brief: RepairBrief | null) {
   const phone = tailor?.phone && /^\+[1-9]\d{7,14}$/.test(tailor.phone) ? tailor.phone : undefined;
   const whatsapp =
     tailor?.whatsapp && /^\+[1-9]\d{7,14}$/.test(tailor.whatsapp) ? tailor.whatsapp : undefined;
   const short = (t?: string) => (t ?? "").split(/[.;]/)[0].trim().slice(0, 80);
-  const back = appUrl ? `\nTukimaliza kuongea, nitarudi kumaliza booking hapa: ${appUrl}` : "\nTukimaliza kuongea, nitarudi kumaliza booking kwa Shona app.";
   const details = brief
     ? `\nNguo: ${brief.garmentType || "nguo"}\nShida: ${short(brief.visibleIssue)}\nNataka: ${short(brief.desiredOutcome)}`
     : "";
   const toShona = !whatsapp;
-  const text = `Sasa! Kuna mtu naweza ongea na yeye? Niko na maagizo special, nataka kuongea na fundi atashona nguo yangu.${details}${toShona && tailor ? `\nFundi: ${tailor.name}` : ""}${back}`;
+  const text = `Sasa! Kuna mtu naweza ongea na yeye? Niko na maagizo special, nataka kuongea na fundi atashona nguo yangu.${details}${toShona && tailor ? `\nFundi: ${tailor.name}` : ""}`;
   return {
     phone: phone ? `tel:${phone}` : undefined,
     whatsapp: `https://wa.me/${(whatsapp ?? SHONA_WHATSAPP).slice(1)}?text=${encodeURIComponent(text)}`,

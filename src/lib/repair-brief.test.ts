@@ -43,5 +43,6 @@ describe("review safeguards", () => {
     expect(new URL(links.whatsapp ?? "").searchParams.get("text")).toContain(
       "Nataka: Close the seam",
     );
+    expect(new URL(links.whatsapp ?? "").searchParams.get("text")).not.toMatch(/booking|Tukimaliza/);
   });
 });
