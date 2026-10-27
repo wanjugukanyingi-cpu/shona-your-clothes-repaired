@@ -49,7 +49,7 @@ export const checkGarmentPhoto = createServerFn({ method: 'POST' })
     const request = getRequest();
     const result = streamText({
       model: provider.responses('openai/gpt-6-astra'),
-      system: PROMPT,
+      instructions: PROMPT,
       output: Output.object({ schema }),
       abortSignal: request?.signal,
       messages: [{

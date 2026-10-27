@@ -15,6 +15,8 @@ export type Tailor = {
   completedRepairs?: number;
   /** Real, tailor-approved business phone (E.164). Leave unset until confirmed. */
   phone?: string;
+  /** Separately verified business WhatsApp number; never assume phone supports it. */
+  whatsapp?: string;
 };
 
 export const GARMENT_TYPES = ["Shirt / Blouse", "Trouser", "Dress", "Skirt", "Suit jacket", "Coat", "Other"];
@@ -70,6 +72,8 @@ export type Garment = {
   issue: string;
   location: string;
   notes: string;
+  imagePaths?: string[];
+  repairBrief?: import('./repair-brief').RepairBrief;
 };
 
 export type Order = {

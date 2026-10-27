@@ -1,0 +1,21 @@
+import { describe, expect, it } from 'vitest';
+import { canReviewRepair, tailorContactLinks, type RepairBrief } from './repair-brief';
+const brief: RepairBrief = { garmentType:'Trouser', issue:'Torn seam', visibleIssue:'Open seam', affectedArea:'Leg', desiredOutcome:'Close the seam', proposedRepair:'Restitch', instructions:'Restitch the open leg seam.', preferences:'Keep original fit', uncertainties:'Check fabric strength', ready:true };
+describe('review safeguards', () => {
+  it('requires a developed brief and garment photograph', () => {
+    expect(canReviewRepair(brief, ['owner/photo.jpg'])).toBe(true);
+    expect(canReviewRepair(brief, [])).toBe(false);
+    expect(canReviewRepair({...brief, ready:false}, ['owner/photo.jpg'])).toBe(false);
+    expect(canReviewRepair({...brief, desiredOutcome:''}, ['owner/photo.jpg'])).toBe(false);
+  });
+  it('never invents unavailable contacts', () => {
+    expect(tailorContactLinks(undefined, brief)).toEqual({phone:undefined, whatsapp:undefined});
+  });
+  it('uses only the selected tailor and encodes real repair details', () => {
+    const selected = {id:'test',name:'Selected Tailor',rating:0,distanceKm:0,initials:'ST',lng:0,lat:0,phone:'+254700000001',whatsapp:'+254700000002'};
+    const links = tailorContactLinks(selected, brief);
+    expect(links.phone).toBe('tel:+254700000001');
+    expect(links.whatsapp?.split('?')[0]).toBe('https://wa.me/254700000002');
+    expect(new URL(links.whatsapp ?? '').searchParams.get('text')).toContain('My requested outcome: Close the seam');
+  });
+});
