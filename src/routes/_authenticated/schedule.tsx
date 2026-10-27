@@ -17,7 +17,7 @@ export const Route = createFileRoute("/_authenticated/schedule")({
     if (!s.garments || s.garments.length === 0) throw redirect({ to: "/item" });
   },
   component: Schedule,
-  head: () => ({ meta: [{ title: "Scheduling — Shona" }] }),
+  head: () => ({ meta: [{ title: "Scheduling — Shona" }, { name: "description", content: "Manage your Shona garment repair request." }, { property: "og:title", content: "Scheduling — Shona" }, { property: "og:description", content: "Manage your Shona garment repair request." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
 });
 
 function Schedule() {

@@ -20,7 +20,7 @@ export const Route = createFileRoute("/_authenticated/orders/$orderId")({
       </div>
     </MobileFrame>
   ),
-  head: ({ params }) => ({ meta: [{ title: `Order ${params.orderId} — Shona` }] }),
+  head: ({ params }) => ({ meta: [{ title: `Order ${params.orderId} — Shona` }, { name: "description", content: "Manage your Shona garment repair request." }, { property: "og:title", content: `Order ${params.orderId} — Shona` }, { property: "og:description", content: "Manage your Shona garment repair request." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
 });
 
 const TIMELINE: { id: OrderStatus; label: string }[] = [

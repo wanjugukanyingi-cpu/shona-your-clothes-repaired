@@ -11,7 +11,7 @@ export const Route = createFileRoute("/_authenticated/map-view")({
     nearest: search.nearest === 1 || search.nearest === "1" ? 1 : undefined,
   }),
   component: MapView,
-  head: () => ({ meta: [{ title: "Map View — Shona" }] }),
+  head: () => ({ meta: [{ title: "Map View — Shona" }, { name: "description", content: "Manage your Shona garment repair request." }, { property: "og:title", content: "Map View — Shona" }, { property: "og:description", content: "Manage your Shona garment repair request." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
 });
 
 function MapView() {

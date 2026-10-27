@@ -33,7 +33,7 @@ export const Route = createFileRoute("/_authenticated/summary")({
     }
   },
   component: Summary,
-  head: () => ({ meta: [{ title: "Order summary — Shona" }] }),
+  head: () => ({ meta: [{ title: "Order summary — Shona" }, { name: "description", content: "Manage your Shona garment repair request." }, { property: "og:title", content: "Order summary — Shona" }, { property: "og:description", content: "Manage your Shona garment repair request." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
 });
 
 function formatTime(t: string | null) {

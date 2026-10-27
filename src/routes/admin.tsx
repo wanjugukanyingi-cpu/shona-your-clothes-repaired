@@ -25,7 +25,7 @@ export const Route = createFileRoute("/admin")({
   component: AdminDashboard,
   head: () => ({
     meta: [
-      { title: "Operations — Shona Internal" },
+      { title: "Operations — Shona Internal" }, { name: "description", content: "Shona clothing repair, alterations and local tailor pickups in Nairobi." }, { property: "og:title", content: "Operations — Shona Internal" }, { property: "og:description", content: "Shona clothing repair, alterations and local tailor pickups in Nairobi." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "noindex,nofollow" },
     ],
   }),

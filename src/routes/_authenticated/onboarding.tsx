@@ -7,7 +7,7 @@ import { setState } from "@/lib/prototype-store";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
   component: Onboarding,
-  head: () => ({ meta: [{ title: "Welcome to Shona" }] }),
+  head: () => ({ meta: [{ title: "Welcome to Shona" }, { name: "description", content: "Manage your Shona garment repair request." }, { property: "og:title", content: "Welcome to Shona" }, { property: "og:description", content: "Manage your Shona garment repair request." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
 });
 
 const SLIDES = [

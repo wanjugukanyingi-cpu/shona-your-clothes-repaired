@@ -7,7 +7,7 @@ import { supabase } from '@/integrations/supabase/client';
 
 export const Route = createFileRoute("/landing")({
   component: Landing,
-  head: () => ({ meta: [{ title: "Shona — Join the waitlist" }] }),
+  head: () => ({ meta: [{ title: "Shona — Join the waitlist" }, { name: "description", content: "Shona clothing repair, alterations and local tailor pickups in Nairobi." }, { property: "og:title", content: "Shona — Join the waitlist" }, { property: "og:description", content: "Shona clothing repair, alterations and local tailor pickups in Nairobi." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
 });
 
 function Landing() {

@@ -17,7 +17,7 @@ export const Route = createFileRoute("/services/zip-repair-nairobi")({
   ),
   head: () => ({
     meta: [
-      { title: "Zip Repair Nairobi | Pickup & Delivery — Shona" },
+      { title: "Zip Repair Nairobi | Pickup & Delivery — Shona" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
       {
         name: "description",
         content:
