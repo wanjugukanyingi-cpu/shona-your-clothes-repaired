@@ -43,6 +43,13 @@
       "when": 1793088598678,
       "tag": "0005_atomic_repair_brief_booking",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793088848399,
+      "tag": "0006_approved_repair_photos",
+      "breakpoints": true
     }
   ]
 }

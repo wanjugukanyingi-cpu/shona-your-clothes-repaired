@@ -12,15 +12,11 @@ import { Tool, ToolHeader, ToolContent, ToolOutput } from '@/components/ai-eleme
 import { Shimmer } from '@/components/ai-elements/shimmer';
 import { ArrowLeft, ImagePlus, Phone, MessageCircle, Trash2, Scissors, Loader2 } from 'lucide-react';
 import { getState, setState, TAILORS } from '@/lib/prototype-store';
-import { checkGarmentPhoto } from '@/lib/garment-ai.functions';
-import { unwrapClient } from '@/lib/cloud.functions';
-import { uploadPrivateImage } from '@/lib/cloud-client';
 import { supabase } from '@/integrations/supabase/client';
 import { loadRepairConversation, addRepairPhoto, removeRepairPhoto, reviewRepair } from '@/lib/repair-chat.functions';
 import { canReviewRepair, repairNotes, tailorContactLinks, type RepairBrief } from '@/lib/repair-brief';
 import shonaLogo from '@/assets/shona-logo.png';
 
-const checkPhoto=unwrapClient(checkGarmentPhoto);
 type Saved=Awaited<ReturnType<typeof loadRepairConversation>>;
 export const Route=createFileRoute('/_authenticated/item')({
   beforeLoad:()=>{ if(typeof window !== 'undefined' && !getState().selectedTailorId) throw redirect({to:'/tailors'}); },
@@ -64,10 +60,9 @@ function RepairJourney({initial}:{initial:Saved}){
     if(!candidate || !tailor || generating || busy) return;
     setBusy(true);setError('');
     try{
-      const result=await checkPhoto({data:{image:candidate,garmentType:'',fabric:'',issue:'',location:'',note:''}});
-      if(!result.safe || !result.garmentVisible || !result.clear){setCandidate(null);throw new Error(result.message || 'Choose a clear garment-only photo.');}
-      const path=await uploadPrivateImage(candidate,`repair-chat/${crypto.randomUUID()}`,0);
-      const added=await addRepairPhoto({data:{path,tailorId:tailor.id}});
+      const added=await addRepairPhoto({data:{image:candidate,tailorId:tailor.id}});
+      if(!added.accepted || !added.path || !added.key){setCandidate(null);throw new Error(added.message);}
+      const path=added.path;
       keyRef.current=added.key;
       await sync();setCandidate(null);setAdding(false);setStage('chat');
       await sendMessage({text:added.newGarment ? 'This is a new garment for my repair request. Please look at the photo and help me figure out what needs fixing.' : 'Here is another photo of this garment. Please update your assessment.',files:[{type:'file',mediaType:'image/jpeg',url:`shona-private:${path}`}]});

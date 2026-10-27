@@ -14,6 +14,24 @@ export type Database = {
   }
   public: {
     Tables: {
+      approved_repair_photos: {
+        Row: {
+          created_at: string
+          path: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          path: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          path?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       notification_events: {
         Row: {
           attempts: number

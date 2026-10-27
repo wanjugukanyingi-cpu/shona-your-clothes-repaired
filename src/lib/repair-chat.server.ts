@@ -44,6 +44,8 @@ export async function handleRepairChat(request:Request) {
     if(!last) return new Response('Write a message first.',{status:400});
     for(const path of paths) {
       if(!path.startsWith(`${userId}/`)) return new Response('Invalid photo owner.',{status:400});
+      const {data:approval,error:approvalError}=await client.from('approved_repair_photos').select('path').eq('path',path).eq('user_id',userId).maybeSingle();
+      if(approvalError || !approval) return new Response('Replace this photo so Shona can check it before continuing.',{status:400});
       const {data:blob,error}=await client.storage.from('garment-images').download(path);
       if(error || !blob) return new Response('A garment photo could not be loaded.',{status:400});
       const bytes=new Uint8Array(await blob.arrayBuffer());
