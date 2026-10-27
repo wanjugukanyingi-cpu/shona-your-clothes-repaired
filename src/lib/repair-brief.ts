@@ -52,12 +52,13 @@ export function tailorContactLinks(tailor: Tailor | undefined, brief: RepairBrie
   const phone = tailor?.phone && /^\+[1-9]\d{7,14}$/.test(tailor.phone) ? tailor.phone : undefined;
   const whatsapp =
     tailor?.whatsapp && /^\+[1-9]\d{7,14}$/.test(tailor.whatsapp) ? tailor.whatsapp : undefined;
+  const short = (t?: string) => (t ?? "").split(/[.;]/)[0].trim().slice(0, 80);
   const message = brief
-    ? `Hello ${tailor?.name}, I'd like help with my ${brief.garmentType || "garment"}. ${brief.visibleIssue} My requested outcome: ${brief.desiredOutcome}. Proposed repair: ${brief.proposedRepair}. ${brief.uncertainties ? `Could you clarify: ${brief.uncertainties}` : "Please confirm what needs an in-person assessment."}`
+    ? `Hello${whatsapp ? ` ${tailor?.name}` : ""}! My ${brief.garmentType || "garment"} needs fixing.\nProblem: ${short(brief.visibleIssue)}\nI want: ${short(brief.desiredOutcome)}\nCan you help? I will finish booking in the Shona app.`
     : "";
   const toShona = !whatsapp;
   const text = toShona
-    ? `Hello Shona team, I'm booking with ${tailor?.name ?? "a tailor"}. ${message || "I have a question about my repair."}`
+    ? `${message || "Hello Shona! I have a question about my repair."}${tailor ? `\nTailor: ${tailor.name}` : ""}`
     : message;
   return {
     phone: phone ? `tel:${phone}` : undefined,
