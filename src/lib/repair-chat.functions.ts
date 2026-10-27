@@ -84,18 +84,16 @@ const addPhoto = createServerFn({ method: "POST" })
       .insert({ path, user_id: context.userId });
     if (approvalError) throw new Error("Your photo approval could not be saved.");
     const key = newGarment ? crypto.randomUUID() : row.garment_key;
-    const { error } = await context.supabase
-      .from("repair_conversations")
-      .upsert({
-        user_id: context.userId,
-        photo_paths: [...paths, path],
-        tailor_id: data.tailorId,
-        garment_key: key,
-        brief: newGarment ? null : row.brief,
-        messages: row?.messages ?? [],
-        reviewed_key: newGarment ? null : row.reviewed_key,
-        updated_at: new Date().toISOString(),
-      });
+    const { error } = await context.supabase.from("repair_conversations").upsert({
+      user_id: context.userId,
+      photo_paths: [...paths, path],
+      tailor_id: data.tailorId,
+      garment_key: key,
+      brief: newGarment ? null : row.brief,
+      messages: row?.messages ?? [],
+      reviewed_key: newGarment ? null : row.reviewed_key,
+      updated_at: new Date().toISOString(),
+    });
     if (error) throw new Error("Your garment photo could not be linked to the conversation.");
     return { accepted: true, key, newGarment, path, message: "" };
   });

@@ -1,10 +1,10 @@
 # Shona master refinement
 
 ## Current garment conversation request
-- [ ] Photo-first capture and account-saved ongoing Shona conversation.
-- [ ] Real multimodal replies and updated structured repair brief.
-- [ ] Optional verified-tailor WhatsApp/call and review-to-booking handoff.
-- [ ] Integration, privacy and mobile acceptance checks.
+- [x] Photo-first capture and account-saved ongoing Shona conversation.
+- [x] Real multimodal replies and updated structured repair brief.
+- [x] Optional verified-tailor WhatsApp/call and review-to-booking handoff. Live contact actions remain unavailable until verified tailor business numbers are supplied.
+- [x] Integration, privacy and mobile acceptance checks. Real image analysis, follow-ups, corrections, reload, camera preview, gallery, review, booking and order readback tested; physical-device camera and external messaging cannot be verified here.
 
 - [x] Inspect master brief, current data structures and email configuration.
 - [x] Account-based access: email/password sign-up and sign-in, Google and Lovable sign-in buttons, password show/hide, sign-out control, session-gated screens and server-side auth checks.
