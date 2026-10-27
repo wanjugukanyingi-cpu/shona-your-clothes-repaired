@@ -20,7 +20,12 @@ const saveBookingFn = createServerFn({ method: 'POST' }).middleware([requireSupa
   .handler(async ({ data, context }) => {
     if (!validSchedule(data.pickupDate,data.deliveryDate,data.pickupTime,data.deliveryTime)) throw new Error('Choose valid pickup and delivery times.');
     const { data: id, error } = await context.supabase.rpc('create_shona_order_with_briefs', { p_key: data.key, p_data: { tailorId: data.tailorId, serviceType: data.serviceType, pickupDate: data.pickupDate, deliveryDate: data.deliveryDate, pickupTime: data.pickupTime, deliveryTime: data.deliveryTime }, p_garments: JSON.parse(JSON.stringify(data.garments)) });
-    if (error || !id) throw new Error('Your booking could not be saved. Please try again.');
+    if (error || !id) {
+      console.error('saveBooking failed', error);
+      const known = ['Invalid schedule','Select an available time','Invalid repair','Invalid photo','Invalid photo count','Image missing','Invalid image owner','Add 1 to 20 garments'];
+      const hit = known.find((k) => error?.message?.includes(k));
+      throw new Error(hit ? `Your booking could not be saved: ${hit.toLowerCase()}.` : 'Your booking could not be saved. Please try again.');
+    }
     return id;
   });
 
