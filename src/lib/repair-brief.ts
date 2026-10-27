@@ -47,6 +47,7 @@ export function repairNotes(brief: RepairBrief) {
     .join(" · ")
     .slice(0, 500);
 }
+export const SHONA_WHATSAPP = "+254727409131";
 export function tailorContactLinks(tailor: Tailor | undefined, brief: RepairBrief | null) {
   const phone = tailor?.phone && /^\+[1-9]\d{7,14}$/.test(tailor.phone) ? tailor.phone : undefined;
   const whatsapp =
@@ -54,11 +55,13 @@ export function tailorContactLinks(tailor: Tailor | undefined, brief: RepairBrie
   const message = brief
     ? `Hello ${tailor?.name}, I'd like help with my ${brief.garmentType || "garment"}. ${brief.visibleIssue} My requested outcome: ${brief.desiredOutcome}. Proposed repair: ${brief.proposedRepair}. ${brief.uncertainties ? `Could you clarify: ${brief.uncertainties}` : "Please confirm what needs an in-person assessment."}`
     : "";
+  const toShona = !whatsapp;
+  const text = toShona
+    ? `Hello Shona team, I'm booking with ${tailor?.name ?? "a tailor"}. ${message || "I have a question about my repair."}`
+    : message;
   return {
     phone: phone ? `tel:${phone}` : undefined,
-    whatsapp:
-      whatsapp && message
-        ? `https://wa.me/${whatsapp.slice(1)}?text=${encodeURIComponent(message)}`
-        : undefined,
+    whatsapp: `https://wa.me/${(whatsapp ?? SHONA_WHATSAPP).slice(1)}?text=${encodeURIComponent(text)}`,
+    toShona,
   };
 }

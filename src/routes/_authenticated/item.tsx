@@ -454,15 +454,15 @@ function RepairJourney({ initial }: { initial: Saved }) {
               </p>
               <div className="mt-5 border-y border-border py-5">
                 <div className="font-semibold">{tailor?.name}</div>
-                {links.whatsapp ? (
-                  <Button asChild className="mt-4 h-12 w-full rounded-xl">
-                    <a href={links.whatsapp} target="_blank" rel="noopener noreferrer">
-                      <MessageCircle className="size-4" /> WhatsApp your tailor
-                    </a>
-                  </Button>
-                ) : (
-                  <p className="mt-3 text-sm text-muted-foreground">
-                    Verified WhatsApp contact is not available yet.
+                <Button asChild className="mt-4 h-12 w-full rounded-xl">
+                  <a href={links.whatsapp} target="_blank" rel="noopener noreferrer">
+                    <MessageCircle className="size-4" />{" "}
+                    {links.toShona ? "WhatsApp the Shona team" : "WhatsApp your tailor"}
+                  </a>
+                </Button>
+                {links.toShona && (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    This tailor hasn't shared WhatsApp yet. The Shona team will pass on your message.
                   </p>
                 )}
                 {links.phone ? (
