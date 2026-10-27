@@ -41,7 +41,7 @@ describe("review safeguards", () => {
     expect(links.phone).toBe("tel:+254700000001");
     expect(links.whatsapp?.split("?")[0]).toBe("https://wa.me/254700000002");
     expect(new URL(links.whatsapp ?? "").searchParams.get("text")).toContain(
-      "I want: Close the seam",
+      "Nataka: Close the seam",
     );
   });
 });

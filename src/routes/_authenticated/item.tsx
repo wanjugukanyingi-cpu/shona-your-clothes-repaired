@@ -148,7 +148,7 @@ function RepairJourney({ initial }: { initial: Saved }) {
     if (stage === "chat" && !adding) composer.current?.focus();
   }, [stage, adding, status]);
   const currentBrief = saved.brief;
-  const links = tailorContactLinks(tailor, currentBrief);
+  const links = tailorContactLinks(tailor, currentBrief, typeof window === "undefined" ? undefined : `${window.location.origin}/item`);
   const acceptPhoto = async () => {
     if (!candidate || !tailor || generating || busy) return;
     setBusy(true);
