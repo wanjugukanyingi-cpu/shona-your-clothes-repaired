@@ -80,13 +80,13 @@ export function GuidedCamera({ photo, onChange }: { photo: string | null; onChan
               <Corner className="right-0 bottom-0 border-r-4 border-b-4 rounded-br-2xl" />
             </div>
             <div className="absolute top-4 inset-x-4 rounded-xl bg-foreground/70 px-3 py-2 text-center text-sm font-semibold text-background">
-              Fill the frame with the part that needs fixing
+              Show the part to fix
             </div>
             <div className="absolute bottom-3 inset-x-4 rounded-xl bg-foreground/70 p-3 space-y-1.5 text-xs text-background">
-              <Tip icon={<Shirt className="h-3.5 w-3.5" />}>Lay it flat or wear it — both are fine.</Tip>
-              <Tip icon={<Maximize2 className="h-3.5 w-3.5" />}>Move close to the tear, zip, seam or hem.</Tip>
-              <Tip icon={<Sun className="h-3.5 w-3.5" />}>Use good light. Avoid shadows.</Tip>
-              <Tip icon={<RotateCcw className="h-3.5 w-3.5" />}>No faces, screens or documents.</Tip>
+              <Tip icon={<Shirt className="h-3.5 w-3.5" />}>Flat or worn is fine</Tip>
+              <Tip icon={<Maximize2 className="h-3.5 w-3.5" />}>Go close</Tip>
+              <Tip icon={<Sun className="h-3.5 w-3.5" />}>Good light</Tip>
+              <Tip icon={<RotateCcw className="h-3.5 w-3.5" />}>Clothes only</Tip>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-2 bg-foreground p-4 pb-8">
@@ -102,8 +102,8 @@ export function GuidedCamera({ photo, onChange }: { photo: string | null; onChan
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
             <Shirt className="h-16 w-16 text-primary/70" strokeWidth={1} />
-            <div className="text-sm font-medium">Photograph the part that needs fixing.</div>
-            <div className="text-xs text-muted-foreground">Lay it flat or wear it · garment photos only</div>
+            <div className="text-sm font-medium">Take a photo of the part to fix</div>
+            <div className="text-xs text-muted-foreground">Clothes only</div>
           </div>
         )}
       </div>
