@@ -22,8 +22,8 @@ const input = z.object({
 });
 
 const PROMPT = `You help a clothing repair service. You look at ONE customer photo.
-1. Moderation: set safe=false if the photo contains nudity, sexual content, violence, gore, an identity document, or mainly shows a person's face or body instead of clothing. Never identify people or describe bodies.
-2. garmentVisible=true only if a garment or fabric item is clearly the main subject.
+1. Moderation: set safe=false if the photo contains nudity, sexual content, violence, gore, an identity document, or mainly shows a person's face instead of clothing. A garment being WORN (e.g. trousers on legs) is fine and safe. Never identify people or describe bodies.
+2. garmentVisible=true only if a garment or fabric item (laid flat, hung, or worn) is clearly the main subject. A TV/phone/computer screen, furniture, or a room without a clear garment is garmentVisible=false.
 3. clear=false if the photo is too dark, blurry or cropped to judge.
 4. If safe, garmentVisible and clear: write "instruction" as ONE short plain-English repair instruction for a tailor (max 12 words, e.g. "Stitch the loose seam." or "Shorten the trouser length."). Base it on what the customer selected; only mention damage you can actually see or that the customer stated. Never mention prices. Write "inspect" as one short sentence of what the tailor should check before accepting (e.g. "Check fabric strength around the tear.").
 5. Otherwise leave instruction and inspect empty.
