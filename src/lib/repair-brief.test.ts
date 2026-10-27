@@ -41,7 +41,7 @@ describe("review safeguards", () => {
     expect(links.phone).toBe("tel:+254700000001");
     expect(links.whatsapp?.split("?")[0]).toBe("https://wa.me/254700000002");
     expect(new URL(links.whatsapp ?? "").searchParams.get("text")).toContain(
-      "Nataka: Close the seam",
+      "Sasa, nataka kuongea na fundi.",
     );
     expect(new URL(links.whatsapp ?? "").searchParams.get("text")).not.toMatch(/booking|Tukimaliza/);
   });

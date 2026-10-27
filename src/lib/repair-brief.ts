@@ -52,12 +52,9 @@ export function tailorContactLinks(tailor: Tailor | undefined, brief: RepairBrie
   const phone = tailor?.phone && /^\+[1-9]\d{7,14}$/.test(tailor.phone) ? tailor.phone : undefined;
   const whatsapp =
     tailor?.whatsapp && /^\+[1-9]\d{7,14}$/.test(tailor.whatsapp) ? tailor.whatsapp : undefined;
-  const short = (t?: string) => (t ?? "").split(/[.;]/)[0].trim().slice(0, 80);
-  const details = brief
-    ? `\nNguo: ${brief.garmentType || "nguo"}\nShida: ${short(brief.visibleIssue)}\nNataka: ${short(brief.desiredOutcome)}`
-    : "";
+  void brief;
   const toShona = !whatsapp;
-  const text = `Sasa! Kuna mtu naweza ongea na yeye? Niko na maagizo special, nataka kuongea na fundi atashona nguo yangu.${details}${toShona && tailor ? `\nFundi: ${tailor.name}` : ""}`;
+  const text = "Sasa, nataka kuongea na fundi.";
   return {
     phone: phone ? `tel:${phone}` : undefined,
     whatsapp: `https://wa.me/${(whatsapp ?? SHONA_WHATSAPP).slice(1)}?text=${encodeURIComponent(text)}`,
