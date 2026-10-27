@@ -19,8 +19,11 @@ describe("review safeguards", () => {
     expect(canReviewRepair({ ...brief, ready: false }, ["owner/photo.jpg"])).toBe(false);
     expect(canReviewRepair({ ...brief, desiredOutcome: "" }, ["owner/photo.jpg"])).toBe(false);
   });
-  it("never invents unavailable contacts", () => {
-    expect(tailorContactLinks(undefined, brief)).toEqual({ phone: undefined, whatsapp: undefined });
+  it("falls back to the Shona team WhatsApp when the tailor has none", () => {
+    const l = tailorContactLinks(undefined, brief);
+    expect(l.phone).toBeUndefined();
+    expect(l.toShona).toBe(true);
+    expect(l.whatsapp).toContain("wa.me/254727409131");
   });
   it("uses only the selected tailor and encodes real repair details", () => {
     const selected = {
