@@ -138,7 +138,3 @@ function Corner({ className }: { className: string }) {
 function Tip({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
   return <div className="flex items-center gap-2"><span className="text-primary">{icon}</span>{children}</div>;
 }
-
-function Tip({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
-  return <div className="flex items-center gap-2"><span className="text-primary">{icon}</span>{children}</div>;
-}
