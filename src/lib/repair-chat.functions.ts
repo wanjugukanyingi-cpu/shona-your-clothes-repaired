@@ -3,7 +3,6 @@ import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { z } from 'zod';
 import { unwrapClient } from './cloud.functions';
 import { canReviewRepair, repairBriefSchema } from './repair-brief';
-import type { UIMessage } from 'ai';
 
 const load = createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async ({context}) => {
   const {data,error} = await context.supabase.from('repair_conversations').select('*').eq('user_id',context.userId).maybeSingle();
@@ -15,7 +14,7 @@ const load = createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).ha
     return {path,url:image.signedUrl};
   }));
   const parsed = repairBriefSchema.safeParse(data?.brief);
-  return {messages:(data?.messages ?? []) as unknown as UIMessage[], brief:parsed.success ? parsed.data : null, photos, garmentKey:data?.garment_key ?? null, reviewed:data?.reviewed_key === data?.garment_key && !!data, blockedMessage:data?.ai_block_message ?? null};
+  return {messagesJson:JSON.stringify(data?.messages ?? []), brief:parsed.success ? parsed.data : null, photos, garmentKey:data?.garment_key ?? null, reviewed:data?.reviewed_key === data?.garment_key && !!data, blockedMessage:data?.ai_block_message ?? null};
 });
 
 const addPhoto = createServerFn({method:'POST'}).middleware([requireSupabaseAuth])

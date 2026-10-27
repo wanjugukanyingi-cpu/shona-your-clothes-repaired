@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate, redirect, Link } from '@tanstack/react-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useChat } from '@ai-sdk/react';
-import { DefaultChatTransport } from 'ai';
+import { DefaultChatTransport, type UIMessage } from 'ai';
 import { Button } from '@/components/ui/button';
 import { MobileFrame } from '@/components/MobileFrame';
 import { GuidedCamera } from '@/components/GuidedCamera';
@@ -52,7 +52,7 @@ function RepairJourney({initial}:{initial:Saved}){
     const headers=new Headers(init?.headers); headers.set('Authorization',`Bearer ${data.session.access_token}`);
     return fetch(input,{...init,headers});
   }}),[]);
-  const {messages,sendMessage,status,stop}=useChat({id:'shona-repair',messages:initial.messages,transport,
+  const {messages,sendMessage,status,stop}=useChat({id:'shona-repair',messages:JSON.parse(initial.messagesJson) as UIMessage[],transport,
     onError:e=>{setError(e.message);void sync().catch(()=>{});},
     onFinish:()=>{void sync().catch(e=>setError(e.message));composer.current?.focus();},
   });

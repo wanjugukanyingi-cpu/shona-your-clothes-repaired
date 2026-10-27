@@ -39,7 +39,7 @@ export async function handleRepairChat(request:Request) {
     const {error:saveError}=await client.from('repair_conversations').update({messages:JSON.parse(JSON.stringify(messages)),updated_at:new Date().toISOString()}).eq('user_id',userId);
     if(saveError) return new Response('Your message could not be saved. Please try again.',{status:500});
     // Model sees current owner-validated photos only; no arbitrary URLs or obsolete garment images.
-    const modelHistory=messages.map(m=>({...m,parts:m.parts.filter(p=>p.type!=='file' && p.type!=='reasoning')}));
+    const modelHistory:UIMessage[]=messages.map(m=>({...m,parts:m.parts.filter(p=>p.type!=='file' && p.type!=='reasoning')}));
     const last=modelHistory.at(-1);
     if(!last) return new Response('Write a message first.',{status:400});
     for(const path of paths) {
