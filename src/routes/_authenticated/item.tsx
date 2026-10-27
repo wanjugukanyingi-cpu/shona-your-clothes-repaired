@@ -101,6 +101,7 @@ function RepairJourney({initial}:{initial:Saved}){
       <GuidedCamera photo={candidate} onChange={setCandidate}/>
       <p className="mt-3 text-xs text-muted-foreground">Garment photos only, worn or laid flat. Accepted photos and this conversation are saved privately in your account; no booking is created.</p>
       <Button className="mt-5 h-12 w-full rounded-xl" disabled={!candidate||busy||generating} onClick={acceptPhoto}>{busy ? <><Loader2 className="size-4 animate-spin"/> Checking photo…</>:'Chat with Shona'}</Button>
+      {stage==='photo' && saved.photos.length>0 && <Button variant="outline" className="mt-3 h-12 w-full rounded-xl" onClick={()=>setStage('chat')}>Return to your saved repair conversation</Button>}
       {adding && <Button variant="ghost" className="mt-2 w-full" onClick={()=>setAdding(false)}>Return to chat</Button>}
     </div> : stage==='chat' ? <>
       <Conversation className="min-h-0 flex-1"><ConversationContent className="gap-5 px-5 py-5">

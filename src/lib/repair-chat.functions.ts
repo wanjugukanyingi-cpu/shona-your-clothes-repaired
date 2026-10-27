@@ -24,6 +24,9 @@ const addPhoto = createServerFn({method:'POST'}).middleware([requireSupabaseAuth
     const {data:row,error:readError}=await context.supabase.from('repair_conversations').select('*').eq('user_id',context.userId).maybeSingle();
     if(readError) throw new Error('Your conversation could not be loaded.');
     if(row?.ai_block_status) throw new Error(row.ai_block_message ?? 'Shona AI is paused until access is restored.');
+    const newGarment = !row || row.reviewed_key === row.garment_key;
+    const paths = newGarment ? [] : (Array.isArray(row.photo_paths) ? row.photo_paths : []).filter((p):p is string=>typeof p==='string');
+    if(paths.length>=6) throw new Error('Use up to six photos for this garment.');
     const checked=await checkGarmentPhoto({data:{image:data.image,garmentType:'',fabric:'',issue:'',location:'',note:''}});
     if(!checked.safe || !checked.garmentVisible || !checked.clear) return {accepted:false,key:null,newGarment:false,path:null,message:checked.message || 'Choose a clear garment-only photo.'};
     const path=`${context.userId}/repair-chat/${crypto.randomUUID()}/0.jpg`;
@@ -33,9 +36,6 @@ const addPhoto = createServerFn({method:'POST'}).middleware([requireSupabaseAuth
     const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
     const {error:approvalError}=await supabaseAdmin.from('approved_repair_photos').insert({path,user_id:context.userId});
     if(approvalError) throw new Error('Your photo approval could not be saved.');
-    const newGarment = !row || row.reviewed_key === row.garment_key;
-    const paths = newGarment ? [] : (Array.isArray(row.photo_paths) ? row.photo_paths : []).filter((p):p is string=>typeof p==='string');
-    if(paths.length>=6) throw new Error('Use up to six photos for this garment.');
     const key = newGarment ? crypto.randomUUID() : row.garment_key;
     const {error}=await context.supabase.from('repair_conversations').upsert({user_id:context.userId,photo_paths:[...paths,path],tailor_id:data.tailorId,garment_key:key,brief:newGarment ? null : row.brief,messages:row?.messages ?? [],reviewed_key:newGarment ? null : row.reviewed_key,updated_at:new Date().toISOString()});
     if(error) throw new Error('Your garment photo could not be linked to the conversation.');

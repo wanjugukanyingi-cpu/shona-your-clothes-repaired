@@ -8,3 +8,4 @@
 - Garment photos must pass authenticated moderation and garment visibility checks before private upload; conversation photos are saved to the owner account before booking so chat can resume across devices.
 - Keep one owner-scoped ongoing repair conversation with AI SDK UIMessage history and a structured current-garment brief; review hands off to the existing idempotent batch booking.
 - Compose repair chat with installed AI Elements primitives and stream authenticated model calls through a server route; never send client-provided image URLs to the model without validating private owner paths.
+- Record photo approvals in a server-written, owner-readable ledger; the authenticated upload handler screens bytes before upload and chat/review require this approval so clients cannot bypass moderation.
