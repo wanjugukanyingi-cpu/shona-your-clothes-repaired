@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/tailors")({
   component: Tailors,
-  head: () => ({ meta: [{ title: "Tailors Available For Your Pickup — Shona" }] }),
+  head: () => ({ meta: [{ title: "Tailors Available For Your Pickup — Shona" }, { name: "description", content: "Manage your Shona garment repair request." }, { property: "og:title", content: "Tailors Available For Your Pickup — Shona" }, { property: "og:description", content: "Manage your Shona garment repair request." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
 });
 
 function Tailors() {

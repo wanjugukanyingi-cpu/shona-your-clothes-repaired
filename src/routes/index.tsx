@@ -6,7 +6,7 @@ export const Route = createFileRoute("/")({
   component: Splash,
   head: () => ({
     meta: [
-      { title: "Shona — Fix your clothes without leaving home" },
+      { title: "Shona — Fix your clothes without leaving home" }, { property: "og:title", content: "Shona — Fix your clothes without leaving home" }, { property: "og:description", content: "Shona clothing repair, alterations and local tailor pickups in Nairobi." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
       { name: "description", content: "Shona is a clothing repair marketplace. Pickup, repair, delivery — by trusted local tailors." },
     ],
   }),

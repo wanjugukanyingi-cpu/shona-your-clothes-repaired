@@ -25,6 +25,7 @@ import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authentic
 import { Route as AuthenticatedScheduleRouteImport } from './routes/_authenticated/schedule'
 import { Route as AuthenticatedSummaryRouteImport } from './routes/_authenticated/summary'
 import { Route as AuthenticatedTailorsRouteImport } from './routes/_authenticated/tailors'
+import { Route as ApiRepairChatRouteImport } from './routes/api/repair-chat'
 import { Route as ServicesDressAlterationNairobiRouteImport } from './routes/services.dress-alteration-nairobi'
 import { Route as ServicesSuitRepairNairobiRouteImport } from './routes/services.suit-repair-nairobi'
 import { Route as ServicesZipRepairNairobiRouteImport } from './routes/services.zip-repair-nairobi'
@@ -114,6 +115,11 @@ const AuthenticatedTailorsRoute = AuthenticatedTailorsRouteImport.update({
   path: '/tailors',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiRepairChatRoute = ApiRepairChatRouteImport.update({
+  id: '/api/repair-chat',
+  path: '/api/repair-chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ServicesDressAlterationNairobiRoute =
   ServicesDressAlterationNairobiRouteImport.update({
     id: '/services/dress-alteration-nairobi',
@@ -167,6 +173,7 @@ export interface FileRoutesByFullPath {
   '/schedule': typeof AuthenticatedScheduleRoute
   '/summary': typeof AuthenticatedSummaryRoute
   '/tailors': typeof AuthenticatedTailorsRoute
+  '/api/repair-chat': typeof ApiRepairChatRoute
   '/services/dress-alteration-nairobi': typeof ServicesDressAlterationNairobiRoute
   '/services/suit-repair-nairobi': typeof ServicesSuitRepairNairobiRoute
   '/services/zip-repair-nairobi': typeof ServicesZipRepairNairobiRoute
@@ -190,6 +197,7 @@ export interface FileRoutesByTo {
   '/schedule': typeof AuthenticatedScheduleRoute
   '/summary': typeof AuthenticatedSummaryRoute
   '/tailors': typeof AuthenticatedTailorsRoute
+  '/api/repair-chat': typeof ApiRepairChatRoute
   '/services/dress-alteration-nairobi': typeof ServicesDressAlterationNairobiRoute
   '/services/suit-repair-nairobi': typeof ServicesSuitRepairNairobiRoute
   '/services/zip-repair-nairobi': typeof ServicesZipRepairNairobiRoute
@@ -215,6 +223,7 @@ export interface FileRoutesById {
   '/_authenticated/schedule': typeof AuthenticatedScheduleRoute
   '/_authenticated/summary': typeof AuthenticatedSummaryRoute
   '/_authenticated/tailors': typeof AuthenticatedTailorsRoute
+  '/api/repair-chat': typeof ApiRepairChatRoute
   '/services/dress-alteration-nairobi': typeof ServicesDressAlterationNairobiRoute
   '/services/suit-repair-nairobi': typeof ServicesSuitRepairNairobiRoute
   '/services/zip-repair-nairobi': typeof ServicesZipRepairNairobiRoute
@@ -240,6 +249,7 @@ export interface FileRouteTypes {
     | '/schedule'
     | '/summary'
     | '/tailors'
+    | '/api/repair-chat'
     | '/services/dress-alteration-nairobi'
     | '/services/suit-repair-nairobi'
     | '/services/zip-repair-nairobi'
@@ -263,6 +273,7 @@ export interface FileRouteTypes {
     | '/schedule'
     | '/summary'
     | '/tailors'
+    | '/api/repair-chat'
     | '/services/dress-alteration-nairobi'
     | '/services/suit-repair-nairobi'
     | '/services/zip-repair-nairobi'
@@ -287,6 +298,7 @@ export interface FileRouteTypes {
     | '/_authenticated/schedule'
     | '/_authenticated/summary'
     | '/_authenticated/tailors'
+    | '/api/repair-chat'
     | '/services/dress-alteration-nairobi'
     | '/services/suit-repair-nairobi'
     | '/services/zip-repair-nairobi'
@@ -303,6 +315,7 @@ export interface RootRouteChildren {
   LandingRoute: typeof LandingRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   WaitlistRoute: typeof WaitlistRoute
+  ApiRepairChatRoute: typeof ApiRepairChatRoute
   ServicesDressAlterationNairobiRoute: typeof ServicesDressAlterationNairobiRoute
   ServicesSuitRepairNairobiRoute: typeof ServicesSuitRepairNairobiRoute
   ServicesZipRepairNairobiRoute: typeof ServicesZipRepairNairobiRoute
@@ -422,6 +435,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTailorsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/repair-chat': {
+      id: '/api/repair-chat'
+      path: '/api/repair-chat'
+      fullPath: '/api/repair-chat'
+      preLoaderRoute: typeof ApiRepairChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/services/dress-alteration-nairobi': {
       id: '/services/dress-alteration-nairobi'
       path: '/services/dress-alteration-nairobi'
@@ -521,6 +541,7 @@ const rootRouteChildren: RootRouteChildren = {
   LandingRoute: LandingRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   WaitlistRoute: WaitlistRoute,
+  ApiRepairChatRoute: ApiRepairChatRoute,
   ServicesDressAlterationNairobiRoute: ServicesDressAlterationNairobiRoute,
   ServicesSuitRepairNairobiRoute: ServicesSuitRepairNairobiRoute,
   ServicesZipRepairNairobiRoute: ServicesZipRepairNairobiRoute,

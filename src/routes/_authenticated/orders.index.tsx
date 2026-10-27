@@ -8,7 +8,7 @@ import { TAILORS, type Order } from "@/lib/prototype-store";
 export const Route = createFileRoute("/_authenticated/orders/")({
   loader: () => readOrders(),
   component: OrdersList,
-  head: () => ({ meta: [{ title: "My Orders — Shona" }] }),
+  head: () => ({ meta: [{ title: "My Orders — Shona" }, { name: "description", content: "Manage your Shona garment repair request." }, { property: "og:title", content: "My Orders — Shona" }, { property: "og:description", content: "Manage your Shona garment repair request." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
 });
 
 const STATUS_LABEL: Record<Order["status"], string> = {

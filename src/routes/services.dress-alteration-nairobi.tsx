@@ -16,7 +16,7 @@ export const Route = createFileRoute("/services/dress-alteration-nairobi")({
   ),
   head: () => ({
     meta: [
-      { title: "Dress Alteration Nairobi | Tailors Near You — Shona" },
+      { title: "Dress Alteration Nairobi | Tailors Near You — Shona" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
       {
         name: "description",
         content:

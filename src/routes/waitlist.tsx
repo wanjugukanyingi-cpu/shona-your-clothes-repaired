@@ -12,7 +12,7 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/waitlist")({
   component: Waitlist,
-  head: () => ({ meta: [{ title: "Join the Shona waitlist" }] }),
+  head: () => ({ meta: [{ title: "Join the Shona waitlist" }, { name: "description", content: "Shona clothing repair, alterations and local tailor pickups in Nairobi." }, { property: "og:title", content: "Join the Shona waitlist" }, { property: "og:description", content: "Shona clothing repair, alterations and local tailor pickups in Nairobi." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
 });
 
 const schema = z.object({

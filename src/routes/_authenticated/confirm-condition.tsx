@@ -14,7 +14,7 @@ export const Route = createFileRoute("/_authenticated/confirm-condition")({
     if (s.garments.length === 0) throw redirect({ to: "/item" });
   },
   component: ConfirmCondition,
-  head: () => ({ meta: [{ title: "Confirm item condition — Shona" }] }),
+  head: () => ({ meta: [{ title: "Confirm item condition — Shona" }, { name: "description", content: "Manage your Shona garment repair request." }, { property: "og:title", content: "Confirm item condition — Shona" }, { property: "og:description", content: "Manage your Shona garment repair request." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
 });
 
 const ITEMS = [

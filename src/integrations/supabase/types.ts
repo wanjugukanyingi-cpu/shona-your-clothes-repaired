@@ -14,6 +14,24 @@ export type Database = {
   }
   public: {
     Tables: {
+      approved_repair_photos: {
+        Row: {
+          created_at: string
+          path: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          path: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          path?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       notification_events: {
         Row: {
           attempts: number
@@ -69,26 +87,32 @@ export type Database = {
         Row: {
           id: string
           image_path: string
+          image_paths: Json
           issue: string
           location: string
           notes: string
           order_id: string
+          repair_brief: Json | null
         }
         Insert: {
           id?: string
           image_path: string
+          image_paths?: Json
           issue: string
           location?: string
           notes?: string
           order_id: string
+          repair_brief?: Json | null
         }
         Update: {
           id?: string
           image_path?: string
+          image_paths?: Json
           issue?: string
           location?: string
           notes?: string
           order_id?: string
+          repair_brief?: Json | null
         }
         Relationships: [
           {
@@ -211,6 +235,45 @@ export type Database = {
           reviewed_at?: string | null
           reviewer_id?: string | null
           status?: string
+        }
+        Relationships: []
+      }
+      repair_conversations: {
+        Row: {
+          ai_block_message: string | null
+          ai_block_status: number | null
+          brief: Json | null
+          garment_key: string
+          messages: Json
+          photo_paths: Json
+          reviewed_key: string | null
+          tailor_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          ai_block_message?: string | null
+          ai_block_status?: number | null
+          brief?: Json | null
+          garment_key?: string
+          messages?: Json
+          photo_paths?: Json
+          reviewed_key?: string | null
+          tailor_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          ai_block_message?: string | null
+          ai_block_status?: number | null
+          brief?: Json | null
+          garment_key?: string
+          messages?: Json
+          photo_paths?: Json
+          reviewed_key?: string | null
+          tailor_id?: string | null
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -337,7 +400,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      attach_shona_repair_details: {
+        Args: { p_details: Json; p_order: string }
+        Returns: undefined
+      }
       create_shona_order: {
+        Args: { p_data: Json; p_garments: Json; p_key: string }
+        Returns: string
+      }
+      create_shona_order_with_briefs: {
         Args: { p_data: Json; p_garments: Json; p_key: string }
         Returns: string
       }

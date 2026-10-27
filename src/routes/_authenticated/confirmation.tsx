@@ -11,7 +11,7 @@ export const Route = createFileRoute("/_authenticated/confirmation")({
     if (!s.orderId) throw redirect({ to: "/tailors" });
   },
   component: Confirmation,
-  head: () => ({ meta: [{ title: "Booking confirmed — Shona" }] }),
+  head: () => ({ meta: [{ title: "Booking confirmed — Shona" }, { name: "description", content: "Manage your Shona garment repair request." }, { property: "og:title", content: "Booking confirmed — Shona" }, { property: "og:description", content: "Manage your Shona garment repair request." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
 });
 
 function Confirmation() {

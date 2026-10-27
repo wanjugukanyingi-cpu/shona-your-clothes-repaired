@@ -17,7 +17,7 @@ export const Route = createFileRoute("/_authenticated/orders/$orderId/report")({
     if (!order) throw notFound();
     return { order };
   },
-  head: () => ({ meta: [{ title: "Request Support — Shona" }] }),
+  head: () => ({ meta: [{ title: "Request Support — Shona" }, { name: "description", content: "Manage your Shona garment repair request." }, { property: "og:title", content: "Request Support — Shona" }, { property: "og:description", content: "Manage your Shona garment repair request." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
 });
 
 type Step = 1 | 2 | 3 | 4 | 5;

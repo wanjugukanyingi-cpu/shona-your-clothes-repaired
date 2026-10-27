@@ -22,7 +22,7 @@ export const Route = createFileRoute("/_authenticated/batch-review")({
     if (s.garments.length === 0) throw redirect({ to: "/item" });
   },
   component: BatchReview,
-  head: () => ({ meta: [{ title: "Pickup Batch Review — Shona" }] }),
+  head: () => ({ meta: [{ title: "Pickup Batch Review — Shona" }, { name: "description", content: "Manage your Shona garment repair request." }, { property: "og:title", content: "Pickup Batch Review — Shona" }, { property: "og:description", content: "Manage your Shona garment repair request." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
 });
 
 function BatchReview() {

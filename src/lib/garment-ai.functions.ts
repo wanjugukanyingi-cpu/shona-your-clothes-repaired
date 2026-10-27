@@ -32,7 +32,10 @@ const PROMPT = `You help a clothing repair service. You look at ONE customer pho
 export const checkGarmentPhoto = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .inputValidator(input)
-  .handler(async ({ data }): Promise<GarmentCheck> => {
+  .handler(async ({ data, context }): Promise<GarmentCheck> => {
+    const {data:pause,error:pauseError}=await context.supabase.from('repair_conversations').select('ai_block_status,ai_block_message').eq('user_id',context.userId).maybeSingle();
+    if(pauseError) throw new Error('Photo check is unavailable right now.');
+    if(pause?.ai_block_status) throw new Error(pause.ai_block_message ?? 'Photo check is paused until access is restored.');
     const apiKey = process.env['LOVABLE_API_KEY'];
     if (!apiKey) throw new Error('Photo check is not available right now.');
     const { createOpenAI } = await import('@ai-sdk/openai');
@@ -49,9 +52,10 @@ export const checkGarmentPhoto = createServerFn({ method: 'POST' })
     const request = getRequest();
     const result = streamText({
       model: provider.responses('openai/gpt-6-astra'),
-      system: PROMPT,
+      instructions: PROMPT,
       output: Output.object({ schema }),
       abortSignal: request?.signal,
+      maxRetries: 0,
       messages: [{
         role: 'user',
         content: [
@@ -67,8 +71,12 @@ export const checkGarmentPhoto = createServerFn({ method: 'POST' })
       return { ...out, instruction: ok ? out.instruction.slice(0, 120) : '', inspect: ok ? out.inspect.slice(0, 160) : '' };
     } catch (e) {
       const status = (e as { statusCode?: number })?.statusCode;
-      console.error('garment check failed', status, e);
-      if (status === 402 || status === 403) throw new Error('Photo check is paused right now. Please try again later.');
+      if (status === 402 || status === 403) {
+        const message=e instanceof Error ? e.message : 'Photo check is paused until AI access is restored.';
+        const {error}=await context.supabase.from('repair_conversations').upsert({user_id:context.userId,ai_block_status:status,ai_block_message:message},{onConflict:'user_id'});
+        if(error) throw new Error('Photo check is unavailable and its paused state could not be saved.');
+        throw new Error(message);
+      }
       if (status === 429) throw new Error('Too many photo checks. Please wait a moment and try again.');
       throw new Error('We could not check this photo. Please try again.');
     }
