@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { z } from 'zod';
-import type { Order, ComplaintType } from './prototype-store';
+import { TAILORS, type Order, type ComplaintType } from './prototype-store';
 import { validSchedule, requiresEvidence } from './core-rules';
 
 // Auth middleware rejections arrive client-side as a raw error Response instead
