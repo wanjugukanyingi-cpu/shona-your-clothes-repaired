@@ -31,7 +31,9 @@ export function ProviderWorkspace({
   const p = data.application,
     [busy, setBusy] = useState(false),
     [tab, setTab] = useState("jobs"),
-    [confirmation, setConfirmation] = useState("");
+    [confirmation, setConfirmation] = useState(""),
+    [condition,setCondition]=useState(""),
+    [receiver,setReceiver]=useState("");
   async function act(fn: () => Promise<unknown>) {
     setBusy(true);
     try {
@@ -289,19 +291,21 @@ export function ProviderWorkspace({
                                   value={confirmation}
                                   maxLength={500}
                                   onChange={(e) => setConfirmation(e.target.value)}
-                                  placeholder="Who received the garments?"
+                                  placeholder="Who handed over the garments?"
                                   className="mt-2"
                                 />
                               </label>
+                              <label className="block text-sm">Person receiving<Input value={receiver} maxLength={100} onChange={e=>setReceiver(e.target.value)} placeholder="Name of the person receiving"/></label>
+                              <label className="block text-sm">Garment condition<Textarea value={condition} maxLength={500} onChange={e=>setCondition(e.target.value)} placeholder="Visible condition, damage, or no visible change"/></label>
                               <Button
-                                disabled={busy || confirmation.trim().length < 5}
+                                disabled={busy || confirmation.trim().length < 5 || condition.trim().length<2 || receiver.trim().length<2}
                                 onClick={() =>
                                   act(() =>
                                     updateRiderProgress({
                                       data: {
                                         id: t.id,
                                         action: t.state === "assigned" ? "collect" : "complete",
-                                        confirmation,
+                                        confirmation,condition,receiver,
                                       },
                                     }),
                                   )

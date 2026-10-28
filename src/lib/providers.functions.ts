@@ -207,13 +207,17 @@ const riderProgress = createServerFn({ method: "POST" })
       id: z.string().uuid(),
       action: z.enum(["collect", "complete"]),
       confirmation: z.string().trim().min(5).max(500),
+      condition:z.string().trim().min(2).max(500),
+      receiver:z.string().trim().min(2).max(100),
     }),
   )
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase.rpc("shona_rider_progress", {
+    const { error } = await context.supabase.rpc("shona_record_handover", {
       p_task: data.id,
       p_action: data.action,
       p_confirmation: data.confirmation,
+      p_condition:data.condition,
+      p_receiver:data.receiver,
     });
     if (error) throw new Error(error.message);
   });
