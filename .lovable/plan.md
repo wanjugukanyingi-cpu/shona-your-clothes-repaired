@@ -1,44 +1,101 @@
-# Shona master refinement
+# Shona in-app chat, fundi and boda boda workspaces
 
-## Preserve the experience
-Keep the existing logo, colors, typography, spacing, garment batching, map, booking pages and tracking navigation. Make the requested changes within Shona, not a replacement app.
+## Goal and agreed choices
+Keep customer–provider communication inside Shona, without requiring Facebook or WhatsApp. Preserve the existing branding, garment photos, Shona AI advice, prices, booking and order tracking.
 
-## What the inspection found
-- Only the waitlist is saved in Lovable Cloud. Orders, photos and support requests currently live in browser storage.
-- There is no customer sign-in or staff authorization. The internal dashboard is currently accessible without staff permissions.
-- Listed tailors, verification badges and performance figures are sample data, not verified operational records.
-- No sending domain is configured, so welcome, booking and support app emails are not operational.
-- The existing three onboarding pages are the reasonable interpretation of “landing page page 3.” Their final page will offer Repair and Alteration.
+- Customers choose **English** or **Kiswahili**.
+- English greeting: **Hello, can I speak to a tailor please**
+- Kiswahili greeting: **Sasa, nataka kuongea na fundi.**
+- Include text chat, voice and video. **No additional Shona communication fee for customers.** Their usual internet/data costs still apply; Shona must cover any calling-service costs.
+- Offer delivery to the **nearest approved available rider**, not every rider at once.
+- Build in stages; stop before any required paid connection or expansion. Approval of this plan is not approval of a paid service.
 
-## Implementation stages
-1. **Customer accounts and access**
-   Replace the landing CTA with Sign Up. Add email/password, Google and Lovable sign-in, confirmation and password recovery. Require sign-in for customer features. Do not create customer profiles. Keep the existing onboarding progression; carry Repair or Alteration into discovery and booking.
-2. **Real bookings and private images**
-   Keep browser storage only for an unfinished draft. Save submitted orders and garments to customer-owned Cloud records. Store images privately, show success only after saving, and prevent duplicate submissions. Preserve tracking stages. Treat selected times and prices as estimates until actually accepted.
-3. **Capture and communication**
-   Refine the existing upload with a garment guide, preview, replace/remove and plain-English prompts. Keep structured issue selection and optional notes. Do not claim AI diagnosis, moderation or reliable blur rejection without tested capabilities. Show tailor/delivery contact actions only when genuine contact details, assignment and permissions exist.
-4. **Support and resolution**
-   Reuse the guided support page. Require evidence for repair-quality concerns, but allow logistics concerns without after-repair images. Save stable order-linked requests before confirmation. Keep support status separate from delivery status. Add staff review, assigned reviewer, configurable response wording and audited redo/refund decisions. No automatic refunds or discounts; approval is not proof of payment processing.
-5. **Internal operations and providers**
-   Protect the existing internal dashboard with server-checked roles. Replace browser-derived analytics with actual records. Add searchable orders, support queue and separate tailor/delivery applications. Record checks, reviewer and approval reasons. Incomplete providers cannot be activated or assigned. Avoid fabricated neighborhood analytics and misleading small-sample rankings.
-6. **Notifications and preferences**
-   Connect individual welcome, booking, order and support events to a centralized idempotent notification log and retry process. Finish branded app email delivery after sender-domain setup. Store optional marketing consent and timestamps separately; do not send marketing through Lovable app emails.
-7. **Acceptance and security**
-   Test sign-up/sign-in, signed-out denial, customer isolation, admin denial, garment capture, full booking read-back, support evidence rules, resolution audit/duplicate prevention, provider activation gates and notification failure/idempotency. Report actual delivery as unverified until a provider-delivered email is tested.
+## 1. Provider onboarding and approval
+Create separate fundi and rider application screens and account-linked workspaces. Collect name, phone, location/service area and optional email. Fundis also supply shop details and repair skills; riders supply relevant motorcycle and licence details.
+
+Staff review and record checks before approval. Applicants can correct details but cannot approve themselves. Approved providers set availability; suspended/incomplete providers cannot receive jobs.
+
+Replace sample listings with approved fundis; show an honest no-provider state where necessary.
+
+### Suggested verification checklist — for your approval
+- **Both:** identity reviewed by authorized staff, phone ownership checked, service area confirmed, agreement to conduct/privacy terms.
+- **Fundi:** operating location, applicable county business permission, sample repair work, capacity and garment-custody arrangements checked. Do not require an invented national tailoring licence or a retail shop for every applicant.
+- **Rider:** appropriate valid driving licence, registered motorcycle/plate, lawful use authority, current third-party insurance confirmed suitable for paid delivery, helmet and reflective jacket; safe, clean garment carriage checked.
+- Store minimum necessary verification results and expiry dates; restrict any evidence documents to authorized reviewers. Do not claim government verification from an uploaded photo.
+- Separate legal eligibility from Shona quality checks. Confirm current county requirements, NTSA commercial-delivery entitlement and insurer coverage before activation; do not hard-code an unverified licence class or claim complete legal certification.
+
+## 2. Customer–fundi chat before booking
+At the existing tailor step, open an account-saved chat with the selected approved fundi. Keep this human conversation separate from the customer's ongoing Shona AI garment conversation.
+
+- Show a language selector, the exact greeting and short suggested questions.
+- English options: **Are you available?**, **Have you understood?**, **Can we chat?**, **Can we video call?**
+- Proposed Kiswahili equivalents: **Uko available?**, **Umeelewa?**, **Tunaweza kuongea?**, **Tunaweza kuongea kwa video?**
+- Let customers type freely. Tapping a suggestion sends a real message; it does not manufacture an answer or start a call without consent.
+- On starting contact, ask permission to share the relevant garment photo and repair brief. Do not expose the customer's entire AI history or other garments.
+- The fundi receives one new-enquiry alert; later messages update that thread rather than creating duplicate enquiry alerts.
+- Show unread messages, sending/failed states and retry, plus real read state where recorded.
+- Keep **Continue booking** visible. Chat and calls never create bookings or change prices.
+- Attach the enquiry to the confirmed order through the existing booking flow, preserving the discussion and repair instructions.
+
+## 3. Fundi dashboard
+Provide **Enquiries**, **Bookings**, **Messages** and **Availability** views.
+
+Fundis see their own enquiries, assigned bookings, shared photos and instructions. Distinguish enquiries from confirmed bookings; record acceptance/decline and authorized repair updates.
+
+Use the customer's preferred name in enquiries; reveal booking phone/address only when needed by an assigned provider. In-app calls need not expose personal numbers.
+
+## 4. Rider dashboard and dispatch
+Provide **Job offers**, **Current job**, **Messages** and **Availability** views.
+
+After booking is saved, create a pickup task. Rank approved available riders by recent location and pickup distance. Show location freshness; distance is not an arrival-time guarantee.
+
+- Offer to one eligible rider at a time, with a visible response deadline.
+- An accepted offer assigns that rider atomically; declining or an expired offer advances to the next eligible rider.
+- If no eligible rider is available, show **Awaiting rider** and let authorized staff assign or reassign. Never invent an assignment.
+- Show only necessary area/job information in an offer. After acceptance, reveal the required pickup details and customer contact information.
+- Enable customer–rider chat and calls from the order tracking page after assignment.
+- Record pickup/handover and delivery confirmation through allowed, audited status changes.
+- Create a separate return-delivery task when the garment is ready; it may be accepted by a different rider.
+- Handle cancellation and reassignment by removing former riders' access to active customer details and communications.
+
+This is Shona's own explainable matching policy, not a reproduction of Uber's undisclosed algorithm.
+
+## 5. Notifications, voice and video
+**In-app alerts:** live message updates, persistent unread badges and enquiry/job alerts while the app is open. A saved alert is not proof it was seen.
+
+**Background phone alerts:** connect web push through a supported service, register permitted devices and implement durable send/retry handling. Permission and browser support vary; some iPhones need Shona added to the Home Screen. Do not promise ringing or alerts on every closed browser. Do not rely on deferred email delivery as a fallback.
+
+**Voice/video:** use a proven human-calling service with relay support, not Shona AI voice. Restrict calls to participants; include accept/decline, mute, camera toggle, end call, missed/unavailable/permission-denied states and cleanup. No recording by default. A video-chat prompt is not proof calling works.
+
+Show actual calling-service charges and obtain separate owner approval before paid setup. Until configured and tested, report calls as blocked—not complete.
 
 ## Technical approach
-- Reuse TanStack Start, existing design components and the generated Cloud clients.
-- Move private customer routes under the managed authenticated layout while preserving their URLs. Keep public landing, sign-in, recovery and service pages public.
-- Add only missing tables: roles, orders/garments, private image references, support requests/history/resolutions, provider applications/assignments, preferences and notification event records. Apply explicit grants, owner/staff policies and narrow server-side validation.
-- Keep privileged decisions in authenticated server functions, validate staff permissions before privileged writes and record architecture rules in AGENTS.md.
-- Do not automatically migrate browser orders to real bookings or grant administrator access to the first registered customer.
+- Reuse TanStack Start, Lovable Cloud and the existing authenticated customer layout. Add provider screens under authenticated routing, with server-enforced applicant/fundi/rider permissions; do not grant providers staff privileges.
+- Reuse provider applications with additive account ownership and approval fields. Store roles separately, assigned only through authorized approval.
+- Add participant-scoped conversations/messages, enquiry-to-order links, delivery tasks/offers, status audit records and durable notification events. Apply explicit grants and RLS to every new public table.
+- Use authenticated server functions, transactional booking/offer acceptance and existing `unwrapClient` handling.
+- Persist message IDs and deduplicate notifications/retries. Realtime subscriptions supplement durable reads and are cleaned up on unmount.
+- Keep images private. Validate participant access before issuing short-lived photo links; add legitimate provider read paths without making the image bucket public.
+- Dispatch expiry/retry needs an invoked durable scheduler, not browser timers or worker memory. Availability is distinct from having the app open.
+- Restrict contact details, precise locations and verification evidence by relationship and purpose. Add conversation reporting and authorized support review with audit records.
+- Keep customer names needed for enquiries in enquiry records; do not introduce a general customer-profile feature.
 
-## Setup and decisions still needed
-- **Email:** configure a domain you own before app email delivery can be tested.
-- **Email preference limitation:** built-in app email unsubscribe suppresses all app emails to that address, not marketing only. Account sign-in/recovery emails continue. Use a separate marketing service for promotional sending; do not promise independent necessary app emails after built-in unsubscribe.
-- **Staff access:** identify the authorized founder/staff account after accounts exist; never infer admin privilege.
-- **Providers:** real contacts, actual checks and applicable delivery documentation are required before activating providers. Keep unverified providers unavailable rather than inventing approvals.
-- **Refund processing:** this brief adds audited approval records, not a payment system. Actual payouts require a configured payment/refund integration.
+## Acceptance checks
+Test real customer/fundi/rider sessions: approval, exact greetings, photo permissions, two-way chat/reload, alert deduplication, booking readback, nearest eligible rider, offer decline/expiry, competing accepts, pickup/return tasks, reassignment privacy and authorized tracking updates.
 
-## Completion report
-Provide changed and preserved functionality, data structures and pages, integration setup, passed checks and remaining blockers. Separate operational features from unverified or configuration-dependent work.
+Test signed-out and cross-account denial, unapproved-provider denial and no customer communication fee. Verify push and real voice/video on supported devices after configuration; disclose unverified delivery.
+
+## Outstanding setup
+- Approve the suggested provider checklist and supply real provider applicants and authorized reviewers.
+- New account confirmation remains blocked by the existing deferred email setup; do not bypass it by auto-confirming accounts. Resolve account onboarding before operational launch.
+- Background alerts and reliable voice/video require service configuration and real-device testing. Any paid setup requires separate owner approval.
+
+## Research references
+- [Uber merchant order alerts](https://help.uber.com/en/merchants-and-restaurants/article/what-happens-when-an-order-comes-in?nodeId=40e41b78-72ba-4b48-9a9a-818217902abf)
+- [Uber delivery matching explanation — market-specific](https://www.uber.com/au/en/blog/introducing-trip-radar/)
+- [Browser push requirements](https://developer.mozilla.org/en-US/docs/Web/API/Push_API)
+- [iPhone Home Screen web push](https://webkit.org/blog/13966/webkit-features-in-safari-16-4/)
+- [Browser voice/video setup](https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API/Signaling_and_video_calling)
+- [Kenya Traffic Act — registration, licensing, insurance and motorcycle safety](https://new.kenyalaw.org/akn/ke/act/1953/39/eng@2024-04-26)
+- [County business permissions](https://www.kenyatradeportal.go.ke/counties/licenses/p/field_county_value/All)
+- [ODPC personal-data protection handbook](https://www.odpc.go.ke/wp-content/uploads/2024/02/PERSONAL-DATA-PROTECTION-HANDBOOK.pdf)

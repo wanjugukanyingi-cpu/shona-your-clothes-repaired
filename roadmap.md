@@ -1,10 +1,12 @@
 # Shona master refinement
 
 ## In-app fundi and rider communication request
-- [ ] Agree the customer–fundi chat, bilingual prompts and notification scope.
-- [ ] Plan fundi onboarding, verification and booking dashboard.
-- [ ] Plan rider onboarding, dispatch, post-booking communication and notifications.
-- [ ] Confirm assignment and voice/video requirements before implementation.
+- [x] Capture exact English/Kiswahili greetings, all communication modes with no additional customer fee, and nearest-available-rider choice.
+- [ ] Approve the staged plan and proposed provider verification checklist.
+- [ ] Implement participant-private human chat and role-scoped provider workspaces after plan approval.
+- [x] Plan fundi onboarding, verification and booking dashboard; implementation waits for plan approval.
+- [x] Plan rider onboarding, dispatch, post-booking communication and notifications; implementation waits for plan approval.
+- [ ] Configure and verify background alerts and reliable voice/video; blocker: service setup and separate approval before any paid setup.
 
 ## Current garment conversation request
 - [x] Photo-first capture and account-saved ongoing Shona conversation.
