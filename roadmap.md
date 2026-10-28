@@ -1,5 +1,12 @@
 # Shona master refinement
 
+## Request Support correction
+- [ ] Restore order-specific support navigation and conditional evidence, optional explanation, review and real confirmation.
+- [ ] Strengthen idempotent saving, preserved evidence, staff investigation, completion and refund safeguards.
+- [ ] Associate recorded handovers and assigned parties; support future reliable handover records without inventing history.
+- [ ] Test customer saving, privacy, queue and resolution end-to-end; report untested staff actions if reviewer access is unavailable.
+- [ ] Preserve notification event logging; email sending remains deferred pending domain setup.
+
 ## In-app fundi and rider communication request
 - [x] Capture exact English/Kiswahili greetings, all communication modes with no additional customer fee, and nearest-available-rider choice.
 - [x] Approve the staged plan and proposed provider verification checklist.
