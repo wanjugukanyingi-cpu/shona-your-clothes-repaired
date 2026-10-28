@@ -13,9 +13,9 @@ Keep customer–provider communication inside Shona, without requiring Facebook 
 ## 1. Provider onboarding and approval
 Create separate fundi and rider application screens and account-linked workspaces. Collect name, phone, location/service area and optional email. Fundis also supply shop details and repair skills; riders supply relevant motorcycle and licence details.
 
-Applications remain pending until authorized Shona staff complete and record the required checks. Applicants can correct their details and see their application status but cannot approve themselves. Approved providers can set available/unavailable; suspended or incomplete providers cannot receive new jobs.
+Staff review and record checks before approval. Applicants can correct details but cannot approve themselves. Approved providers set availability; suspended/incomplete providers cannot receive jobs.
 
-Replace sample tailor listings with genuinely approved fundis. Existing sample names and badges must not stand in for onboarded providers. Show an honest no-provider state where necessary.
+Replace sample listings with approved fundis; show an honest no-provider state where necessary.
 
 ### Suggested verification checklist — for your approval
 - **Both:** identity reviewed by authorized staff, phone ownership checked, service area confirmed, agreement to conduct/privacy terms.
@@ -34,7 +34,7 @@ At the existing tailor step, open an account-saved chat with the selected approv
 - On starting contact, ask permission to share the relevant garment photo and repair brief. Do not expose the customer's entire AI history or other garments.
 - The fundi receives one new-enquiry alert; later messages update that thread rather than creating duplicate enquiry alerts.
 - Show unread messages, sending/failed states and retry, plus real read state where recorded.
-- Keep **Continue booking** visible. Chatting, asking about availability or accepting a call never creates a booking or changes prices.
+- Keep **Continue booking** visible. Chat and calls never create bookings or change prices.
 - Attach the enquiry to the confirmed order through the existing booking flow, preserving the discussion and repair instructions.
 
 ## 3. Fundi dashboard
@@ -47,7 +47,7 @@ Use the customer's preferred name in enquiries; reveal booking phone/address onl
 ## 4. Rider dashboard and dispatch
 Provide **Job offers**, **Current job**, **Messages** and **Availability** views.
 
-After a booking is durably saved, create a pickup delivery task. Rank approved, available riders using recent location and pickup distance. Explain location use and show whether location information is current; distance alone is not a promised arrival time.
+After booking is saved, create a pickup task. Rank approved available riders by recent location and pickup distance. Show location freshness; distance is not an arrival-time guarantee.
 
 - Offer to one eligible rider at a time, with a visible response deadline.
 - An accepted offer assigns that rider atomically; declining or an expired offer advances to the next eligible rider.
