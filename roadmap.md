@@ -1,5 +1,8 @@
 # Shona master refinement
 
+## Provider dashboard access
+- [x] Make separate fundi and rider entrances prominent on the public opening and account pages, and preserve their destination through sign-in; checked visible phone-sized entrances, signed-out redirects and signed-in application forms for both dashboards.
+
 ## Request Support correction
 - [x] Restore order-specific support navigation and conditional evidence, optional explanation, review and real confirmation.
 - [x] Strengthen idempotent saving, preserved evidence, staff investigation, completion and refund safeguards.
