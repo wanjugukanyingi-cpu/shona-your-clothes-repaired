@@ -32,6 +32,102 @@ export type Database = {
         }
         Relationships: []
       }
+      chat_reports: {
+        Row: {
+          chat_id: string
+          created_at: string
+          id: string
+          reason: string
+          user_id: string
+        }
+        Insert: {
+          chat_id: string
+          created_at?: string
+          id?: string
+          reason: string
+          user_id: string
+        }
+        Update: {
+          chat_id?: string
+          created_at?: string
+          id?: string
+          reason?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_reports_chat_id_fkey"
+            columns: ["chat_id"]
+            isOneToOne: false
+            referencedRelation: "provider_chats"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      delivery_tasks: {
+        Row: {
+          created_at: string
+          id: string
+          leg: string
+          offer_expires_at: string | null
+          offer_rider_id: string | null
+          offered_riders: string[]
+          order_id: string
+          origin_latitude: number
+          origin_longitude: number
+          rider_id: string | null
+          state: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          leg: string
+          offer_expires_at?: string | null
+          offer_rider_id?: string | null
+          offered_riders?: string[]
+          order_id: string
+          origin_latitude: number
+          origin_longitude: number
+          rider_id?: string | null
+          state?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          leg?: string
+          offer_expires_at?: string | null
+          offer_rider_id?: string | null
+          offered_riders?: string[]
+          order_id?: string
+          origin_latitude?: number
+          origin_longitude?: number
+          rider_id?: string | null
+          state?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_tasks_offer_rider_id_fkey"
+            columns: ["offer_rider_id"]
+            isOneToOne: false
+            referencedRelation: "provider_applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "delivery_tasks_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "delivery_tasks_rider_id_fkey"
+            columns: ["rider_id"]
+            isOneToOne: false
+            referencedRelation: "provider_applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notification_events: {
         Row: {
           attempts: number
@@ -127,13 +223,19 @@ export type Database = {
       orders: {
         Row: {
           created_at: string
+          customer_name: string | null
+          customer_phone: string | null
           delivery_date: string
           delivery_fee: number
           delivery_partner_id: string | null
           delivery_time: string
+          fundi_status: string
           id: string
           neighborhood: string | null
+          pickup_address: string | null
           pickup_date: string
+          pickup_latitude: number | null
+          pickup_longitude: number | null
           pickup_time: string
           repair_cost: number
           requested_tailor: string
@@ -145,13 +247,19 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          customer_name?: string | null
+          customer_phone?: string | null
           delivery_date: string
           delivery_fee: number
           delivery_partner_id?: string | null
           delivery_time: string
+          fundi_status?: string
           id: string
           neighborhood?: string | null
+          pickup_address?: string | null
           pickup_date: string
+          pickup_latitude?: number | null
+          pickup_longitude?: number | null
           pickup_time: string
           repair_cost: number
           requested_tailor: string
@@ -163,13 +271,19 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          customer_name?: string | null
+          customer_phone?: string | null
           delivery_date?: string
           delivery_fee?: number
           delivery_partner_id?: string | null
           delivery_time?: string
+          fundi_status?: string
           id?: string
           neighborhood?: string | null
+          pickup_address?: string | null
           pickup_date?: string
+          pickup_latitude?: number | null
+          pickup_longitude?: number | null
           pickup_time?: string
           repair_cost?: number
           requested_tailor?: string
@@ -196,12 +310,69 @@ export type Database = {
           },
         ]
       }
+      provider_alerts: {
+        Row: {
+          chat_id: string | null
+          created_at: string
+          event_key: string
+          id: string
+          order_id: string | null
+          seen_at: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          chat_id?: string | null
+          created_at?: string
+          event_key: string
+          id?: string
+          order_id?: string | null
+          seen_at?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          chat_id?: string | null
+          created_at?: string
+          event_key?: string
+          id?: string
+          order_id?: string | null
+          seen_at?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "provider_alerts_chat_id_fkey"
+            columns: ["chat_id"]
+            isOneToOne: false
+            referencedRelation: "provider_chats"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "provider_alerts_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       provider_applications: {
         Row: {
+          activation_status: string
+          available: boolean
           checks: Json
           created_at: string
+          details: string
+          email: string | null
           id: string
+          insurance_expires: string | null
           kind: string
+          latitude: number | null
+          licence_expires: string | null
+          location_updated_at: string | null
+          longitude: number | null
           name: string
           neighborhood: string | null
           phone: string | null
@@ -209,12 +380,22 @@ export type Database = {
           reviewed_at: string | null
           reviewer_id: string | null
           status: string
+          user_id: string | null
         }
         Insert: {
+          activation_status?: string
+          available?: boolean
           checks?: Json
           created_at?: string
+          details?: string
+          email?: string | null
           id?: string
+          insurance_expires?: string | null
           kind: string
+          latitude?: number | null
+          licence_expires?: string | null
+          location_updated_at?: string | null
+          longitude?: number | null
           name: string
           neighborhood?: string | null
           phone?: string | null
@@ -222,12 +403,22 @@ export type Database = {
           reviewed_at?: string | null
           reviewer_id?: string | null
           status?: string
+          user_id?: string | null
         }
         Update: {
+          activation_status?: string
+          available?: boolean
           checks?: Json
           created_at?: string
+          details?: string
+          email?: string | null
           id?: string
+          insurance_expires?: string | null
           kind?: string
+          latitude?: number | null
+          licence_expires?: string | null
+          location_updated_at?: string | null
+          longitude?: number | null
           name?: string
           neighborhood?: string | null
           phone?: string | null
@@ -235,6 +426,172 @@ export type Database = {
           reviewed_at?: string | null
           reviewer_id?: string | null
           status?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      provider_audit: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          id: string
+          order_id: string | null
+          provider_id: string | null
+          reason: string
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          order_id?: string | null
+          provider_id?: string | null
+          reason?: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          order_id?: string | null
+          provider_id?: string | null
+          reason?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "provider_audit_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "provider_audit_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "provider_applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      provider_chats: {
+        Row: {
+          brief: Json | null
+          closed_at: string | null
+          created_at: string
+          customer_id: string
+          customer_name: string
+          customer_read_at: string | null
+          garment_key: string | null
+          id: string
+          language: string
+          order_id: string | null
+          photo_paths: Json
+          provider_id: string
+          provider_read_at: string | null
+          task_id: string | null
+        }
+        Insert: {
+          brief?: Json | null
+          closed_at?: string | null
+          created_at?: string
+          customer_id: string
+          customer_name: string
+          customer_read_at?: string | null
+          garment_key?: string | null
+          id?: string
+          language?: string
+          order_id?: string | null
+          photo_paths?: Json
+          provider_id: string
+          provider_read_at?: string | null
+          task_id?: string | null
+        }
+        Update: {
+          brief?: Json | null
+          closed_at?: string | null
+          created_at?: string
+          customer_id?: string
+          customer_name?: string
+          customer_read_at?: string | null
+          garment_key?: string | null
+          id?: string
+          language?: string
+          order_id?: string | null
+          photo_paths?: Json
+          provider_id?: string
+          provider_read_at?: string | null
+          task_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_task_fk"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "delivery_tasks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "provider_chats_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "provider_chats_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "provider_applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      provider_messages: {
+        Row: {
+          body: string
+          chat_id: string
+          created_at: string
+          id: string
+          sender_id: string
+        }
+        Insert: {
+          body: string
+          chat_id: string
+          created_at?: string
+          id: string
+          sender_id: string
+        }
+        Update: {
+          body?: string
+          chat_id?: string
+          created_at?: string
+          id?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "provider_messages_chat_id_fkey"
+            columns: ["chat_id"]
+            isOneToOne: false
+            referencedRelation: "provider_chats"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      provider_roles: {
+        Row: {
+          kind: string
+          user_id: string
+        }
+        Insert: {
+          kind: string
+          user_id: string
+        }
+        Update: {
+          kind?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -423,6 +780,67 @@ export type Database = {
       resolve_shona_support: {
         Args: { p_outcome: string; p_reason: string; p_request: string }
         Returns: undefined
+      }
+      shona_apply_provider: { Args: { p_data: Json }; Returns: string }
+      shona_chat_access: { Args: { p_id: string }; Returns: boolean }
+      shona_list_fundis: {
+        Args: never
+        Returns: {
+          available: boolean
+          id: string
+          latitude: number
+          longitude: number
+          name: string
+          neighborhood: string
+        }[]
+      }
+      shona_order_provider_access: {
+        Args: { p_order: string }
+        Returns: boolean
+      }
+      shona_provider_active: { Args: { p_id: string }; Returns: boolean }
+      shona_provider_photo_access: {
+        Args: { p_path: string }
+        Returns: boolean
+      }
+      shona_read_chat: { Args: { p_chat: string }; Returns: undefined }
+      shona_report_chat: {
+        Args: { p_chat: string; p_reason: string }
+        Returns: undefined
+      }
+      shona_review_provider: {
+        Args: {
+          p_action: string
+          p_checks: Json
+          p_id: string
+          p_insurance?: string
+          p_licence?: string
+          p_reason: string
+        }
+        Returns: undefined
+      }
+      shona_send_message: {
+        Args: { p_body: string; p_chat: string; p_id: string }
+        Returns: undefined
+      }
+      shona_set_availability: {
+        Args: {
+          p_available: boolean
+          p_id: string
+          p_lat?: number
+          p_lng?: number
+        }
+        Returns: undefined
+      }
+      shona_start_enquiry: {
+        Args: {
+          p_key: string
+          p_language: string
+          p_name: string
+          p_provider: string
+          p_share: boolean
+        }
+        Returns: string
       }
       submit_shona_support: {
         Args: {
