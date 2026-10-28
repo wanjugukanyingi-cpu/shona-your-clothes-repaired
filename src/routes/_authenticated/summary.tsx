@@ -192,7 +192,7 @@ function Summary() {
 
       <div className="fixed inset-x-0 bottom-0">
         <div className="mobile-bottom-bar px-6 pb-6 pt-4 bg-gradient-to-t from-background via-background to-background/0">
-            {(() => { const missing = [contact.name.trim().length<2&&'your name', !/^\+[1-9]\d{7,14}$/.test(contact.phone)&&'phone (e.g. +254712345678)', contact.address.trim().length<5&&'pickup address', contact.area.trim().length<2&&'area', !location&&'your location (tap Use my location)'].filter(Boolean); return missing.length ? <p className="mb-2 text-center text-sm text-muted-foreground">To confirm, add {missing.join(', ')} above.</p> : null; })()}
+            {(() => { const missing = [contact.name.trim().length<2&&'your name', !/^\+[1-9]\d{7,14}$/.test(contact.phone)&&'phone (e.g. +254712345678)', contact.address.trim().length<5&&'pickup address', contact.area.trim().length<2&&'neighbourhood', !location&&'your location (tap Use current pickup location)'].filter(Boolean); return missing.length ? <p className="mb-2 text-center text-sm text-muted-foreground">To confirm, add {missing.join(', ')} above.</p> : null; })()}
             <Button size="lg" disabled={busy||!location||contact.name.trim().length<2||!/^\+[1-9]\d{7,14}$/.test(contact.phone)||contact.address.trim().length<5||contact.area.trim().length<2} onClick={confirm} className="w-full h-14 rounded-2xl text-base">
             {busy ? 'Saving your request…' : 'Confirm Booking'}
           </Button>
