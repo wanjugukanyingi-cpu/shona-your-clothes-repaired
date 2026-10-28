@@ -71,6 +71,7 @@ export type Complaint = {
 export type Garment = {
   id: string;
   photoDataUrl: string;
+  photoDataUrls?: string[];
   issue: string;
   location: string;
   notes: string;

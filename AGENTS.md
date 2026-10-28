@@ -14,3 +14,5 @@
 - Provider accounts own applications but approval and separate provider-role grants require audited staff checks; providers never inherit staff access.
 - Bind approved fundis, contact details, repair approvals and pickup tasks within the booking transaction; chat never submits a booking.
 - Dispatch uses locked delivery tasks, sequential proximity-ranked offers and a wake-on-offer scheduler that stops after drain; browser timers are never the authority for acceptance or expiry.
+- Keep support separate from delivery status; serialize submissions on the owned order, snapshot original evidence, and record staff-only findings separately from customer-visible decisions.
+- Capture future handover condition and participant identities in the existing provider audit; rider reports are not receiver acknowledgments and historical gaps remain explicit.

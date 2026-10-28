@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, Outlet, useRouterState } from "@tanstack/react-router";
 import { ArrowLeft, AlertTriangle, CheckCircle2, Circle, ShieldCheck, Star, MapPin } from "lucide-react";
 import { MobileFrame } from "@/components/MobileFrame";
 import { readOrders } from "@/lib/cloud.functions";
@@ -42,8 +42,10 @@ function OrderDetail() {
   const router=useRouter(),refresh=useCallback(()=>{void router.invalidate();},[router]);useProviderUpdates(refresh);
 
   const tailor = TAILORS.find((t) => t.id === order.tailorId);
-  const isReview = order.status === "under_review";
+  const childActive = useRouterState({select: state => state.matches.some(m => m.routeId === '/_authenticated/orders/$orderId/report')});
+  const isReview = order.supportStatus === "under_review";
   const currentIdx = TIMELINE.findIndex((s) => s.id === order.status);
+  if (childActive) return <Outlet />;
 
   return (
     <MobileFrame>
@@ -62,7 +64,7 @@ function OrderDetail() {
             <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5" />
             <div className="text-sm">
               <div className="font-semibold">Support request under review</div>
-              <div className="opacity-80">We're carefully reviewing your request. You'll hear back within 24–48 hours.</div>
+              <div className="opacity-80">Your request is saved. We'll update you here.</div>
             </div>
           </div>
         )}
@@ -82,7 +84,7 @@ function OrderDetail() {
           </div>
         )}
 
-        {!isReview && (
+        {(
           <div className="mt-4 rounded-2xl bg-card border border-border p-5" style={{ boxShadow: "var(--shadow-card)" }}>
             <div className="text-sm font-semibold mb-3">Progress</div>
             <ol className="space-y-3">
@@ -131,7 +133,7 @@ function OrderDetail() {
                 : "bg-primary text-primary-foreground"
             }`}
           >
-            {isReview ? "Support request submitted" : "Request Support"}
+            {order.supportId ? "View support request" : "Request Support"}
           </Link>
         </div>
       </div>

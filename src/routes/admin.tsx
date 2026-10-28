@@ -1,7 +1,7 @@
 import { createFileRoute, Link, redirect, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
-import { isStaff, readOrders, resolveSupport } from "@/lib/cloud.functions";
+import { isStaff, readOrders } from "@/lib/cloud.functions";
 import { TAILORS, type Order, type ComplaintType } from "@/lib/prototype-store";
 import {
   ArrowLeft,
@@ -14,6 +14,8 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import {SupportQueue} from "@/components/SupportQueue";
+import {readSupportCases} from "@/lib/support.functions";
 import {ProviderReviews} from '@/components/ProviderReviews';
 
 export const Route = createFileRoute("/admin")({
@@ -22,7 +24,7 @@ export const Route = createFileRoute("/admin")({
     const staff = await isStaff().catch(() => false);
     if (!staff) throw redirect({ to: "/auth" });
   },
-  loader: () => readOrders({ data: { staff: true } }),
+  loader: async () => {const [orders,support]=await Promise.all([readOrders({data:{staff:true}}),readSupportCases({data:{staff:true}})]);return {orders,support};},
   component: AdminDashboard,
   head: () => ({
     meta: [
@@ -56,35 +58,8 @@ const CONCERN_LABEL: Record<ComplaintType, string> = {
 type Tab = "orders" | "locations" | "repairs" | "tailors" | "business" | "providers";
 
 function AdminDashboard() {
-  const router = useRouter();
-  const orders = Route.useLoaderData();
-  const [tab, setTab] = useState<Tab>("orders");
-  const resolve = useServerFn(resolveSupport);
-  const [activeRequest, setActiveRequest] = useState<string | null>(null);
-  const [reason, setReason] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  const supportQueue = orders.filter((o) => o.complaint);
-
-  const decide = async (id: string, outcome: "redo_approved" | "refund_approved" | "resolved") => {
-    if (busy) return;
-    if (reason.trim().length < 5) {
-      toast.error("Add a short reason (at least 5 characters) before recording the decision.");
-      return;
-    }
-    setBusy(true);
-    try {
-      await resolve({ data: { id, outcome, reason: reason.trim() } });
-      toast.success("Decision recorded.");
-      setActiveRequest(null);
-      setReason("");
-      await router.invalidate();
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Decision not recorded.");
-    } finally {
-      setBusy(false);
-    }
-  };
+  const {orders,support}=Route.useLoaderData();
+  const [tab,setTab]=useState<Tab>("orders");
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -112,15 +87,7 @@ function AdminDashboard() {
         {tab === "orders" && (
           <div className="space-y-6">
             <OrdersTab orders={orders} />
-            <SupportQueue
-              queue={supportQueue}
-              activeRequest={activeRequest}
-              setActiveRequest={setActiveRequest}
-              reason={reason}
-              setReason={setReason}
-              busy={busy}
-              decide={decide}
-            />
+            <SupportQueue data={support} orders={orders}/>
           </div>
         )}
         {tab === "locations" && <LocationsTab orders={orders} />}
@@ -223,89 +190,6 @@ function OrdersTab({ orders }: { orders: Order[] }) {
           </table>
         )}
       </div>
-    </div>
-  );
-}
-
-function SupportQueue({
-  queue,
-  activeRequest,
-  setActiveRequest,
-  reason,
-  setReason,
-  busy,
-  decide,
-}: {
-  queue: Order[];
-  activeRequest: string | null;
-  setActiveRequest: (id: string | null) => void;
-  reason: string;
-  setReason: (v: string) => void;
-  busy: boolean;
-  decide: (id: string, outcome: "redo_approved" | "refund_approved" | "resolved") => void;
-}) {
-  return (
-    <div className="rounded-xl border border-border bg-card overflow-hidden">
-      <div className="px-5 py-3 border-b border-border text-sm font-semibold">Support queue</div>
-      {queue.length === 0 ? (
-        <div className="p-8"><Empty msg="No support requests yet." /></div>
-      ) : (
-        <div className="divide-y divide-border">
-          {queue.map((o) => {
-            const active = activeRequest === o.supportId;
-            return (
-              <div key={o.id} className="px-5 py-4 space-y-3">
-                <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
-                  <span className="font-mono text-xs">{o.id}</span>
-                  <span className="font-medium">{o.complaint ? CONCERN_LABEL[o.complaint.type] : "—"}</span>
-                  <span className="text-muted-foreground">Status: {o.supportStatus ? STATUS_LABEL[o.supportStatus] : "—"}</span>
-                  {o.complaint?.description && <span className="text-muted-foreground italic">"{o.complaint.description}"</span>}
-                </div>
-                {o.complaint && o.complaint.imageDataUrls.length > 0 && (
-                  <div className="flex gap-2 overflow-x-auto">
-                    {o.complaint.imageDataUrls.map((src, i) => (
-                      <img key={i} src={src} alt={`evidence ${i + 1}`} className="h-16 w-16 rounded-lg object-cover border border-border" />
-                    ))}
-                  </div>
-                )}
-                {o.complaint && o.supportStatus === "under_review" && (
-                  <>
-                    {!active ? (
-                      <Button size="sm" variant="outline" onClick={() => setActiveRequest(o.supportId ?? null)}>
-                        Review & decide
-                      </Button>
-                    ) : (
-                      <div className="space-y-2 max-w-xl">
-                        <Textarea
-                          value={reason}
-                          onChange={(e) => setReason(e.target.value)}
-                          placeholder="Decision reason (shared with the record history)"
-                          className="min-h-[80px] rounded-lg"
-                        />
-                        <div className="flex flex-wrap gap-2">
-                          <Button size="sm" disabled={busy} onClick={() => decide(o.supportId!, "redo_approved")}>
-                            Approve free redo
-                          </Button>
-                          <Button size="sm" variant="outline" disabled={busy} onClick={() => decide(o.supportId!, "refund_approved")}>
-                            Approve refund
-                          </Button>
-                          <Button size="sm" variant="ghost" disabled={busy} onClick={() => decide(o.supportId!, "resolved")}>
-                            Mark resolved
-                          </Button>
-                          <Button size="sm" variant="ghost" disabled={busy} onClick={() => setActiveRequest(null)}>
-                            Cancel
-                          </Button>
-                        </div>
-                        <p className="text-xs text-muted-foreground">Refund approvals require an admin account.</p>
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
     </div>
   );
 }
