@@ -66,8 +66,8 @@ function Summary() {
     setState({submissionKey:key});
     try {
       const garments=await Promise.all(s.garments.map(async(g,i)=>({issue:g.issue,location:g.location,notes:g.notes,image_path:g.imagePaths?.[0] ?? await uploadPrivateImage(g.photoDataUrl,key,i),image_paths:g.imagePaths,brief:g.repairBrief})));
-      setState({customerName:contact.name,customerPhone:contact.phone,pickupAddress:contact.address,pickupNeighborhood:contact.area,pickupLat:location.lat,pickupLng:location.lng});
-      const id=await save({data:{key,tailorId:s.selectedTailorId,serviceType:s.serviceType,pickupDate:s.pickupDate,deliveryDate:s.deliveryDate,pickupTime:s.pickupTime,deliveryTime:s.deliveryTime,customerName:contact.name,customerPhone:contact.phone,pickupAddress:contact.address,neighborhood:contact.area,pickupLat:location.lat,pickupLng:location.lng,garments}});
+      setState({customerName:contact.name,customerPhone:normalizePhone(contact.phone),pickupAddress:contact.address,pickupNeighborhood:contact.area,pickupLat:location.lat,pickupLng:location.lng});
+      const id=await save({data:{key,tailorId:s.selectedTailorId,serviceType:s.serviceType,pickupDate:s.pickupDate,deliveryDate:s.deliveryDate,pickupTime:s.pickupTime,deliveryTime:s.deliveryTime,customerName:contact.name,customerPhone:normalizePhone(contact.phone),pickupAddress:contact.address,neighborhood:contact.area,pickupLat:location.lat,pickupLng:location.lng,garments}});
       setState({orderId:id});
       await navigate({to:'/confirmation'});
     } catch(e) { toast.error(e instanceof Error ? e.message : 'Your booking could not be saved.'); }
@@ -192,8 +192,8 @@ function Summary() {
 
       <div className="fixed inset-x-0 bottom-0">
         <div className="mobile-bottom-bar px-6 pb-6 pt-4 bg-gradient-to-t from-background via-background to-background/0">
-            {(() => { const missing = [contact.name.trim().length<2&&'your name', !/^\+[1-9]\d{7,14}$/.test(contact.phone)&&'phone (e.g. +254712345678)', contact.address.trim().length<5&&'pickup address', contact.area.trim().length<2&&'neighbourhood', !location&&'your location (tap Use current pickup location)'].filter(Boolean); return missing.length ? <p className="mb-2 text-center text-sm text-muted-foreground">To confirm, add {missing.join(', ')} above.</p> : null; })()}
-            <Button size="lg" disabled={busy||!location||contact.name.trim().length<2||!/^\+[1-9]\d{7,14}$/.test(contact.phone)||contact.address.trim().length<5||contact.area.trim().length<2} onClick={confirm} className="w-full h-14 rounded-2xl text-base">
+            {(() => { const missing = [contact.name.trim().length<2&&'your name', !/^\+[1-9]\d{7,14}$/.test(normalizePhone(contact.phone))&&'a valid phone number', contact.address.trim().length<5&&'pickup address', contact.area.trim().length<2&&'neighbourhood', !location&&'your location (tap Use current pickup location)'].filter(Boolean); return missing.length ? <p className="mb-2 rounded-xl bg-background px-3 py-2 text-center text-sm text-muted-foreground">To confirm, add {missing.join(', ')} above.</p> : null; })()}
+            <Button size="lg" disabled={busy||!location||contact.name.trim().length<2||!/^\+[1-9]\d{7,14}$/.test(normalizePhone(contact.phone))||contact.address.trim().length<5||contact.area.trim().length<2} onClick={confirm} className="w-full h-14 rounded-2xl text-base">
             {busy ? 'Saving your request…' : 'Confirm Booking'}
           </Button>
         </div>
@@ -222,4 +222,12 @@ function CoverageItem({ children, ok }: { children: React.ReactNode; ok?: boolea
       <span>{children}</span>
     </li>
   );
+}
+
+function normalizePhone(raw: string) {
+  const d = raw.replace(/[^\d+]/g, "");
+  if (d.startsWith("+")) return d;
+  if (/^0[17]\d{8}$/.test(d)) return "+254" + d.slice(1);
+  if (/^[17]\d{8}$/.test(d)) return "+254" + d;
+  return "+" + d;
 }
