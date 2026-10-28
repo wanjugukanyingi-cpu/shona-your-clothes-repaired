@@ -4,7 +4,7 @@
 - [x] Restore order-specific support navigation and conditional evidence, optional explanation, review and real confirmation.
 - [x] Strengthen idempotent saving, preserved evidence, staff investigation, completion and refund safeguards.
 - [x] Associate recorded handovers and assigned parties; add future rider-entered condition and participant records without inventing history.
-- [x] Test real customer saving/readback, concurrent retries, owner denial, staff denial and required-photo denial; 18 rule tests passed.
+- [x] Test real customer saving/readback, concurrent retries, owner denial, staff denial, required-photo denial, damage photo persistence and offline failure recovery; 18 rule tests passed.
 - [ ] Test authorized queue investigation, redo/refund approval and completion end-to-end; blocker: no authorized reviewer exists, and role elevation was previously declined.
 - [ ] Test live provider handovers; blocker: no genuinely approved fundi or rider exists.
 - [x] Verify one persisted notification event per submitted case; sending remains awaiting_email_setup.
