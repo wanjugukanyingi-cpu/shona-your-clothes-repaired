@@ -85,6 +85,13 @@
       "when": 1793173331424,
       "tag": "0011_provider_workflow_validation_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1793175675622,
+      "tag": "0012_allow_example_tailor_bookings",
+      "breakpoints": true
     }
   ]
 }
