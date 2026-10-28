@@ -28,7 +28,8 @@ import {
   Scissors,
   Loader2,
 } from "lucide-react";
-import { getState, setState, TAILORS } from "@/lib/prototype-store";
+import { getState, setState } from "@/lib/prototype-store";
+import {FundiEnquiry} from '@/components/ProviderChat';
 import { supabase } from "@/integrations/supabase/client";
 import {
   loadRepairConversation,
@@ -97,7 +98,7 @@ function Item() {
 }
 function RepairJourney({ initial }: { initial: Saved }) {
   const navigate = useNavigate();
-  const tailor = TAILORS.find((t) => t.id === getState().selectedTailorId);
+  const tailor = getState().selectedTailor;
   const [saved, setSaved] = useState(initial);
   const [stage, setStage] = useState<"photo" | "chat" | "contact" | "review">(
     initial.photos.length && !initial.reviewed ? "chat" : "photo",
@@ -447,43 +448,7 @@ function RepairJourney({ initial }: { initial: Saved }) {
         <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-5 pb-6">
           {stage === "contact" ? (
             <>
-              <h2 className="text-2xl font-semibold">Want to talk to your tailor first?</h2>
-              <p className="mt-3 text-sm text-muted-foreground">
-                Have a question or want to confirm the repair? You can contact your selected tailor
-                before submitting your request.
-              </p>
-              <div className="mt-5 border-y border-border py-5">
-                <div className="font-semibold">{tailor?.name}</div>
-                <Button asChild className="mt-4 h-12 w-full rounded-xl">
-                  <a href={links.whatsapp} target="_blank" rel="noopener noreferrer">
-                    <MessageCircle className="size-4" />{" "}
-                    {links.toShona ? "WhatsApp the Shona team" : "WhatsApp your tailor"}
-                  </a>
-                </Button>
-                {links.toShona && (
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    This tailor hasn't shared WhatsApp yet. The Shona team will pass on your message.
-                  </p>
-                )}
-                {links.phone ? (
-                  <Button asChild variant="outline" className="mt-3 h-12 w-full rounded-xl">
-                    <a href={links.phone}>
-                      <Phone className="size-4" /> Call your tailor
-                    </a>
-                  </Button>
-                ) : (
-                  <p className="mt-3 text-sm text-muted-foreground">
-                    Direct phone contact is not available yet. Shona will coordinate your request.
-                  </p>
-                )}
-              </div>
-              <p className="mt-4 text-xs text-muted-foreground">
-                WhatsApp is an external service. Opening it does not send a message or confirm a
-                booking. You can edit the message and attach photos separately.
-              </p>
-              <Button className="mt-6 h-12 w-full rounded-xl" onClick={() => setStage("review")}>
-                Skip and review repair request
-              </Button>
+              {tailor ? <FundiEnquiry providerId={tailor.id} garmentKey={saved.garmentKey} onContinue={()=>setStage('review')}/> : <p>Choose an approved fundi to chat.</p>}
             </>
           ) : (
             <>
