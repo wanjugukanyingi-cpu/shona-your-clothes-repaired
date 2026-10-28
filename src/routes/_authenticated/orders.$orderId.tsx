@@ -3,13 +3,19 @@ import { ArrowLeft, AlertTriangle, CheckCircle2, Circle, ShieldCheck, Star, MapP
 import { MobileFrame } from "@/components/MobileFrame";
 import { readOrders } from "@/lib/cloud.functions";
 import { TAILORS, type OrderStatus } from "@/lib/prototype-store";
+import {listHumanChats} from '@/lib/provider-chat.functions';
+import {Button} from '@/components/ui/button';
+import {useProviderUpdates} from '@/hooks/use-provider-updates';
+import {useCallback} from 'react';
+import {useRouter} from '@tanstack/react-router';
 
 export const Route = createFileRoute("/_authenticated/orders/$orderId")({
   loader: async ({ params }) => {
     const orders = await readOrders();
     const order = orders.find((o) => o.id === params.orderId);
     if (!order) throw notFound();
-    return { order };
+    const {chats}=await listHumanChats();
+    return { order,chats:chats.filter(c=>c.order_id===order.id) };
   },
   component: OrderDetail,
   notFoundComponent: () => (
@@ -32,7 +38,8 @@ const TIMELINE: { id: OrderStatus; label: string }[] = [
 ];
 
 function OrderDetail() {
-  const { order } = Route.useLoaderData();
+  const { order,chats } = Route.useLoaderData();
+  const router=useRouter(),refresh=useCallback(()=>{void router.invalidate();},[router]);useProviderUpdates(refresh);
 
   const tailor = TAILORS.find((t) => t.id === order.tailorId);
   const isReview = order.status === "under_review";
@@ -47,6 +54,8 @@ function OrderDetail() {
 
         <h1 className="text-2xl font-bold tracking-tight">Order {order.id}</h1>
         <p className="text-sm text-muted-foreground mt-1">{order.issues.join(", ")}</p>
+        <p className="mt-2 text-sm text-muted-foreground">{order.tailorName} · {order.fundiStatus?.replaceAll('_',' ')}{!order.riderAssigned?' · Awaiting rider':''}</p>
+        <section className="mt-5 space-y-2 border-y border-border py-4"><h2 className="font-semibold">Messages</h2>{!chats.length&&<p className="text-sm text-muted-foreground">Provider conversations appear here once connected.</p>}{chats.filter(c=>!c.closed_at).map(c=><Button asChild key={c.id} variant="outline" className="w-full"><Link to="/messages/$chatId" params={{chatId:c.id}}>{c.task_id?'Chat with your rider':'Chat with your fundi'}</Link></Button>)}</section>
 
         {isReview && (
           <div className="mt-4 flex items-start gap-3 rounded-2xl bg-amber-100 text-amber-900 p-4">

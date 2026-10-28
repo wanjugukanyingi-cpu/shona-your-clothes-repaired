@@ -71,6 +71,20 @@
       "when": 1793172836591,
       "tag": "0009_atomic_provider_booking_and_dispatch",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1793173267453,
+      "tag": "0010_close_provider_booking_bypass_and_link_chats",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1793173331424,
+      "tag": "0011_provider_workflow_validation_guards",
+      "breakpoints": true
     }
   ]
 }

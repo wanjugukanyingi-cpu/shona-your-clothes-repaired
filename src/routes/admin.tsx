@@ -14,6 +14,7 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import {ProviderReviews} from '@/components/ProviderReviews';
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -52,7 +53,7 @@ const CONCERN_LABEL: Record<ComplaintType, string> = {
   other: "Other",
 };
 
-type Tab = "orders" | "locations" | "repairs" | "tailors" | "business";
+type Tab = "orders" | "locations" | "repairs" | "tailors" | "business" | "providers";
 
 function AdminDashboard() {
   const router = useRouter();
@@ -102,6 +103,7 @@ function AdminDashboard() {
           <TabBtn icon={MapPin} label="Locations" active={tab === "locations"} onClick={() => setTab("locations")} />
           <TabBtn icon={Scissors} label="Repairs" active={tab === "repairs"} onClick={() => setTab("repairs")} />
           <TabBtn icon={Users} label="Tailors" active={tab === "tailors"} onClick={() => setTab("tailors")} />
+          <TabBtn icon={Users} label="Provider approvals" active={tab === "providers"} onClick={() => setTab("providers")} />
           <TabBtn icon={TrendingUp} label="Business" active={tab === "business"} onClick={() => setTab("business")} />
         </nav>
       </header>
@@ -125,6 +127,7 @@ function AdminDashboard() {
         {tab === "repairs" && <RepairsTab orders={orders} />}
         {tab === "tailors" && <TailorsTab orders={orders} />}
         {tab === "business" && <BusinessTab orders={orders} />}
+        {tab === 'providers' && <ProviderReviews/>}
       </main>
     </div>
   );

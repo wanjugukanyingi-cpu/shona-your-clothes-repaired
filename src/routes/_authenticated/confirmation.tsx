@@ -17,7 +17,7 @@ export const Route = createFileRoute("/_authenticated/confirmation")({
 function Confirmation() {
   const navigate = useNavigate();
   const s = getState();
-  const tailor = TAILORS.find((t) => t.id === s.selectedTailorId);
+  const tailor = s.selectedTailor;
   const pickupDate = s.pickupDate ? new Date(s.pickupDate) : null;
 
   const reset = () => {

@@ -9,3 +9,7 @@
 - Keep one owner-scoped ongoing repair conversation with AI SDK UIMessage history and a structured current-garment brief; review hands off to the existing idempotent batch booking.
 - Compose repair chat with installed AI Elements primitives and stream authenticated model calls through a server route; never send client-provided image URLs to the model without validating private owner paths.
 - Record photo approvals in a server-written, owner-readable ledger; the authenticated upload handler screens bytes before upload and chat/review require this approval so clients cannot bypass moderation.
+- Keep human provider chats separate from AI garment history and authorize reads, writes and signed images through conversation membership and current assignment; this prevents whole-account history and stale-rider disclosure.
+- Provider accounts own applications but approval and separate provider-role grants require audited staff checks; providers never inherit staff access.
+- Bind approved fundis, contact details, repair approvals and pickup tasks within the booking transaction; chat never submits a booking.
+- Dispatch uses locked delivery tasks, sequential proximity-ranked offers and a wake-on-offer scheduler that stops after drain; browser timers are never the authority for acceptance or expiry.

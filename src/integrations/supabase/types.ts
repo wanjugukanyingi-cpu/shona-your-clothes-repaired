@@ -781,6 +781,7 @@ export type Database = {
         Args: { p_outcome: string; p_reason: string; p_request: string }
         Returns: undefined
       }
+      shona_ack_alert: { Args: { p_id: string }; Returns: undefined }
       shona_answer_offer: {
         Args: { p_accept: boolean; p_task: string }
         Returns: undefined
@@ -850,6 +851,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      shona_staff_read_report: { Args: { p_report: string }; Returns: Json }
       shona_start_enquiry: {
         Args: {
           p_key: string
