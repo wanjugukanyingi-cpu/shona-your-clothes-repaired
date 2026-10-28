@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-import { listProviderReviews, reviewProvider, reassignRider } from "@/lib/providers.functions";
+import { listProviderReviews, reviewProvider, reassignRider,reviewReportedChat } from "@/lib/providers.functions";
 import { providerChecks, requiredProviderChecks } from "@/lib/provider-rules";
 import { toast } from "sonner";
 export function ProviderReviews() {
@@ -15,6 +15,7 @@ export function ProviderReviews() {
     [insurance, setInsurance] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
+  const [reportMessages,setReportMessages]=useState<Record<string,string>>({});
   const refresh = useCallback(() => {
     void listProviderReviews()
       .then(setData)
@@ -189,6 +190,8 @@ export function ProviderReviews() {
                 <p className="text-xs text-muted-foreground">
                   Chat {r.chat_id} · {new Date(r.created_at).toLocaleString()}
                 </p>
+                <Button variant="outline" size="sm" className="mt-2" onClick={async()=>{try{const messages=await reviewReportedChat({data:{id:r.id}});setReportMessages({...reportMessages,[r.id]:JSON.stringify(messages,null,2)});}catch(e){toast.error(e instanceof Error?e.message:'Review not available.');}}}>Review reported messages</Button>
+                {reportMessages[r.id]&&<pre className="mt-3 whitespace-pre-wrap break-words text-xs">{reportMessages[r.id]}</pre>}
               </div>
             ))
           )}

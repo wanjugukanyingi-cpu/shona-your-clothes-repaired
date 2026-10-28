@@ -58,7 +58,7 @@ function OrdersList() {
                   style={{ boxShadow: "var(--shadow-card)" }}
                 >
                   <div className="h-12 w-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold text-sm">
-                    {tailor?.initials ?? "??"}
+                    {(o.tailorName??'Fundi').slice(0,2)}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="font-semibold truncate">{o.issues.join(", ")}</div>

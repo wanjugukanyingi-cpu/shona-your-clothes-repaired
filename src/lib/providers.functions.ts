@@ -74,7 +74,13 @@ const workspace = createServerFn({ method: "GET" })
       offer_rider_id: string | null;
       rider_id: string | null;
     }> = [];
+    let taskOrderIds: string[] = [];
     if (application?.status === "approved" && application.activation_status === "active") {
+      if (data.kind === 'delivery') {
+        const {data:assigned,error:assignedError}=await context.supabase.from('delivery_tasks').select('order_id').eq('rider_id',application.id).in('state',['assigned','collected']);
+        if(assignedError)throw new Error('Assigned jobs could not be loaded.');
+        taskOrderIds=(assigned??[]).map(t=>t.order_id);
+      }
       const q = context.supabase
         .from("orders")
         .select(
@@ -82,7 +88,7 @@ const workspace = createServerFn({ method: "GET" })
         )
         .order("created_at", { ascending: false });
       const { data: rows, error: orderError } =
-        data.kind === "tailor" ? await q.eq("tailor_id", application.id) : await q;
+        data.kind === "tailor" ? await q.eq("tailor_id", application.id) : taskOrderIds.length ? await q.in('id',taskOrderIds) : {data:[],error:null};
       if (orderError) throw new Error("Jobs could not be loaded.");
       orders = rows ?? [];
       if (data.kind === "delivery") {
@@ -231,3 +237,6 @@ export const listFundis = unwrapClient(list),
   answerRiderOffer = unwrapClient(offer),
   updateRiderProgress = unwrapClient(riderProgress),
   reassignRider = unwrapClient(reassign);
+const ack=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({id:z.string().uuid()})).handler(async({data,context})=>{const {error}=await context.supabase.rpc('shona_ack_alert',{p_id:data.id});if(error)throw new Error(error.message);});
+const reportReview=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({id:z.string().uuid()})).handler(async({data,context})=>{const {data:messages,error}=await context.supabase.rpc('shona_staff_read_report',{p_report:data.id});if(error)throw new Error(error.message);return messages;});
+export const acknowledgeProviderAlert=unwrapClient(ack),reviewReportedChat=unwrapClient(reportReview);

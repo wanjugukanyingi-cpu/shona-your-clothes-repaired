@@ -79,6 +79,9 @@ export type Garment = {
 };
 
 export type Order = {
+  tailorName?: string;
+  fundiStatus?: string;
+  riderAssigned?: boolean;
   userId?: string;
   neighborhood?: string | null;
   serviceType?: string;

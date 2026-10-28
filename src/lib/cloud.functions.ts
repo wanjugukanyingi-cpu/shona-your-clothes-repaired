@@ -40,6 +40,8 @@ const readOrdersFn = createServerFn({ method: 'GET' }).middleware([requireSupaba
     if (!data.staff) query = query.eq('user_id',context.userId);
     const { data: orders, error } = await query;
     if (error) throw new Error('Unable to load orders.');
+    const {data:fundis,error:fundiError}=await context.supabase.rpc('shona_list_fundis');
+    if(fundiError)throw new Error('Unable to load fundi names.');
     return Promise.all((orders ?? []).map(async (o) => {
       const { data: rows, error: garmentError } = await context.supabase.from('order_garments').select('*').eq('order_id',o.id);
       if (garmentError) throw new Error('Unable to load garments.');
@@ -56,6 +58,7 @@ const readOrdersFn = createServerFn({ method: 'GET' }).middleware([requireSupaba
         if (image) evidence.push(image.signedUrl);
       }
       return { id:o.id, tailorId:o.requested_tailor, userId:o.user_id, neighborhood:o.neighborhood, serviceType:o.service_type,
+        tailorName:fundis?.find(p=>p.id===o.tailor_id)?.name??'Requested fundi',fundiStatus:o.fundi_status,riderAssigned:!!o.delivery_partner_id,
         garments, issues:garments.map(g=>g.issue), description:garments.map(g=>g.notes).filter(Boolean).join(' · '), photoDataUrl:garments[0]?.photoDataUrl ?? null,
         pickupDate:o.pickup_date, deliveryDate:o.delivery_date, pickupTime:o.pickup_time, deliveryTime:o.delivery_time, timeSlot:o.pickup_time,
         repairCost:o.repair_cost, deliveryFee:o.delivery_fee, total:o.repair_cost+o.delivery_fee, status:o.status as Order['status'], createdAt:o.created_at,

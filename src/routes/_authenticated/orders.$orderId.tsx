@@ -54,6 +54,7 @@ function OrderDetail() {
 
         <h1 className="text-2xl font-bold tracking-tight">Order {order.id}</h1>
         <p className="text-sm text-muted-foreground mt-1">{order.issues.join(", ")}</p>
+        <p className="mt-2 text-sm text-muted-foreground">{order.tailorName} · {order.fundiStatus?.replaceAll('_',' ')}{!order.riderAssigned?' · Awaiting rider':''}</p>
         <section className="mt-5 space-y-2 border-y border-border py-4"><h2 className="font-semibold">Messages</h2>{!chats.length&&<p className="text-sm text-muted-foreground">Provider conversations appear here once connected.</p>}{chats.filter(c=>!c.closed_at).map(c=><Button asChild key={c.id} variant="outline" className="w-full"><Link to="/messages/$chatId" params={{chatId:c.id}}>{c.task_id?'Chat with your rider':'Chat with your fundi'}</Link></Button>)}</section>
 
         {isReview && (

@@ -12,6 +12,7 @@ import {
   updateFundiProgress,
   answerRiderOffer,
   updateRiderProgress,
+  acknowledgeProviderAlert,
 } from "@/lib/providers.functions";
 import { useProviderUpdates } from "@/hooks/use-provider-updates";
 export type WorkspaceData = Awaited<ReturnType<typeof loadProviderWorkspace>>;
@@ -140,6 +141,7 @@ export function ProviderWorkspace({
                 </Button>
               ))}
             </nav>
+            <p className="text-xs text-muted-foreground">Phone alerts when Shona is closed are not connected yet.</p>
             {tab === "alerts" ? (
               <div className="divide-y divide-border">
                 {!data.alerts.length && (
@@ -163,6 +165,7 @@ export function ProviderWorkspace({
                         </Link>
                       </Button>
                     )}
+                    {!a.seen_at&&<Button size="sm" variant="ghost" onClick={()=>act(()=>acknowledgeProviderAlert({data:{id:a.id}}))}>Mark read</Button>}
                   </div>
                 ))}
               </div>
