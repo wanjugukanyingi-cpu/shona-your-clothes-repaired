@@ -66,14 +66,6 @@ function Messages() {
             </Link>
           ))}
         </div>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Button asChild variant="outline">
-            <Link to="/fundi">Fundi dashboard</Link>
-          </Button>
-          <Button asChild variant="outline">
-            <Link to="/rider">Rider dashboard</Link>
-          </Button>
-        </div>
       </main>
     </MobileFrame>
   );
