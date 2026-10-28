@@ -1,13 +1,14 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { MobileFrame } from "@/components/MobileFrame";
-import { Truck, Scissors, Package, Bike } from "lucide-react";
+import { Truck, Scissors, Package } from "lucide-react";
+import { ProviderEntrances } from "@/components/ProviderEntrances";
 import { useEffect,useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 
 export const Route = createFileRoute("/landing")({
   component: Landing,
-  head: () => ({ meta: [{ title: "Shona — Join the waitlist" }, { name: "description", content: "Shona clothing repair, alterations and local tailor pickups in Nairobi." }, { property: "og:title", content: "Shona — Join the waitlist" }, { property: "og:description", content: "Shona clothing repair, alterations and local tailor pickups in Nairobi." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  head: () => ({ meta: [{ title: "Shona — Clothing repairs and provider dashboards" }, { name: "description", content: "Arrange clothing repairs or join Shona as a fundi or boda boda rider in Nairobi." }, { property: "og:title", content: "Shona — Clothing repairs and provider dashboards" }, { property: "og:description", content: "Book clothing repairs or access your fundi and rider dashboard." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
 });
 
 function Landing() {
@@ -30,6 +31,10 @@ function Landing() {
           </h1>
           <p className="mt-4 text-base text-muted-foreground">Pickup. Repair. Delivery.</p>
 
+          <div className="mt-6 border-y border-border py-5">
+            <ProviderEntrances />
+          </div>
+
           <div className="mt-10 grid gap-4">
             <FeatureRow icon={<Package className="h-5 w-5" />} title="We pick up" desc="From your door, on your schedule." />
             <FeatureRow icon={<Scissors className="h-5 w-5" />} title="Expert tailors" desc="Vetted, rated, trusted." />
@@ -41,37 +46,6 @@ function Landing() {
           {signedIn ? 'Continue to Shona' : 'Sign Up'}
         </Button>
 
-        <div className="mt-6 rounded-2xl border border-border/60 bg-secondary/50 p-4">
-          <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Work with Shona</div>
-          <div className="mt-3 grid gap-3">
-            <button
-              type="button"
-              onClick={() => navigate({ to: "/fundi" })}
-              className="flex items-center gap-3 text-left"
-            >
-              <div className="h-9 w-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                <Scissors className="h-4 w-4" />
-              </div>
-              <div>
-                <div className="text-sm font-semibold">Fundi dashboard</div>
-                <div className="text-xs text-muted-foreground">Join as a tailor, see who is booking you.</div>
-              </div>
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate({ to: "/rider" })}
-              className="flex items-center gap-3 text-left"
-            >
-              <div className="h-9 w-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                <Bike className="h-4 w-4" />
-              </div>
-              <div>
-                <div className="text-sm font-semibold">Boda boda dashboard</div>
-                <div className="text-xs text-muted-foreground">Join as a rider, get pickup jobs.</div>
-              </div>
-            </button>
-          </div>
-        </div>
       </div>
     </MobileFrame>
   );
