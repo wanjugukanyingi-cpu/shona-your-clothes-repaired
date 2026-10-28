@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, notFound, useRouter } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { MobileFrame } from "@/components/MobileFrame";
 import { Button } from "@/components/ui/button";
@@ -31,6 +31,11 @@ function RequestSupport() {
   const save = useServerFn(saveSupport);
   const orderId = order.id;
   const navigate = useNavigate();
+  const router = useRouter();
+  const returnToOrder = async () => {
+    await router.invalidate();
+    await navigate({ to: '/orders/$orderId', params: {orderId} });
+  };
   const fileRef = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState<Step>(1);
   const [type, setType] = useState<ComplaintType | null>(null);
@@ -137,7 +142,7 @@ function RequestSupport() {
         {step === 4 && (
           <Step4 order={order} type={type} desc={desc} images={images} onSubmit={submit} busy={busy} />
         )}
-        {step === 5 && <Step5 responseWindow={support.responseWindow} onDone={() => navigate({ to: "/orders/$orderId", params: { orderId } })} />}
+        {step === 5 && <Step5 responseWindow={support.responseWindow} onDone={() => {void returnToOrder();}} />}
 
         <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={onFiles} />
       </div>
