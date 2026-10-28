@@ -22,8 +22,6 @@ import { Shimmer } from "@/components/ai-elements/shimmer";
 import {
   ArrowLeft,
   ImagePlus,
-  Phone,
-  MessageCircle,
   Trash2,
   Scissors,
   Loader2,
@@ -40,7 +38,6 @@ import {
 import {
   canReviewRepair,
   repairNotes,
-  tailorContactLinks,
   type RepairBrief,
 } from "@/lib/repair-brief";
 import shonaLogo from "@/assets/shona-logo.png";
@@ -149,7 +146,6 @@ function RepairJourney({ initial }: { initial: Saved }) {
     if (stage === "chat" && !adding) composer.current?.focus();
   }, [stage, adding, status]);
   const currentBrief = saved.brief;
-  const links = tailorContactLinks(tailor, currentBrief);
   const acceptPhoto = async () => {
     if (!candidate || !tailor || generating || busy) return;
     setBusy(true);

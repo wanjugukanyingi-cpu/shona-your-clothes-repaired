@@ -8,6 +8,7 @@ const start=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).in
 const list=createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
   const {data,error}=await context.supabase.from('provider_chats').select('*').order('created_at',{ascending:false});if(error)throw new Error('Chats could not be loaded.');
   const fundis=await context.supabase.rpc('shona_list_fundis');
+  if(fundis.error)throw new Error('Fundi details could not be loaded.');
   return {userId:context.userId,chats:(data??[]).map(c=>({...c,provider_name:fundis.data?.find(p=>p.id===c.provider_id)?.name??(c.task_id?'Your rider':'Your fundi')}))};
 });
 const read=createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).inputValidator(z.object({id:z.string().uuid()})).handler(async({data,context})=>{
