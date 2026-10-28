@@ -58,7 +58,7 @@ const readOrdersFn = createServerFn({ method: 'GET' }).middleware([requireSupaba
         if (image) evidence.push(image.signedUrl);
       }
       return { id:o.id, tailorId:o.requested_tailor, userId:o.user_id, neighborhood:o.neighborhood, serviceType:o.service_type,
-        tailorName:fundis?.find(p=>p.id===o.tailor_id)?.name??'Requested fundi',fundiStatus:o.fundi_status,riderAssigned:!!o.delivery_partner_id,
+        tailorName:fundis?.find(p=>p.id===o.tailor_id)?.name??TAILORS.find(t=>t.id===o.requested_tailor)?.name??'Requested fundi',fundiStatus:o.fundi_status,riderAssigned:!!o.delivery_partner_id,
         garments, issues:garments.map(g=>g.issue), description:garments.map(g=>g.notes).filter(Boolean).join(' · '), photoDataUrl:garments[0]?.photoDataUrl ?? null,
         pickupDate:o.pickup_date, deliveryDate:o.delivery_date, pickupTime:o.pickup_time, deliveryTime:o.delivery_time, timeSlot:o.pickup_time,
         repairCost:o.repair_cost, deliveryFee:o.delivery_fee, total:o.repair_cost+o.delivery_fee, status:o.status as Order['status'], createdAt:o.created_at,
