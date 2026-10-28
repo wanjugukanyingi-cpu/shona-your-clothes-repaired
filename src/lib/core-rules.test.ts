@@ -7,7 +7,11 @@ describe('Shona operational safeguards', () => {
   });
   it('rejects custom times', () => { expect(validSchedule('2026-11-01','2026-11-02','09:13','12:30')).toBe(false); });
   it('allows logistics without after-repair evidence', () => { expect(requiresEvidence('logistics_concern')).toBe(false); });
-  for (const concern of ['poor_finishing','incorrect_outcome','garment_damaged','wrong_fit','other']) {
+  it('allows other concerns without a blanket photo requirement', () => { expect(requiresEvidence('other')).toBe(false); });
+  it('requires damage photos when the customer has the garment', () => { expect(requiresEvidence('garment_damaged',true)).toBe(true); });
+  it('allows damage reports before return without unavailable photos', () => { expect(requiresEvidence('garment_damaged',false,'picked_up')).toBe(false); });
+  it('requires damage photos after confirmed delivery', () => { expect(requiresEvidence('garment_damaged',false,'delivered')).toBe(true); });
+  for (const concern of ['poor_finishing','incorrect_outcome','wrong_fit']) {
     it(`requires evidence for ${concern}`, () => { expect(requiresEvidence(concern)).toBe(true); });
   }
 });

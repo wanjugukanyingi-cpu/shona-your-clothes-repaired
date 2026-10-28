@@ -3,4 +3,7 @@ export function validSchedule(pickup: string, delivery: string, pickupTime: stri
   return Number.isFinite(Date.parse(pickup)) && Date.parse(delivery) > Date.parse(pickup)
     && TIME_SLOTS.includes(pickupTime) && TIME_SLOTS.includes(deliveryTime);
 }
-export function requiresEvidence(concern: string) { return concern !== 'logistics_concern'; }
+export function requiresEvidence(concern: string, hasGarment = false, status = '') {
+  return ['poor_finishing', 'incorrect_outcome', 'wrong_fit'].includes(concern)
+    || (concern === 'garment_damaged' && (hasGarment || status === 'delivered'));
+}
