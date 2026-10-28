@@ -28,7 +28,8 @@ export type RepairBrief = z.infer<typeof repairBriefSchema>;
 
 export function canReviewRepair(brief: RepairBrief | null, photos: string[]) {
   return (
-    !!brief?.ready &&
+    !!brief &&
+    (brief.ready || !!brief.uncertainties.trim()) &&
     !!brief.instructions.trim() &&
     !!brief.desiredOutcome.trim() &&
     photos.length > 0

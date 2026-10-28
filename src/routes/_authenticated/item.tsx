@@ -78,7 +78,7 @@ function Item() {
   return (
     <MobileFrame>
       {saved ? (
-        <RepairJourney initial={saved} />
+        <RepairJourney key={saved.garmentKey} initial={saved} />
       ) : (
         <div className="px-6 pt-12">
           {error ? (
@@ -129,7 +129,7 @@ function RepairJourney({ initial }: { initial: Saved }) {
     [],
   );
   const { messages, sendMessage, status, stop } = useChat({
-    id: "shona-repair",
+    id: `shona-repair-${initial.garmentKey}`,
     messages: JSON.parse(initial.messagesJson) as UIMessage[],
     transport,
     onError: (e) => {
@@ -424,6 +424,11 @@ function RepairJourney({ initial }: { initial: Saved }) {
                 />
               </PromptInputFooter>
             </PromptInput>
+            {!generating && !busy && currentBrief && !currentBrief.ready && currentBrief.uncertainties.trim() && (
+              <p className="mt-2 text-xs text-muted-foreground">
+                You can review now. Your tailor will confirm any missing details.
+              </p>
+            )}
             <Button
               className="mt-3 h-11 w-full rounded-xl"
               disabled={

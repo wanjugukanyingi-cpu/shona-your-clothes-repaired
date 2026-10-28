@@ -16,8 +16,20 @@ describe("review safeguards", () => {
   it("requires a developed brief and garment photograph", () => {
     expect(canReviewRepair(brief, ["owner/photo.jpg"])).toBe(true);
     expect(canReviewRepair(brief, [])).toBe(false);
-    expect(canReviewRepair({ ...brief, ready: false }, ["owner/photo.jpg"])).toBe(false);
+    expect(canReviewRepair({ ...brief, ready: false, uncertainties: "" }, ["owner/photo.jpg"])).toBe(false);
     expect(canReviewRepair({ ...brief, desiredOutcome: "" }, ["owner/photo.jpg"])).toBe(false);
+  });
+  it("allows saved shorts instructions to resume after sign-in with length left for the tailor", () => {
+    const saved = JSON.parse(JSON.stringify({
+      ...brief,
+      desiredOutcome: "Turn the trousers into shorts",
+      instructions: "Confirm the shorts length before cutting. Fold and stitch the new edges.",
+      uncertainties: "Shorts length not yet given. Check cloth strength; repair may show.",
+      ready: false,
+    }));
+    expect(canReviewRepair(saved, ["owner/repair-chat/photo.jpg"])).toBe(true);
+    expect(canReviewRepair({ ...saved, instructions: "" }, ["owner/repair-chat/photo.jpg"])).toBe(false);
+    expect(canReviewRepair(saved, [])).toBe(false);
   });
   it("falls back to the Shona team WhatsApp when the tailor has none", () => {
     const l = tailorContactLinks(undefined, brief);
