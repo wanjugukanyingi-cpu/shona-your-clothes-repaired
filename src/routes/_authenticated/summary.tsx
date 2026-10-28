@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate, redirect, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useState } from 'react';
+import {Input} from '@/components/ui/input';
 import { useServerFn } from '@tanstack/react-start';
 import { saveBooking } from '@/lib/cloud.functions';
 import { uploadPrivateImage } from '@/lib/cloud-client';
@@ -46,6 +47,8 @@ function formatTime(t: string | null) {
 
 function Summary() {
   const [busy,setBusy]=useState(false);
+  const [contact,setContact]=useState({name:getState().customerName,phone:getState().customerPhone,address:getState().pickupAddress,area:getState().pickupNeighborhood});
+  const [location,setLocation]=useState<{lat:number;lng:number}|null>(getState().pickupLat!=null&&getState().pickupLng!=null?{lat:getState().pickupLat as number,lng:getState().pickupLng as number}:null);
   const save=useServerFn(saveBooking);
   const navigate = useNavigate();
   const s = getState();
@@ -57,13 +60,14 @@ function Summary() {
   const deliveryDate = s.deliveryDate ? new Date(s.deliveryDate) : null;
 
   const confirm = async () => {
-    if(busy || !s.selectedTailorId || !s.pickupDate || !s.deliveryDate || !s.pickupTime || !s.deliveryTime) return;
+    if(busy || !s.selectedTailorId || !s.pickupDate || !s.deliveryDate || !s.pickupTime || !s.deliveryTime || !location) return;
     setBusy(true);
     const key=s.submissionKey ?? crypto.randomUUID();
     setState({submissionKey:key});
     try {
       const garments=await Promise.all(s.garments.map(async(g,i)=>({issue:g.issue,location:g.location,notes:g.notes,image_path:g.imagePaths?.[0] ?? await uploadPrivateImage(g.photoDataUrl,key,i),image_paths:g.imagePaths,brief:g.repairBrief})));
-      const id=await save({data:{key,tailorId:s.selectedTailorId,serviceType:s.serviceType,pickupDate:s.pickupDate,deliveryDate:s.deliveryDate,pickupTime:s.pickupTime,deliveryTime:s.deliveryTime,garments}});
+      setState({customerName:contact.name,customerPhone:contact.phone,pickupAddress:contact.address,pickupNeighborhood:contact.area,pickupLat:location.lat,pickupLng:location.lng});
+      const id=await save({data:{key,tailorId:s.selectedTailorId,serviceType:s.serviceType,pickupDate:s.pickupDate,deliveryDate:s.deliveryDate,pickupTime:s.pickupTime,deliveryTime:s.deliveryTime,customerName:contact.name,customerPhone:contact.phone,pickupAddress:contact.address,neighborhood:contact.area,pickupLat:location.lat,pickupLng:location.lng,garments}});
       setState({orderId:id});
       await navigate({to:'/confirmation'});
     } catch(e) { toast.error(e instanceof Error ? e.message : 'Your booking could not be saved.'); }
@@ -77,6 +81,7 @@ function Summary() {
           <ArrowLeft className="h-4 w-4" /> Back
         </Link>
         <h1 className="text-3xl font-bold tracking-tight">Order summary</h1>
+        <section className="mt-6 space-y-3 border-y border-border py-5"><h2 className="font-semibold">Pickup details</h2>{([['name','Your name'],['phone','Phone (+254…)'],['address','Pickup address'],['area','Neighbourhood']] as const).map(([key,label])=><label key={key} className="block text-sm">{label}<Input className="mt-1" value={contact[key]} onChange={e=>setContact({...contact,[key]:e.target.value})} autoComplete={key==='phone'?'tel':key==='name'?'name':'off'}/></label>)}<Button variant="outline" onClick={()=>navigator.geolocation.getCurrentPosition(p=>setLocation({lat:p.coords.latitude,lng:p.coords.longitude}),()=>toast.error('Allow location access at your pickup address.'),{enableHighAccuracy:true,timeout:10000})}><MapPin/>{location?'Pickup location selected · update':'Use current pickup location'}</Button><p className="text-xs text-muted-foreground">Only assigned providers see the contact details needed for your booking.</p></section>
 
         {tailor && (
           <div className="mt-6 rounded-2xl bg-card border border-border p-5" style={{ boxShadow: "var(--shadow-card)" }}>
@@ -84,8 +89,8 @@ function Summary() {
             <div className="mt-1 font-semibold text-lg">{tailor.name}</div>
             <div className="mt-1 flex items-center gap-3 text-sm text-muted-foreground">
               <span className="inline-flex items-center gap-1">
-                <Star className="h-4 w-4 fill-primary text-primary" />
-                {tailor.rating.toFixed(1)}
+                <ShieldCheck className="h-4 w-4 text-primary" />
+                Approved fundi
               </span>
               <span className="inline-flex items-center gap-1">
                 <MapPin className="h-4 w-4" />
@@ -187,7 +192,7 @@ function Summary() {
 
       <div className="fixed inset-x-0 bottom-0">
         <div className="mobile-bottom-bar px-6 pb-6 pt-4 bg-gradient-to-t from-background via-background to-background/0">
-          <Button size="lg" disabled={busy} onClick={confirm} className="w-full h-14 rounded-2xl text-base">
+            <Button size="lg" disabled={busy||!location||contact.name.trim().length<2||!/^\+[1-9]\d{7,14}$/.test(contact.phone)||contact.address.trim().length<5||contact.area.trim().length<2} onClick={confirm} className="w-full h-14 rounded-2xl text-base">
             {busy ? 'Saving your request…' : 'Confirm Booking'}
           </Button>
         </div>

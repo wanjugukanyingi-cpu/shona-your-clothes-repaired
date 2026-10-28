@@ -16,13 +16,13 @@ export function unwrapClient<T extends (...a: never[]) => Promise<unknown>>(fn: 
 
 const garment = z.object({ issue: z.string().max(60), location: z.string().max(60), notes: z.string().max(500), image_path: z.string().max(300), image_paths:z.array(z.string().max(300)).max(6).optional(), brief:z.record(z.unknown()).optional() });
 const saveBookingFn = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ key: z.string().uuid(), tailorId: z.string().min(1).max(150), serviceType: z.enum(['repair','alteration']), pickupDate: z.string(), deliveryDate: z.string(), pickupTime: z.string(), deliveryTime: z.string(), garments: z.array(garment).min(1).max(20) }))
+  .inputValidator(z.object({ key: z.string().uuid(), tailorId: z.string().min(1).max(150), serviceType: z.enum(['repair','alteration']), pickupDate: z.string(), deliveryDate: z.string(), pickupTime: z.string(), deliveryTime: z.string(),customerName:z.string().trim().min(2).max(100),customerPhone:z.string().regex(/^\+[1-9]\d{7,14}$/),pickupAddress:z.string().trim().min(5).max(500),neighborhood:z.string().trim().min(2).max(150),pickupLat:z.number().min(-90).max(90),pickupLng:z.number().min(-180).max(180), garments: z.array(garment).min(1).max(20) }))
   .handler(async ({ data, context }) => {
     if (!validSchedule(data.pickupDate,data.deliveryDate,data.pickupTime,data.deliveryTime)) throw new Error('Choose valid pickup and delivery times.');
-    const { data: id, error } = await context.supabase.rpc('create_shona_order_with_briefs', { p_key: data.key, p_data: { tailorId: data.tailorId, serviceType: data.serviceType, pickupDate: data.pickupDate, deliveryDate: data.deliveryDate, pickupTime: data.pickupTime, deliveryTime: data.deliveryTime }, p_garments: JSON.parse(JSON.stringify(data.garments)) });
+    const { data: id, error } = await context.supabase.rpc('create_shona_order_with_briefs', { p_key: data.key, p_data: { tailorId: data.tailorId, serviceType: data.serviceType, pickupDate: data.pickupDate, deliveryDate: data.deliveryDate, pickupTime: data.pickupTime, deliveryTime: data.deliveryTime,customerName:data.customerName,customerPhone:data.customerPhone,pickupAddress:data.pickupAddress,neighborhood:data.neighborhood,pickupLat:data.pickupLat,pickupLng:data.pickupLng }, p_garments: JSON.parse(JSON.stringify(data.garments)) });
     if (error || !id) {
       console.error('saveBooking failed', error);
-      const known = ['Invalid schedule','Select an available time','Invalid repair','Invalid photo','Invalid photo count','Image missing','Invalid image owner','Add 1 to 20 garments'];
+      const known = ['Choose an approved fundi','Use checked garment photos','Add your name, phone and pickup location','Invalid schedule','Select an available time','Invalid repair','Invalid photo','Invalid photo count','Image missing','Invalid image owner','Add 1 to 20 garments'];
       const hit = known.find((k) => error?.message?.includes(k));
       throw new Error(hit ? `Your booking could not be saved: ${hit.toLowerCase()}.` : 'Your booking could not be saved. Please try again.');
     }
