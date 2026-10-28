@@ -25,20 +25,26 @@ export function FundiEnquiry({
   onContinue: () => void;
 }) {
   const [language, setLanguage] = useState<ChatLanguage>("en"),
-    [name, setName] = useState(getState().customerName),
     [share, setShare] = useState(false),
     [chatId, setChatId] = useState<string | null>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   async function start() {
     if (!garmentKey) return;
+    if (!/^[0-9a-f-]{36}$/i.test(providerId)) {
+      setError(
+        language === "en"
+          ? "This tailor is not on Shona chat yet. You can continue booking."
+          : "Fundi huyu bado hayuko kwenye chat ya Shona. Endelea na booking.",
+      );
+      return;
+    }
     setBusy(true);
     setError("");
     try {
       const id = await startFundiEnquiry({
-        data: { providerId, key: garmentKey, language, name, share },
+        data: { providerId, key: garmentKey, language, share },
       });
-      setState({ customerName: name });
       setChatId(id);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Chat could not be opened.");
@@ -60,16 +66,6 @@ export function FundiEnquiry({
       <h2 className="text-xl font-semibold">Talk to your fundi</h2>
       <LanguageChoice value={language} onChange={setLanguage} />
       <p className="text-sm">{chatGreetings[language]}</p>
-      <label className="block text-sm">
-        {language === "en" ? "Your name" : "Jina lako"}
-        <Input
-          className="mt-2"
-          value={name}
-          maxLength={100}
-          onChange={(e) => setName(e.target.value)}
-          autoComplete="given-name"
-        />
-      </label>
       <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} />
         {language === "en"
@@ -83,7 +79,7 @@ export function FundiEnquiry({
       )}
       <Button
         className="h-12 w-full"
-        disabled={!garmentKey || name.trim().length < 2 || busy}
+        disabled={!garmentKey || busy}
         onClick={start}
       >
         <MessageCircle />

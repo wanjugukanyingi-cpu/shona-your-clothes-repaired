@@ -9,16 +9,18 @@ const start = createServerFn({ method: "POST" })
       providerId: z.string().uuid(),
       key: z.string().uuid(),
       language: z.enum(["en", "sw"]),
-      name: z.string().trim().min(2).max(100),
       share: z.boolean(),
     }),
   )
   .handler(async ({ data, context }) => {
+    const email = typeof context.claims.email === "string" ? context.claims.email : "";
+    const local = email.split("@")[0]?.split(/[._\-+0-9]/).find((p) => p.length >= 2) ?? "";
+    const name = local ? local[0].toUpperCase() + local.slice(1).toLowerCase() : "Customer";
     const { data: id, error } = await context.supabase.rpc("shona_start_enquiry", {
       p_provider: data.providerId,
       p_key: data.key,
       p_language: data.language,
-      p_name: data.name,
+      p_name: name,
       p_share: data.share,
     });
     if (error || !id) throw new Error(error?.message ?? "Chat could not be opened.");
