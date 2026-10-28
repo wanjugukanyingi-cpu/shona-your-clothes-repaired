@@ -432,31 +432,49 @@ export type Database = {
       }
       provider_audit: {
         Row: {
+          acknowledged: boolean
           action: string
           actor_id: string | null
+          condition_note: string | null
           created_at: string
+          handing_user_id: string | null
           id: string
           order_id: string | null
           provider_id: string | null
           reason: string
+          receiver_name: string | null
+          receiving_user_id: string | null
+          task_id: string | null
         }
         Insert: {
+          acknowledged?: boolean
           action: string
           actor_id?: string | null
+          condition_note?: string | null
           created_at?: string
+          handing_user_id?: string | null
           id?: string
           order_id?: string | null
           provider_id?: string | null
           reason?: string
+          receiver_name?: string | null
+          receiving_user_id?: string | null
+          task_id?: string | null
         }
         Update: {
+          acknowledged?: boolean
           action?: string
           actor_id?: string | null
+          condition_note?: string | null
           created_at?: string
+          handing_user_id?: string | null
           id?: string
           order_id?: string | null
           provider_id?: string | null
           reason?: string
+          receiver_name?: string | null
+          receiving_user_id?: string | null
+          task_id?: string | null
         }
         Relationships: [
           {
@@ -471,6 +489,13 @@ export type Database = {
             columns: ["provider_id"]
             isOneToOne: false
             referencedRelation: "provider_applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "provider_audit_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "delivery_tasks"
             referencedColumns: ["id"]
           },
         ]
@@ -639,6 +664,7 @@ export type Database = {
           actor_id: string
           created_at: string
           id: string
+          internal: boolean
           outcome: string
           reason: string
           request_id: string
@@ -647,6 +673,7 @@ export type Database = {
           actor_id: string
           created_at?: string
           id?: string
+          internal?: boolean
           outcome: string
           reason: string
           request_id: string
@@ -655,6 +682,7 @@ export type Database = {
           actor_id?: string
           created_at?: string
           id?: string
+          internal?: boolean
           outcome?: string
           reason?: string
           request_id?: string
@@ -671,39 +699,73 @@ export type Database = {
       }
       support_requests: {
         Row: {
+          approved_amount: number | null
+          completed_at: string | null
+          completion_reference: string | null
           concern: string
           created_at: string
+          delivery_partner_id: string | null
           description: string
+          future_discount: number | null
+          has_garment: boolean | null
           id: string
           image_paths: Json
           order_id: string
+          original_snapshot: Json | null
           reviewer_id: string | null
           status: string
+          tailor_id: string | null
+          updated_at: string
           user_id: string
         }
         Insert: {
+          approved_amount?: number | null
+          completed_at?: string | null
+          completion_reference?: string | null
           concern: string
           created_at?: string
+          delivery_partner_id?: string | null
           description?: string
+          future_discount?: number | null
+          has_garment?: boolean | null
           id?: string
           image_paths?: Json
           order_id: string
+          original_snapshot?: Json | null
           reviewer_id?: string | null
           status?: string
+          tailor_id?: string | null
+          updated_at?: string
           user_id: string
         }
         Update: {
+          approved_amount?: number | null
+          completed_at?: string | null
+          completion_reference?: string | null
           concern?: string
           created_at?: string
+          delivery_partner_id?: string | null
           description?: string
+          future_discount?: number | null
+          has_garment?: boolean | null
           id?: string
           image_paths?: Json
           order_id?: string
+          original_snapshot?: Json | null
           reviewer_id?: string | null
           status?: string
+          tailor_id?: string | null
+          updated_at?: string
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "support_requests_delivery_partner_id_fkey"
+            columns: ["delivery_partner_id"]
+            isOneToOne: false
+            referencedRelation: "provider_applications"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "support_requests_order_id_fkey"
             columns: ["order_id"]
@@ -711,7 +773,32 @@ export type Database = {
             referencedRelation: "orders"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "support_requests_tailor_id_fkey"
+            columns: ["tailor_id"]
+            isOneToOne: false
+            referencedRelation: "provider_applications"
+            referencedColumns: ["id"]
+          },
         ]
+      }
+      support_settings: {
+        Row: {
+          id: boolean
+          response_window: string
+          updated_at: string
+        }
+        Insert: {
+          id?: boolean
+          response_window?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: boolean
+          response_window?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       user_roles: {
         Row: {
@@ -788,6 +875,18 @@ export type Database = {
       }
       shona_apply_provider: { Args: { p_data: Json }; Returns: string }
       shona_chat_access: { Args: { p_id: string }; Returns: boolean }
+      shona_decide_support: {
+        Args: {
+          p_action: string
+          p_amount?: number
+          p_completion?: string
+          p_discount?: number
+          p_findings?: string
+          p_reason: string
+          p_request: string
+        }
+        Returns: undefined
+      }
       shona_dispatch_task: { Args: { p_task: string }; Returns: undefined }
       shona_dispatch_tick: { Args: never; Returns: undefined }
       shona_list_fundis: {
@@ -817,6 +916,16 @@ export type Database = {
       shona_read_chat: { Args: { p_chat: string }; Returns: undefined }
       shona_reassign_task: {
         Args: { p_reason: string; p_task: string }
+        Returns: undefined
+      }
+      shona_record_handover: {
+        Args: {
+          p_action: string
+          p_condition: string
+          p_confirmation: string
+          p_receiver: string
+          p_task: string
+        }
         Returns: undefined
       }
       shona_report_chat: {
@@ -862,10 +971,24 @@ export type Database = {
         }
         Returns: string
       }
+      shona_support_response_window: {
+        Args: { p_window: string }
+        Returns: undefined
+      }
       submit_shona_support: {
         Args: {
           p_concern: string
           p_description: string
+          p_images: Json
+          p_order: string
+        }
+        Returns: string
+      }
+      submit_shona_support_case: {
+        Args: {
+          p_concern: string
+          p_description: string
+          p_has_garment: boolean
           p_images: Json
           p_order: string
         }
