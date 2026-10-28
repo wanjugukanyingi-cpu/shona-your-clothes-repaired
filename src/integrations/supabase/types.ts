@@ -781,8 +781,14 @@ export type Database = {
         Args: { p_outcome: string; p_reason: string; p_request: string }
         Returns: undefined
       }
+      shona_answer_offer: {
+        Args: { p_accept: boolean; p_task: string }
+        Returns: undefined
+      }
       shona_apply_provider: { Args: { p_data: Json }; Returns: string }
       shona_chat_access: { Args: { p_id: string }; Returns: boolean }
+      shona_dispatch_task: { Args: { p_task: string }; Returns: undefined }
+      shona_dispatch_tick: { Args: never; Returns: undefined }
       shona_list_fundis: {
         Args: never
         Returns: {
@@ -803,7 +809,15 @@ export type Database = {
         Args: { p_path: string }
         Returns: boolean
       }
+      shona_provider_progress: {
+        Args: { p_action: string; p_order: string }
+        Returns: undefined
+      }
       shona_read_chat: { Args: { p_chat: string }; Returns: undefined }
+      shona_reassign_task: {
+        Args: { p_reason: string; p_task: string }
+        Returns: undefined
+      }
       shona_report_chat: {
         Args: { p_chat: string; p_reason: string }
         Returns: undefined
@@ -817,6 +831,10 @@ export type Database = {
           p_licence?: string
           p_reason: string
         }
+        Returns: undefined
+      }
+      shona_rider_progress: {
+        Args: { p_action: string; p_confirmation: string; p_task: string }
         Returns: undefined
       }
       shona_send_message: {

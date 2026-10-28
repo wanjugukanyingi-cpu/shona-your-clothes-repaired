@@ -64,6 +64,13 @@
       "when": 1793172740371,
       "tag": "0008_provider_workspaces_and_private_chat",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1793172836591,
+      "tag": "0009_atomic_provider_booking_and_dispatch",
+      "breakpoints": true
     }
   ]
 }
