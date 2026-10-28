@@ -1,11 +1,14 @@
 # Shona master refinement
 
 ## Request Support correction
-- [ ] Restore order-specific support navigation and conditional evidence, optional explanation, review and real confirmation.
-- [ ] Strengthen idempotent saving, preserved evidence, staff investigation, completion and refund safeguards.
-- [ ] Associate recorded handovers and assigned parties; support future reliable handover records without inventing history.
-- [ ] Test customer saving, privacy, queue and resolution end-to-end; report untested staff actions if reviewer access is unavailable.
-- [ ] Preserve notification event logging; email sending remains deferred pending domain setup.
+- [x] Restore order-specific support navigation and conditional evidence, optional explanation, review and real confirmation.
+- [x] Strengthen idempotent saving, preserved evidence, staff investigation, completion and refund safeguards.
+- [x] Associate recorded handovers and assigned parties; add future rider-entered condition and participant records without inventing history.
+- [x] Test real customer saving/readback, concurrent retries, owner denial, staff denial and required-photo denial; 18 rule tests passed.
+- [ ] Test authorized queue investigation, redo/refund approval and completion end-to-end; blocker: no authorized reviewer exists, and role elevation was previously declined.
+- [ ] Test live provider handovers; blocker: no genuinely approved fundi or rider exists.
+- [x] Verify one persisted notification event per submitted case; sending remains awaiting_email_setup.
+- [ ] Verify email delivery; blocker: sender-domain setup remains explicitly deferred.
 
 ## In-app fundi and rider communication request
 - [x] Capture exact English/Kiswahili greetings, all communication modes with no additional customer fee, and nearest-available-rider choice.

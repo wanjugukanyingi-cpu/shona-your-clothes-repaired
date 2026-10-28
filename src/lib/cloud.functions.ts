@@ -48,7 +48,10 @@ const readOrdersFn = createServerFn({ method: 'GET' }).middleware([requireSupaba
       const garments = await Promise.all((rows ?? []).map(async (g) => {
         const { data: image } = await context.supabase.storage.from('garment-images').createSignedUrl(g.image_path,3600);
         const imagePaths=(Array.isArray(g.image_paths) ? g.image_paths : []).filter((p):p is string=>typeof p==='string');
-        return { id:g.id, issue:g.issue, location:g.location, notes:g.notes, photoDataUrl:image?.signedUrl ?? '', imagePaths };
+        const photoDataUrls=await Promise.all([...new Set([g.image_path,...imagePaths])].map(async path=>{
+          const {data:signed}=await context.supabase.storage.from('garment-images').createSignedUrl(path,900);return signed?.signedUrl??'';
+        }));
+        return { id:g.id, issue:g.issue, location:g.location, notes:g.notes, photoDataUrl:image?.signedUrl ?? '',photoDataUrls:photoDataUrls.filter(Boolean), imagePaths };
       }));
       const { data: request } = await context.supabase.from('support_requests').select('*').eq('order_id',o.id).maybeSingle();
       const evidence: string[] = [];

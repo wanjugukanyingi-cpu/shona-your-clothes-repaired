@@ -266,7 +266,7 @@ function Step4({
   busy: boolean;
 }) {
   const typeLabel = COMPLAINT_TYPES.find((c) => c.id === type)?.label ?? "—";
-  const beforeImages = order.garments.map((g) => g.photoDataUrl).filter(Boolean) as string[];
+  const beforeImages = order.garments.flatMap((g) => g.photoDataUrls ?? [g.photoDataUrl]).filter(Boolean);
   return (
     <>
       <h1 className="text-3xl font-bold tracking-tight">Review your request</h1>
