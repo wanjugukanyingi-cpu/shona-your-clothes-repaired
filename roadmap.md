@@ -2,11 +2,14 @@
 
 ## In-app fundi and rider communication request
 - [x] Capture exact English/Kiswahili greetings, all communication modes with no additional customer fee, and nearest-available-rider choice.
-- [ ] Approve the staged plan and proposed provider verification checklist.
-- [ ] Implement participant-private human chat and role-scoped provider workspaces after plan approval.
-- [x] Plan fundi onboarding, verification and booking dashboard; implementation waits for plan approval.
-- [x] Plan rider onboarding, dispatch, post-booking communication and notifications; implementation waits for plan approval.
-- [ ] Configure and verify background alerts and reliable voice/video; blocker: service setup and separate approval before any paid setup.
+- [x] Approve the staged plan and proposed provider verification checklist.
+- [x] Implement participant-private human chat, bilingual prompts, consent-based photo sharing and role-scoped provider workspaces.
+- [x] Implement fundi applications, staff-reviewed activation, enquiry/booking alerts and repair updates.
+- [x] Implement rider applications, sequential proximity-ranked offers, acceptance/decline, audited pickup/return tasks and pending-only expiry scheduling.
+- [x] Check signed-in dashboard rendering, mobile layouts, invalid provider phone rejection, signed-out denial, unowned-chat denial and 15 rule tests; current app validation clean.
+- [ ] Verify real two-way provider chat, approval, booking and dispatch end-to-end; blocker: no real account-linked approved providers or authorized reviewer supplied. Do not fabricate approvals.
+- [ ] Configure and verify background alerts; blocker: Firebase Cloud Messaging project/connection and supported-device permissions.
+- [ ] Configure and verify reliable voice/video; blocker: calling-service account and separate approval before paid setup. No paid service activated.
 
 ## Current garment conversation request
 - [x] Photo-first capture and account-saved ongoing Shona conversation.

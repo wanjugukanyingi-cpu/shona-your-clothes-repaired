@@ -58,7 +58,7 @@ const read = createServerFn({ method: "GET" })
       .from("provider_messages")
       .select("*")
       .eq("chat_id", chat.id)
-      .order("created_at", { ascending: true })
+      .order("created_at", { ascending: false })
       .limit(500);
     if (messageError) throw new Error("Messages could not be loaded.");
     const photos = await Promise.all(
@@ -92,7 +92,7 @@ const read = createServerFn({ method: "GET" })
     );
     return {
       chat,
-      messages: messages ?? [],
+      messages: (messages ?? []).reverse(),
       photos,
       orderPhotos,
       userId: context.userId,

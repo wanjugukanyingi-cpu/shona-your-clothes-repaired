@@ -355,6 +355,7 @@ function ProviderApplication({
       onSubmit={async (e) => {
         e.preventDefault();
         if (!location) return;
+        if(!/^\+[1-9]\d{7,14}$/.test(phone)){setError('Use your phone number with country code, for example +254…');return;}
         setBusy(true);
         setError("");
         try {
@@ -413,7 +414,7 @@ function ProviderApplication({
           navigator.geolocation.getCurrentPosition(
             (pos) => setLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
             () => setError("Allow location access or try again."),
-            { enableHighAccuracy: true },
+            { enableHighAccuracy: true,timeout:10000 },
           )
         }
       >
