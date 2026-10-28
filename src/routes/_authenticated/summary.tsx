@@ -49,7 +49,7 @@ function Summary() {
   const save=useServerFn(saveBooking);
   const navigate = useNavigate();
   const s = getState();
-  const tailor = TAILORS.find((t) => t.id === s.selectedTailorId);
+  const tailor = s.selectedTailor;
   const repair = priceForGarments(s.garments);
   const delivery = 200;
   const total = repair + delivery;

@@ -30,7 +30,7 @@ function BatchReview() {
   const [, force] = useState(0);
   useEffect(() => subscribe(() => force((x) => x + 1)), []);
   const s = getState();
-  const tailor = TAILORS.find((t) => t.id === s.selectedTailorId);
+  const tailor = s.selectedTailor;
   const repair = priceForGarments(s.garments);
   const delivery = tailor ? deliveryFor(tailor.distanceKm) : 200;
 

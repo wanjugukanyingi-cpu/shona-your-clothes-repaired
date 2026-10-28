@@ -19,9 +19,11 @@ import { Route as WaitlistRouteImport } from './routes/waitlist'
 import { Route as AuthenticatedBatchReviewRouteImport } from './routes/_authenticated/batch-review'
 import { Route as AuthenticatedConfirmConditionRouteImport } from './routes/_authenticated/confirm-condition'
 import { Route as AuthenticatedConfirmationRouteImport } from './routes/_authenticated/confirmation'
+import { Route as AuthenticatedFundiRouteImport } from './routes/_authenticated/fundi'
 import { Route as AuthenticatedItemRouteImport } from './routes/_authenticated/item'
 import { Route as AuthenticatedMapViewRouteImport } from './routes/_authenticated/map-view'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
+import { Route as AuthenticatedRiderRouteImport } from './routes/_authenticated/rider'
 import { Route as AuthenticatedScheduleRouteImport } from './routes/_authenticated/schedule'
 import { Route as AuthenticatedSummaryRouteImport } from './routes/_authenticated/summary'
 import { Route as AuthenticatedTailorsRouteImport } from './routes/_authenticated/tailors'
@@ -29,6 +31,8 @@ import { Route as ApiRepairChatRouteImport } from './routes/api/repair-chat'
 import { Route as ServicesDressAlterationNairobiRouteImport } from './routes/services.dress-alteration-nairobi'
 import { Route as ServicesSuitRepairNairobiRouteImport } from './routes/services.suit-repair-nairobi'
 import { Route as ServicesZipRepairNairobiRouteImport } from './routes/services.zip-repair-nairobi'
+import { Route as AuthenticatedMessagesIndexRouteImport } from './routes/_authenticated/messages.index'
+import { Route as AuthenticatedMessagesChatIdRouteImport } from './routes/_authenticated/messages.$chatId'
 import { Route as AuthenticatedOrdersIndexRouteImport } from './routes/_authenticated/orders.index'
 import { Route as AuthenticatedOrdersOrderIdRouteImport } from './routes/_authenticated/orders.$orderId'
 import { Route as AuthenticatedOrdersOrderIdReportRouteImport } from './routes/_authenticated/orders.$orderId.report'
@@ -85,6 +89,11 @@ const AuthenticatedConfirmationRoute =
     path: '/confirmation',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedFundiRoute = AuthenticatedFundiRouteImport.update({
+  id: '/fundi',
+  path: '/fundi',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedItemRoute = AuthenticatedItemRouteImport.update({
   id: '/item',
   path: '/item',
@@ -98,6 +107,11 @@ const AuthenticatedMapViewRoute = AuthenticatedMapViewRouteImport.update({
 const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedRiderRoute = AuthenticatedRiderRouteImport.update({
+  id: '/rider',
+  path: '/rider',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedScheduleRoute = AuthenticatedScheduleRouteImport.update({
@@ -138,6 +152,18 @@ const ServicesZipRepairNairobiRoute =
     path: '/services/zip-repair-nairobi',
     getParentRoute: () => rootRouteImport,
   } as any)
+const AuthenticatedMessagesIndexRoute =
+  AuthenticatedMessagesIndexRouteImport.update({
+    id: '/messages/',
+    path: '/messages/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMessagesChatIdRoute =
+  AuthenticatedMessagesChatIdRouteImport.update({
+    id: '/messages/$chatId',
+    path: '/messages/$chatId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedOrdersIndexRoute =
   AuthenticatedOrdersIndexRouteImport.update({
     id: '/orders/',
@@ -167,9 +193,11 @@ export interface FileRoutesByFullPath {
   '/batch-review': typeof AuthenticatedBatchReviewRoute
   '/confirm-condition': typeof AuthenticatedConfirmConditionRoute
   '/confirmation': typeof AuthenticatedConfirmationRoute
+  '/fundi': typeof AuthenticatedFundiRoute
   '/item': typeof AuthenticatedItemRoute
   '/map-view': typeof AuthenticatedMapViewRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/rider': typeof AuthenticatedRiderRoute
   '/schedule': typeof AuthenticatedScheduleRoute
   '/summary': typeof AuthenticatedSummaryRoute
   '/tailors': typeof AuthenticatedTailorsRoute
@@ -177,7 +205,9 @@ export interface FileRoutesByFullPath {
   '/services/dress-alteration-nairobi': typeof ServicesDressAlterationNairobiRoute
   '/services/suit-repair-nairobi': typeof ServicesSuitRepairNairobiRoute
   '/services/zip-repair-nairobi': typeof ServicesZipRepairNairobiRoute
+  '/messages/$chatId': typeof AuthenticatedMessagesChatIdRoute
   '/orders/$orderId': typeof AuthenticatedOrdersOrderIdRouteWithChildren
+  '/messages/': typeof AuthenticatedMessagesIndexRoute
   '/orders/': typeof AuthenticatedOrdersIndexRoute
   '/orders/$orderId/report': typeof AuthenticatedOrdersOrderIdReportRoute
 }
@@ -191,9 +221,11 @@ export interface FileRoutesByTo {
   '/batch-review': typeof AuthenticatedBatchReviewRoute
   '/confirm-condition': typeof AuthenticatedConfirmConditionRoute
   '/confirmation': typeof AuthenticatedConfirmationRoute
+  '/fundi': typeof AuthenticatedFundiRoute
   '/item': typeof AuthenticatedItemRoute
   '/map-view': typeof AuthenticatedMapViewRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/rider': typeof AuthenticatedRiderRoute
   '/schedule': typeof AuthenticatedScheduleRoute
   '/summary': typeof AuthenticatedSummaryRoute
   '/tailors': typeof AuthenticatedTailorsRoute
@@ -201,7 +233,9 @@ export interface FileRoutesByTo {
   '/services/dress-alteration-nairobi': typeof ServicesDressAlterationNairobiRoute
   '/services/suit-repair-nairobi': typeof ServicesSuitRepairNairobiRoute
   '/services/zip-repair-nairobi': typeof ServicesZipRepairNairobiRoute
+  '/messages/$chatId': typeof AuthenticatedMessagesChatIdRoute
   '/orders/$orderId': typeof AuthenticatedOrdersOrderIdRouteWithChildren
+  '/messages': typeof AuthenticatedMessagesIndexRoute
   '/orders': typeof AuthenticatedOrdersIndexRoute
   '/orders/$orderId/report': typeof AuthenticatedOrdersOrderIdReportRoute
 }
@@ -217,9 +251,11 @@ export interface FileRoutesById {
   '/_authenticated/batch-review': typeof AuthenticatedBatchReviewRoute
   '/_authenticated/confirm-condition': typeof AuthenticatedConfirmConditionRoute
   '/_authenticated/confirmation': typeof AuthenticatedConfirmationRoute
+  '/_authenticated/fundi': typeof AuthenticatedFundiRoute
   '/_authenticated/item': typeof AuthenticatedItemRoute
   '/_authenticated/map-view': typeof AuthenticatedMapViewRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
+  '/_authenticated/rider': typeof AuthenticatedRiderRoute
   '/_authenticated/schedule': typeof AuthenticatedScheduleRoute
   '/_authenticated/summary': typeof AuthenticatedSummaryRoute
   '/_authenticated/tailors': typeof AuthenticatedTailorsRoute
@@ -227,7 +263,9 @@ export interface FileRoutesById {
   '/services/dress-alteration-nairobi': typeof ServicesDressAlterationNairobiRoute
   '/services/suit-repair-nairobi': typeof ServicesSuitRepairNairobiRoute
   '/services/zip-repair-nairobi': typeof ServicesZipRepairNairobiRoute
+  '/_authenticated/messages/$chatId': typeof AuthenticatedMessagesChatIdRoute
   '/_authenticated/orders/$orderId': typeof AuthenticatedOrdersOrderIdRouteWithChildren
+  '/_authenticated/messages/': typeof AuthenticatedMessagesIndexRoute
   '/_authenticated/orders/': typeof AuthenticatedOrdersIndexRoute
   '/_authenticated/orders/$orderId/report': typeof AuthenticatedOrdersOrderIdReportRoute
 }
@@ -243,9 +281,11 @@ export interface FileRouteTypes {
     | '/batch-review'
     | '/confirm-condition'
     | '/confirmation'
+    | '/fundi'
     | '/item'
     | '/map-view'
     | '/onboarding'
+    | '/rider'
     | '/schedule'
     | '/summary'
     | '/tailors'
@@ -253,7 +293,9 @@ export interface FileRouteTypes {
     | '/services/dress-alteration-nairobi'
     | '/services/suit-repair-nairobi'
     | '/services/zip-repair-nairobi'
+    | '/messages/$chatId'
     | '/orders/$orderId'
+    | '/messages/'
     | '/orders/'
     | '/orders/$orderId/report'
   fileRoutesByTo: FileRoutesByTo
@@ -267,9 +309,11 @@ export interface FileRouteTypes {
     | '/batch-review'
     | '/confirm-condition'
     | '/confirmation'
+    | '/fundi'
     | '/item'
     | '/map-view'
     | '/onboarding'
+    | '/rider'
     | '/schedule'
     | '/summary'
     | '/tailors'
@@ -277,7 +321,9 @@ export interface FileRouteTypes {
     | '/services/dress-alteration-nairobi'
     | '/services/suit-repair-nairobi'
     | '/services/zip-repair-nairobi'
+    | '/messages/$chatId'
     | '/orders/$orderId'
+    | '/messages'
     | '/orders'
     | '/orders/$orderId/report'
   id:
@@ -292,9 +338,11 @@ export interface FileRouteTypes {
     | '/_authenticated/batch-review'
     | '/_authenticated/confirm-condition'
     | '/_authenticated/confirmation'
+    | '/_authenticated/fundi'
     | '/_authenticated/item'
     | '/_authenticated/map-view'
     | '/_authenticated/onboarding'
+    | '/_authenticated/rider'
     | '/_authenticated/schedule'
     | '/_authenticated/summary'
     | '/_authenticated/tailors'
@@ -302,7 +350,9 @@ export interface FileRouteTypes {
     | '/services/dress-alteration-nairobi'
     | '/services/suit-repair-nairobi'
     | '/services/zip-repair-nairobi'
+    | '/_authenticated/messages/$chatId'
     | '/_authenticated/orders/$orderId'
+    | '/_authenticated/messages/'
     | '/_authenticated/orders/'
     | '/_authenticated/orders/$orderId/report'
   fileRoutesById: FileRoutesById
@@ -393,6 +443,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedConfirmationRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/fundi': {
+      id: '/_authenticated/fundi'
+      path: '/fundi'
+      fullPath: '/fundi'
+      preLoaderRoute: typeof AuthenticatedFundiRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/item': {
       id: '/_authenticated/item'
       path: '/item'
@@ -412,6 +469,13 @@ declare module '@tanstack/react-router' {
       path: '/onboarding'
       fullPath: '/onboarding'
       preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/rider': {
+      id: '/_authenticated/rider'
+      path: '/rider'
+      fullPath: '/rider'
+      preLoaderRoute: typeof AuthenticatedRiderRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/schedule': {
@@ -463,6 +527,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesZipRepairNairobiRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/messages/': {
+      id: '/_authenticated/messages/'
+      path: '/messages'
+      fullPath: '/messages/'
+      preLoaderRoute: typeof AuthenticatedMessagesIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/messages/$chatId': {
+      id: '/_authenticated/messages/$chatId'
+      path: '/messages/$chatId'
+      fullPath: '/messages/$chatId'
+      preLoaderRoute: typeof AuthenticatedMessagesChatIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/orders/': {
       id: '/_authenticated/orders/'
       path: '/orders'
@@ -506,13 +584,17 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBatchReviewRoute: typeof AuthenticatedBatchReviewRoute
   AuthenticatedConfirmConditionRoute: typeof AuthenticatedConfirmConditionRoute
   AuthenticatedConfirmationRoute: typeof AuthenticatedConfirmationRoute
+  AuthenticatedFundiRoute: typeof AuthenticatedFundiRoute
   AuthenticatedItemRoute: typeof AuthenticatedItemRoute
   AuthenticatedMapViewRoute: typeof AuthenticatedMapViewRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
+  AuthenticatedRiderRoute: typeof AuthenticatedRiderRoute
   AuthenticatedScheduleRoute: typeof AuthenticatedScheduleRoute
   AuthenticatedSummaryRoute: typeof AuthenticatedSummaryRoute
   AuthenticatedTailorsRoute: typeof AuthenticatedTailorsRoute
+  AuthenticatedMessagesChatIdRoute: typeof AuthenticatedMessagesChatIdRoute
   AuthenticatedOrdersOrderIdRoute: typeof AuthenticatedOrdersOrderIdRouteWithChildren
+  AuthenticatedMessagesIndexRoute: typeof AuthenticatedMessagesIndexRoute
   AuthenticatedOrdersIndexRoute: typeof AuthenticatedOrdersIndexRoute
 }
 
@@ -520,13 +602,17 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBatchReviewRoute: AuthenticatedBatchReviewRoute,
   AuthenticatedConfirmConditionRoute: AuthenticatedConfirmConditionRoute,
   AuthenticatedConfirmationRoute: AuthenticatedConfirmationRoute,
+  AuthenticatedFundiRoute: AuthenticatedFundiRoute,
   AuthenticatedItemRoute: AuthenticatedItemRoute,
   AuthenticatedMapViewRoute: AuthenticatedMapViewRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
+  AuthenticatedRiderRoute: AuthenticatedRiderRoute,
   AuthenticatedScheduleRoute: AuthenticatedScheduleRoute,
   AuthenticatedSummaryRoute: AuthenticatedSummaryRoute,
   AuthenticatedTailorsRoute: AuthenticatedTailorsRoute,
+  AuthenticatedMessagesChatIdRoute: AuthenticatedMessagesChatIdRoute,
   AuthenticatedOrdersOrderIdRoute: AuthenticatedOrdersOrderIdRouteWithChildren,
+  AuthenticatedMessagesIndexRoute: AuthenticatedMessagesIndexRoute,
   AuthenticatedOrdersIndexRoute: AuthenticatedOrdersIndexRoute,
 }
 

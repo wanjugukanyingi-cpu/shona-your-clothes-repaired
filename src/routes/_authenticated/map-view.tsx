@@ -4,12 +4,16 @@ import { MobileFrame } from "@/components/MobileFrame";
 import { TailorsMap } from "@/components/TailorsMap";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Star, ShieldCheck } from "lucide-react";
-import { getState, setState, TAILORS, type Tailor } from "@/lib/prototype-store";
+import { getState, setState, type Tailor } from "@/lib/prototype-store";
+
+import {listFundis} from '@/lib/providers.functions';
+import {distanceKm} from '@/lib/provider-rules';
 
 export const Route = createFileRoute("/_authenticated/map-view")({
   validateSearch: (search: Record<string, unknown>) => ({
     nearest: search.nearest === 1 || search.nearest === "1" ? 1 : undefined,
   }),
+  loader: () => listFundis(),
   component: MapView,
   head: () => ({ meta: [{ title: "Map View — Shona" }, { name: "description", content: "Manage your Shona garment repair request." }, { property: "og:title", content: "Map View — Shona" }, { property: "og:description", content: "Manage your Shona garment repair request." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
 });
@@ -18,50 +22,20 @@ function MapView() {
   const navigate = useNavigate();
   const { nearest } = Route.useSearch();
   const [userLocation, setUserLocation] = useState<{ lng: number; lat: number } | null>(null);
-  const [tailors, setTailors] = useState<Tailor[]>(TAILORS);
+  const [tailors, setTailors] = useState<Tailor[]>(Route.useLoaderData());
   const [selectedId, setSelectedId] = useState<string | null>(getState().selectedTailorId);
   const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
-  // Geolocation: re-anchor tailors around user, fallback to Nairobi CBD.
+  const availableFundis = Route.useLoaderData();
   useEffect(() => {
     const apply = (lng: number, lat: number) => {
-      setUserLocation({ lng, lat });
-      const anchored = TAILORS.map((t, i) => {
-        const angle = (i / TAILORS.length) * Math.PI * 2;
-        const r = 0.005 + i * 0.003;
-        return { ...t, lng: lng + Math.cos(angle) * r, lat: lat + Math.sin(angle) * r };
-      });
-      setTailors(anchored);
-
-      if (nearest) {
-        let best = anchored[0];
-        let bestD = Infinity;
-        for (const t of anchored) {
-          const dx = t.lng - lng;
-          const dy = t.lat - lat;
-          const d = dx * dx + dy * dy;
-          if (d < bestD) {
-            bestD = d;
-            best = t;
-          }
-        }
-        setSelectedId(best.id);
-        setTimeout(() => {
-          cardRefs.current[best.id]?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }, 300);
-      }
+      setUserLocation({lng,lat});
+      const ranked = availableFundis.map(t => ({...t,distanceKm: Math.round(distanceKm({lng,lat},t)*10)/10})).sort((a,b)=>a.distanceKm-b.distanceKm);
+      setTailors(ranked);
+      if(nearest && ranked[0]) setSelectedId(ranked[0].id);
     };
-
-    if (!navigator.geolocation) {
-      apply(36.8219, -1.2864);
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (pos) => apply(pos.coords.longitude, pos.coords.latitude),
-      () => apply(36.8219, -1.2864),
-      { enableHighAccuracy: true, timeout: 8000 }
-    );
-  }, [nearest]);
+    navigator.geolocation?.getCurrentPosition(pos=>apply(pos.coords.longitude,pos.coords.latitude),()=>{}, {enableHighAccuracy:true,timeout:8000});
+  }, [nearest,availableFundis]);
 
   const handleMarkerSelect = useCallback((id: string) => {
     setSelectedId(id);
@@ -74,6 +48,7 @@ function MapView() {
     const reset = prev.selectedTailorId !== id;
     setState({
       selectedTailorId: id,
+      selectedTailor: tailors.find(t=>t.id===id) ?? null,
       ...(reset
         ? {
             garments: [],
@@ -110,6 +85,7 @@ function MapView() {
 
         {/* List: ~40% */}
         <div className="flex-[4] min-h-0 overflow-y-auto bg-background px-5 py-4 space-y-3">
+          {!tailors.length && <div className="py-8 text-center"><p className="font-medium">No approved fundis yet.</p><p className="mt-2 text-sm text-muted-foreground">Shona is onboarding local fundis.</p><Button asChild variant="outline" className="mt-4"><Link to="/fundi">Join as a fundi</Link></Button></div>}
           {tailors.map((t) => {
             const active = selectedId === t.id;
             return (
@@ -136,11 +112,8 @@ function MapView() {
                       )}
                     </div>
                     <div className="mt-0.5 flex items-center gap-3 text-sm text-muted-foreground">
-                      <span className="inline-flex items-center gap-1">
-                        <Star className="h-3.5 w-3.5 fill-primary text-primary" />
-                        {t.rating.toFixed(1)}
-                      </span>
-                      <span>{t.distanceKm} km away</span>
+                      <span>{t.neighborhood}</span>
+                      {userLocation && <span>{t.distanceKm} km away</span>}
                     </div>
                   </div>
                 </div>
