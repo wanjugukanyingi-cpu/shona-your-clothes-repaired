@@ -68,10 +68,12 @@ const readOrdersFn = createServerFn({ method: 'GET' }).middleware([requireSupaba
   });
 
 const saveSupportFn = createServerFn({ method:'POST' }).middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ orderId:z.string(), concern:z.enum(['poor_finishing','incorrect_outcome','garment_damaged','wrong_fit','logistics_concern','other']), description:z.string().max(600), images:z.array(z.string().max(300)).max(6) }))
+  .inputValidator(z.object({ orderId:z.string(), concern:z.enum(['poor_finishing','incorrect_outcome','garment_damaged','wrong_fit','logistics_concern','other']), description:z.string().max(600), images:z.array(z.string().max(300)).max(6),hasGarment:z.boolean().default(false) }))
   .handler(async ({data,context}) => {
-    if (requiresEvidence(data.concern) && !data.images.length) throw new Error('Please add a photo.');
-    const {data:id,error}=await context.supabase.rpc('submit_shona_support',{p_order:data.orderId,p_concern:data.concern,p_description:data.description,p_images:data.images});
+    const {data:order,error:orderError}=await context.supabase.from('orders').select('status').eq('id',data.orderId).eq('user_id',context.userId).maybeSingle();
+    if(orderError||!order)throw new Error('Order unavailable.');
+    if (requiresEvidence(data.concern,data.hasGarment,order.status) && !data.images.length) throw new Error('Please add a photo.');
+    const {data:id,error}=await context.supabase.rpc('submit_shona_support_case',{p_order:data.orderId,p_concern:data.concern,p_description:data.description,p_images:data.images,p_has_garment:data.hasGarment});
     if(error || !id) throw new Error('Your request could not be saved. Please try again.');
     return id;
   });
