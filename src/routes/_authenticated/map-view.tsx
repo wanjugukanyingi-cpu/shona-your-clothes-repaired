@@ -4,7 +4,7 @@ import { MobileFrame } from "@/components/MobileFrame";
 import { TailorsMap } from "@/components/TailorsMap";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Star, ShieldCheck } from "lucide-react";
-import { getState, setState, type Tailor } from "@/lib/prototype-store";
+import { getState, setState, TAILORS, type Tailor } from "@/lib/prototype-store";
 
 import {listFundis} from '@/lib/providers.functions';
 import {distanceKm} from '@/lib/provider-rules';
@@ -13,9 +13,9 @@ export const Route = createFileRoute("/_authenticated/map-view")({
   validateSearch: (search: Record<string, unknown>) => ({
     nearest: search.nearest === 1 || search.nearest === "1" ? 1 : undefined,
   }),
-  loader: () => listFundis(),
+  loader: async () => { const approved = await listFundis(); return approved.length ? approved : TAILORS; },
   component: MapView,
-  head: () => ({ meta: [{ title: "Map View — Shona" }, { name: "description", content: "Manage your Shona garment repair request." }, { property: "og:title", content: "Map View — Shona" }, { property: "og:description", content: "Manage your Shona garment repair request." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  head: () => ({ meta: [{ title: "Tailors Near You — Shona" }, { name: "description", content: "Manage your Shona garment repair request." }, { property: "og:title", content: "Tailors Near You — Shona" }, { property: "og:description", content: "Manage your Shona garment repair request." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
 });
 
 function MapView() {
@@ -70,7 +70,7 @@ function MapView() {
           <Link to="/tailors" className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground">
             <ArrowLeft className="h-4 w-4" /> Back
           </Link>
-          <h1 className="text-2xl font-bold tracking-tight">Map View</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Tailors near you</h1>
         </div>
 
         {/* Map: ~60% */}
@@ -85,8 +85,7 @@ function MapView() {
 
         {/* List: ~40% */}
         <div className="flex-[4] min-h-0 overflow-y-auto bg-background px-5 py-4 space-y-3">
-          {!tailors.length && <div className="py-8 text-center"><p className="font-medium">No approved fundis yet.</p><p className="mt-2 text-sm text-muted-foreground">Shona is onboarding local fundis.</p><Button asChild variant="outline" className="mt-4"><Link to="/fundi">Join as a fundi</Link></Button></div>}
-          {tailors.map((t) => {
+                    {tailors.map((t) => {
             const active = selectedId === t.id;
             return (
               <div

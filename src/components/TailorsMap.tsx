@@ -1,6 +1,4 @@
-import { useEffect, useRef } from "react";
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
+import { useEffect, useRef, useState } from "react";
 import type { Tailor } from "@/lib/prototype-store";
 
 type Props = {
@@ -10,106 +8,121 @@ type Props = {
   onMarkerSelect: (id: string) => void;
 };
 
-const tailorIcon = (highlight: boolean) =>
-  L.divIcon({
-    className: "",
-    html: `<div style="
-      width:${highlight ? 40 : 32}px;height:${highlight ? 40 : 32}px;
-      border-radius:9999px;background:#E68A19;color:white;
-      display:flex;align-items:center;justify-content:center;
-      font-weight:700;font-size:12px;border:3px solid white;
-      box-shadow:0 2px 8px rgba(0,0,0,0.3);
-      transform:translate(-50%,-50%);
-      ${highlight ? "outline:3px solid #E68A19;outline-offset:2px;" : ""}
-    ">📍</div>`,
-    iconSize: [0, 0],
-  });
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type G = any;
+declare global {
+  interface Window {
+    google?: G;
+    __shonaMapsReady?: () => void;
+  }
+}
 
-const userIcon = L.divIcon({
-  className: "",
-  html: `<div style="
-    width:16px;height:16px;border-radius:9999px;background:#1d4ed8;
-    border:3px solid white;box-shadow:0 0 0 4px rgba(29,78,216,0.25);
-    transform:translate(-50%,-50%);
-  "></div>`,
-  iconSize: [0, 0],
-});
+let loader: Promise<void> | null = null;
+function loadGoogleMaps(): Promise<void> {
+  if (window.google?.maps?.Map) return Promise.resolve();
+  if (loader) return loader;
+  loader = new Promise((resolve, reject) => {
+    const key = import.meta.env["VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY"];
+    const channel = import.meta.env["VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_TRACKING_ID"];
+    window.__shonaMapsReady = () => resolve();
+    const s = document.createElement("script");
+    s.src = `https://maps.googleapis.com/maps/api/js?key=${key}&loading=async&callback=__shonaMapsReady&channel=${channel}`;
+    s.async = true;
+    s.onerror = () => {
+      loader = null;
+      reject(new Error("Google Maps failed to load"));
+    };
+    document.head.appendChild(s);
+  });
+  return loader;
+}
 
 export function TailorsMap({ tailors, userLocation, selectedId, onMarkerSelect }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<L.Map | null>(null);
-  const markersRef = useRef<Record<string, L.Marker>>({});
+  const mapRef = useRef<G>(null);
+  const markersRef = useRef<Record<string, G>>({});
+  const userMarkerRef = useRef<G>(null);
+  const infoRef = useRef<G>(null);
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
 
-  // Init map once
   useEffect(() => {
-    if (!containerRef.current || mapRef.current) return;
-    const center: [number, number] = userLocation
-      ? [userLocation.lat, userLocation.lng]
-      : [-1.2921, 36.8219]; // Nairobi default
-
-    const map = L.map(containerRef.current, {
-      center,
-      zoom: 13,
-      zoomControl: true,
-      attributionControl: true,
-    });
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "© OpenStreetMap contributors",
-      maxZoom: 19,
-    }).addTo(map);
-    mapRef.current = map;
-
+    let cancelled = false;
+    loadGoogleMaps()
+      .then(() => {
+        if (cancelled || !containerRef.current || mapRef.current) return;
+        const g = window.google;
+        mapRef.current = new g.maps.Map(containerRef.current, {
+          center: { lat: -1.2921, lng: 36.8219 },
+          zoom: 13,
+          clickableIcons: false,
+          disableDefaultUI: true,
+          zoomControl: true,
+          styles: [{ featureType: "poi", stylers: [{ visibility: "off" }] }],
+        });
+        infoRef.current = new g.maps.InfoWindow();
+        setReady(true);
+      })
+      .catch(() => !cancelled && setFailed(true));
     return () => {
-      map.remove();
-      mapRef.current = null;
-      markersRef.current = {};
+      cancelled = true;
     };
   }, []);
 
-  // Add/refresh markers when data changes
   useEffect(() => {
     const map = mapRef.current;
-    if (!map) return;
-
-    // Clear existing
-    Object.values(markersRef.current).forEach((m) => m.remove());
+    if (!ready || !map) return;
+    const g = window.google;
+    Object.values(markersRef.current).forEach((m) => m.setMap(null));
     markersRef.current = {};
-
-    const bounds = L.latLngBounds([]);
-
+    userMarkerRef.current?.setMap(null);
+    const bounds = new g.maps.LatLngBounds();
+    let count = 0;
     if (userLocation) {
-      L.marker([userLocation.lat, userLocation.lng], { icon: userIcon }).addTo(map);
-      bounds.extend([userLocation.lat, userLocation.lng]);
+      userMarkerRef.current = new g.maps.Marker({
+        map,
+        position: userLocation,
+        title: "You",
+        icon: { path: g.maps.SymbolPath.CIRCLE, scale: 8, fillColor: "#1d4ed8", fillOpacity: 1, strokeColor: "#fff", strokeWeight: 3 },
+      });
+      bounds.extend(userLocation);
+      count++;
     }
-
     tailors.forEach((t) => {
-      const marker = L.marker([t.lat, t.lng], {
-        icon: tailorIcon(selectedId === t.id),
-      })
-        .addTo(map)
-        .bindPopup(
-          `<div style="font-family:inherit;">
-             <div style="font-weight:600;font-size:13px;">${t.name}</div>
-             <div style="font-size:11px;color:#666;">★ ${t.rating.toFixed(1)} · ${t.distanceKm} km</div>
-           </div>`
-        )
-        .on("click", () => onMarkerSelect(t.id));
+      const marker = new g.maps.Marker({ map, position: { lat: t.lat, lng: t.lng }, title: t.name });
+      marker.addListener("click", () => onMarkerSelect(t.id));
       markersRef.current[t.id] = marker;
-      bounds.extend([t.lat, t.lng]);
+      bounds.extend({ lat: t.lat, lng: t.lng });
+      count++;
     });
+    if (count > 1) map.fitBounds(bounds, 40);
+    else if (count === 1) map.setCenter(bounds.getCenter());
+  }, [ready, tailors, userLocation, onMarkerSelect]);
 
-    if (bounds.isValid()) {
-      map.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
-    }
-  }, [tailors, userLocation, onMarkerSelect]);
-
-  // Update icons on selection change
   useEffect(() => {
-    Object.entries(markersRef.current).forEach(([id, marker]) => {
-      marker.setIcon(tailorIcon(selectedId === id));
-      if (selectedId === id) marker.openPopup();
-    });
-  }, [selectedId]);
+    if (!ready || !selectedId) return;
+    const marker = markersRef.current[selectedId];
+    const t = tailors.find((x) => x.id === selectedId);
+    if (!marker || !t || !infoRef.current) return;
+    const el = document.createElement("div");
+    const name = document.createElement("strong");
+    name.textContent = t.name;
+    const sub = document.createElement("div");
+    sub.style.fontSize = "11px";
+    sub.textContent = `${t.neighborhood}${userLocation ? ` · ${t.distanceKm} km` : ""}`;
+    el.append(name, sub);
+    infoRef.current.setContent(el);
+    infoRef.current.open({ map: mapRef.current, anchor: marker });
+  }, [ready, selectedId, tailors, userLocation]);
 
-  return <div ref={containerRef} className="h-full w-full" />;
+  return (
+    <div className="relative h-full w-full">
+      <div ref={containerRef} className="h-full w-full" />
+      {failed && (
+        <div className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-muted-foreground">
+          The map could not load. You can still pick a tailor below.
+        </div>
+      )}
+    </div>
+  );
 }

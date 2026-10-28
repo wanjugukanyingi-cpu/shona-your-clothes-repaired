@@ -38,7 +38,6 @@ function Tailors() {
             </button>
           </div>
         </div>
-        <div className="mt-4 flex flex-wrap gap-3"><Button asChild variant="outline" size="sm"><Link to="/messages">Messages</Link></Button><Button asChild variant="ghost" size="sm"><Link to="/fundi">Join as fundi</Link></Button><Button asChild variant="ghost" size="sm"><Link to="/rider">Join as rider</Link></Button></div>
         <p className="mt-2 text-sm text-muted-foreground">A small, curated network of verified tailors near you.</p>
 
         <div className="flex-1 flex flex-col items-center justify-center gap-6">
