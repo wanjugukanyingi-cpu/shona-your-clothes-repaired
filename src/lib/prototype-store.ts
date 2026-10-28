@@ -11,6 +11,8 @@ export type Tailor = {
   lng: number;
   lat: number;
   verified?: boolean;
+  neighborhood?: string;
+  available?: boolean;
   yearsExperience?: number;
   completedRepairs?: number;
   /** Real, tailor-approved business phone (E.164). Leave unset until confirmed. */
@@ -103,6 +105,13 @@ export type Order = {
 };
 
 export type State = {
+  selectedTailor: Tailor | null;
+  customerName: string;
+  customerPhone: string;
+  pickupAddress: string;
+  pickupNeighborhood: string;
+  pickupLat: number | null;
+  pickupLng: number | null;
   serviceType: 'repair' | 'alteration';
   submissionKey: string | null;
   waitlistJoined: boolean;
@@ -126,6 +135,8 @@ export type State = {
 const STORAGE_KEY = "shona.proto.v3";
 
 const defaultState: State = {
+  selectedTailor: null,
+  customerName: '', customerPhone: '', pickupAddress: '', pickupNeighborhood: '', pickupLat: null, pickupLng: null,
   serviceType: 'repair',
   submissionKey: null,
   waitlistJoined: false,
