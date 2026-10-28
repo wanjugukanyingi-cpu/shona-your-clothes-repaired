@@ -1,5 +1,11 @@
 # Shona master refinement
 
+## In-app fundi and rider communication request
+- [ ] Agree the customer–fundi chat, bilingual prompts and notification scope.
+- [ ] Plan fundi onboarding, verification and booking dashboard.
+- [ ] Plan rider onboarding, dispatch, post-booking communication and notifications.
+- [ ] Confirm assignment and voice/video requirements before implementation.
+
 ## Current garment conversation request
 - [x] Photo-first capture and account-saved ongoing Shona conversation.
 - [x] Real multimodal replies and updated structured repair brief.
