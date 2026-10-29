@@ -13,6 +13,7 @@
 - Record photo approvals in a server-written, owner-readable ledger; the authenticated upload handler screens bytes before upload and chat/review require this approval so clients cannot bypass moderation.
 - Keep human provider chats separate from AI garment history and authorize reads, writes and signed images through conversation membership and current assignment; this prevents whole-account history and stale-rider disclosure.
 - Provider accounts own applications but approval and separate provider-role grants require audited staff checks; providers never inherit staff access.
+- Use the shared provider application schema to normalize phone numbers in both the form and authenticated submission; retain required coordinates and reuse the staff-only admin queue for both provider kinds.
 - Bind approved fundis, contact details, repair approvals and pickup tasks within the booking transaction; chat never submits a booking.
 - Dispatch uses locked delivery tasks, sequential proximity-ranked offers and a wake-on-offer scheduler that stops after drain; browser timers are never the authority for acceptance or expiry.
 - Keep support separate from delivery status; serialize submissions on the owned order, snapshot original evidence, and record staff-only findings separately from customer-visible decisions.

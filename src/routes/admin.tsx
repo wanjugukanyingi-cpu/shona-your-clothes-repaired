@@ -59,7 +59,7 @@ type Tab = "orders" | "locations" | "repairs" | "tailors" | "business" | "provid
 
 function AdminDashboard() {
   const {orders,support}=Route.useLoaderData();
-  const [tab,setTab]=useState<Tab>("orders");
+  const [tab,setTab]=useState<Tab>("providers");
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -74,11 +74,11 @@ function AdminDashboard() {
           </Link>
         </div>
         <nav className="mx-auto max-w-6xl px-6 flex gap-1 overflow-x-auto">
+          <TabBtn icon={Users} label="Fundi & rider applications" active={tab === "providers"} onClick={() => setTab("providers")} />
           <TabBtn icon={Package} label="Orders" active={tab === "orders"} onClick={() => setTab("orders")} />
           <TabBtn icon={MapPin} label="Locations" active={tab === "locations"} onClick={() => setTab("locations")} />
           <TabBtn icon={Scissors} label="Repairs" active={tab === "repairs"} onClick={() => setTab("repairs")} />
           <TabBtn icon={Users} label="Tailors" active={tab === "tailors"} onClick={() => setTab("tailors")} />
-          <TabBtn icon={Users} label="Provider approvals" active={tab === "providers"} onClick={() => setTab("providers")} />
           <TabBtn icon={TrendingUp} label="Business" active={tab === "business"} onClick={() => setTab("business")} />
         </nav>
       </header>
@@ -112,15 +112,15 @@ function TabBtn({
   onClick: () => void;
 }) {
   return (
-    <button
+    <Button variant="ghost"
       onClick={onClick}
-      className={`inline-flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
+      className={`h-auto shrink-0 rounded-none inline-flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
         active ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
       }`}
     >
       <Icon className="h-4 w-4" />
       {label}
-    </button>
+    </Button>
   );
 }
 

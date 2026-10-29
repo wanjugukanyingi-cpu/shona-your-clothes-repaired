@@ -17,6 +17,7 @@ export function ProviderReviews() {
     [error, setError] = useState("");
   const [reportMessages,setReportMessages]=useState<Record<string,string>>({});
   const refresh = useCallback(() => {
+    setError("");
     void listProviderReviews()
       .then(setData)
       .catch((e) => setError(e.message));
@@ -37,15 +38,18 @@ export function ProviderReviews() {
   }
   return (
     <section className="space-y-6">
-      <h2 className="text-xl font-semibold">Provider applications</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-xl font-semibold">Fundi & rider applications</h2>
+        <Button variant="outline" size="sm" onClick={refresh}>Refresh</Button>
+      </div>
       {error && (
         <p role="alert" className="text-destructive">
           {error}
         </p>
       )}
-      {!data ? (
+      {!data && !error ? (
         <p>Loading…</p>
-      ) : (
+      ) : data ? (
         <>
           <div className="divide-y divide-border">
             {!data.applications.length && (
@@ -62,6 +66,8 @@ export function ProviderReviews() {
                       {p.neighborhood} · {p.phone} · {p.activation_status}
                     </p>
                     <p className="mt-2 text-sm">{p.details}</p>
+                    {p.email && <p className="text-sm text-muted-foreground">{p.email}</p>}
+                    <p className="text-xs text-muted-foreground">Applied {new Date(p.created_at).toLocaleDateString()}</p>
                   </div>
                   <Button
                     variant="outline"
@@ -196,7 +202,7 @@ export function ProviderReviews() {
             ))
           )}
         </>
-      )}
+      ) : null}
     </section>
   );
 }
