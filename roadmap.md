@@ -1,5 +1,10 @@
 # Shona master refinement
 
+## Provider application submission correction
+- [ ] Fix fundi and rider submission, explain missing location, and accept usual Kenyan phone formats.
+- [ ] Confirm the existing admin application queue and protected access; reuse existing pages.
+- [ ] Verify signed-in submission and saved application readback for both dashboards.
+
 ## Provider dashboard access
 - [x] Make separate fundi and rider entrances prominent on the public opening and account pages, and preserve their destination through sign-in; checked visible phone-sized entrances, signed-out redirects and signed-in application forms for both dashboards.
 
