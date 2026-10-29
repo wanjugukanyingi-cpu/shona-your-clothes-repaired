@@ -15,6 +15,7 @@ import {
   acknowledgeProviderAlert,
 } from "@/lib/providers.functions";
 import { useProviderUpdates } from "@/hooks/use-provider-updates";
+import { providerApplicationSchema } from "@/lib/provider-application";
 export type WorkspaceData = Awaited<ReturnType<typeof loadProviderWorkspace>>;
 export function ProviderWorkspace({
   kind,
@@ -351,6 +352,8 @@ function ProviderApplication({
         : null,
     ),
     [busy, setBusy] = useState(false),
+    [locating, setLocating] = useState(false),
+    [saved, setSaved] = useState(false),
     [terms, setTerms] = useState(false),
     [error, setError] = useState("");
   return (
@@ -358,23 +361,18 @@ function ProviderApplication({
       className="max-w-xl space-y-4"
       onSubmit={async (e) => {
         e.preventDefault();
-        if (!location) return;
-        if(!/^\+[1-9]\d{7,14}$/.test(phone)){setError('Use your phone number with country code, for example +254…');return;}
+        if (!location) { setError("Tap Use operating location and allow location access first."); return; }
+        if (!terms) { setError("Tick the agreement before submitting."); return; }
+        const parsed = providerApplicationSchema.safeParse({ kind, name, phone, email, neighborhood: area, details, latitude: location.lat, longitude: location.lng });
+        if (!parsed.success) { setError("Check your name, phone, email and area. A phone number like 0727409131 is fine."); return; }
         setBusy(true);
         setError("");
+        setSaved(false);
         try {
           await applyProvider({
-            data: {
-              kind,
-              name,
-              phone,
-              email,
-              neighborhood: area,
-              details,
-              latitude: location.lat,
-              longitude: location.lng,
-            },
+            data: parsed.data,
           });
+          setSaved(true);
           onSaved();
         } catch (e) {
           setError(e instanceof Error ? e.message : "Application not saved.");
@@ -385,7 +383,7 @@ function ProviderApplication({
     >
       {[
         ["Name", name, setName],
-        ["Phone (+254…)", phone, setPhone],
+        ["Phone", phone, setPhone],
         ["Email (optional)", email, setEmail],
         ["Area / neighbourhood", area, setArea],
       ].map(([label, value, set]) => (
@@ -394,7 +392,8 @@ function ProviderApplication({
           <Input
             className="mt-2"
             required={label !== "Email (optional)"}
-            type={label === "Email (optional)" ? "email" : "text"}
+            type={label === "Email (optional)" ? "email" : label === "Phone" ? "tel" : "text"}
+            placeholder={label === "Phone" ? "0727409131" : undefined}
             value={value as string}
             onChange={(e) => (set as (v: string) => void)(e.target.value)}
           />
@@ -414,17 +413,22 @@ function ProviderApplication({
       <Button
         type="button"
         variant="outline"
-        onClick={() =>
+        disabled={locating || busy}
+        onClick={() => {
+          setError("");
+          if (!navigator.geolocation) { setError("Location is unavailable in this browser. Open Shona in your phone browser."); return; }
+          setLocating(true);
           navigator.geolocation.getCurrentPosition(
-            (pos) => setLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-            () => setError("Allow location access or try again."),
+            (pos) => { setLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude }); setLocating(false); },
+            () => { setLocating(false); setError("Location was not found. Allow location access in your browser, then try again."); },
             { enableHighAccuracy: true,timeout:10000 },
-          )
-        }
+          );
+        }}
       >
         <MapPin />
-        {location ? "Location selected · update" : "Use operating location"}
+        {locating ? "Finding your location…" : location ? "Location selected · update" : "Use operating location"}
       </Button>
+      {!location && <p className="text-sm text-muted-foreground">Select your location before submitting.</p>}
       <p className="text-xs text-muted-foreground">
         Your operating area is shown to customers. Phone and verification details are private.
       </p>
@@ -437,7 +441,8 @@ function ProviderApplication({
           {error}
         </p>
       )}
-      <Button type="submit" disabled={!terms || !location || busy}>
+      {saved && <p role="status" className="text-sm font-medium">Application saved. Awaiting Shona review.</p>}
+      <Button type="submit" disabled={busy || locating}>
         {busy ? "Saving…" : "Submit for review"}
       </Button>
     </form>

@@ -3,17 +3,8 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { unwrapClient } from "./cloud.functions";
 import type { Tailor } from "./prototype-store";
+import { providerApplicationSchema } from "./provider-application";
 
-const applicationSchema = z.object({
-  kind: z.enum(["tailor", "delivery"]),
-  name: z.string().trim().min(2).max(100),
-  phone: z.string().regex(/^\+[1-9]\d{7,14}$/),
-  neighborhood: z.string().trim().min(2).max(150),
-  email: z.union([z.string().email(), z.literal("")]),
-  latitude: z.number().min(-90).max(90),
-  longitude: z.number().min(-180).max(180),
-  details: z.string().max(2000),
-});
 const list = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<Tailor[]> => {
@@ -105,7 +96,7 @@ const workspace = createServerFn({ method: "GET" })
   });
 const apply = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(applicationSchema)
+  .inputValidator(providerApplicationSchema)
   .handler(async ({ data, context }) => {
     const { data: id, error } = await context.supabase.rpc("shona_apply_provider", {
       p_data: data,
