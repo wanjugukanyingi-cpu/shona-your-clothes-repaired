@@ -1,6 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { communicationFee, nearestEligibleRider, requiredProviderChecks } from "./provider-rules";
+import { canPreviewFundiChat, communicationFee, nearestEligibleRider, requiredProviderChecks } from "./provider-rules";
 describe("Provider communication and dispatch rules", () => {
+  it("allows chat previews for all six example tailors only", () => {
+    for (const id of ["1", "2", "3", "4", "5", "6"]) expect(canPreviewFundiChat(id)).toBe(true);
+    expect(canPreviewFundiChat("unknown")).toBe(false);
+    expect(canPreviewFundiChat("c792c726-0c58-4e48-92d1-807a313ee478")).toBe(false);
+  });
   it("charges no additional customer communication fee", () => {
     expect(communicationFee).toBe(0);
   });

@@ -1,3 +1,9 @@
+import { TAILORS } from "./prototype-store";
+
+// Only the existing example listings can open a local chat preview.
+export function canPreviewFundiChat(providerId: string) {
+  return TAILORS.some((tailor) => tailor.id === providerId);
+}
 export const communicationFee = 0;
 export type ChatLanguage = "en" | "sw";
 export const chatGreetings: Record<ChatLanguage, string> = {
