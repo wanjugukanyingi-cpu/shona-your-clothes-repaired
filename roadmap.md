@@ -1,9 +1,10 @@
 # Shona master refinement
 
 ## Provider application submission correction
-- [ ] Fix fundi and rider submission, explain missing location, and accept usual Kenyan phone formats.
-- [ ] Confirm the existing admin application queue and protected access; reuse existing pages.
-- [ ] Verify signed-in submission and saved application readback for both dashboards.
+- [x] Fix fundi and rider submission, explain missing location, and accept usual Kenyan phone formats; 10 tests passed.
+- [x] Confirm the existing admin application queue and protected access; reuse /admin, open on fundi and rider applications, and add refresh without creating duplicate pages.
+- [x] Verify signed-in submission and saved application readback for both dashboards, plus nonstaff admin denial; two explicitly labelled pending QA applications were saved, not approved.
+- [ ] Verify authorized admin applicant review end-to-end; blocker: no staff/admin role exists and previous role elevation was declined.
 
 ## Provider dashboard access
 - [x] Make separate fundi and rider entrances prominent on the public opening and account pages, and preserve their destination through sign-in; checked visible phone-sized entrances, signed-out redirects and signed-in application forms for both dashboards.
