@@ -12,6 +12,7 @@
 - Compose repair chat with installed AI Elements primitives and stream authenticated model calls through a server route; never send client-provided image URLs to the model without validating private owner paths.
 - Record photo approvals in a server-written, owner-readable ledger; the authenticated upload handler screens bytes before upload and chat/review require this approval so clients cannot bypass moderation.
 - Keep human provider chats separate from AI garment history and authorize reads, writes and signed images through conversation membership and current assignment; this prevents whole-account history and stale-rider disclosure.
+- Reuse the provider chat surface for allowlisted example-tailor previews with local, explicitly labelled messages and no server writes, subscriptions or calls; previewing must not bypass live provider approval.
 - Provider accounts own applications but approval and separate provider-role grants require audited staff checks; providers never inherit staff access.
 - Use the shared provider application schema to normalize phone numbers in both the form and authenticated submission; retain required coordinates and reuse the staff-only admin queue for both provider kinds.
 - Bind approved fundis, contact details, repair approvals and pickup tasks within the booking transaction; chat never submits a booking.

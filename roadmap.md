@@ -1,5 +1,9 @@
 # Shona master refinement
 
+## Fundi chat preview
+- [x] Allow Open chat for example tailors using the existing chat surface with a clearly labelled local preview; live approval checks remain unchanged.
+- [x] Verified signed-in Open chat, English/Kiswahili, suggested questions, typed messages, call notice and return to repair review; zero server writes during preview, five rule tests passed and app validation clean.
+
 ## Provider application submission correction
 - [x] Fix fundi and rider submission, explain missing location, and accept usual Kenyan phone formats; 10 tests passed.
 - [x] Confirm the existing admin application queue and protected access; reuse /admin, open on fundi and rider applications, and add refresh without creating duplicate pages.

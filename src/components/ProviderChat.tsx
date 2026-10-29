@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Input } from "@/components/ui/input";
 import { MessageCircle, Send, Phone, Video, Loader2, ArrowLeft, Flag } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -12,8 +11,8 @@ import {
   reportHumanChat,
   startFundiEnquiry,
 } from "@/lib/provider-chat.functions";
-import { chatGreetings, chatQuestions, type ChatLanguage } from "@/lib/provider-rules";
-import { getState, setState } from "@/lib/prototype-store";
+import { canPreviewFundiChat, chatGreetings, chatQuestions, type ChatLanguage } from "@/lib/provider-rules";
+import { getState } from "@/lib/prototype-store";
 
 export function FundiEnquiry({
   providerId,
@@ -27,9 +26,15 @@ export function FundiEnquiry({
   const [language, setLanguage] = useState<ChatLanguage>("en"),
     [share, setShare] = useState(false),
     [chatId, setChatId] = useState<string | null>(null),
+    [preview, setPreview] = useState(false),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   async function start() {
+    if (canPreviewFundiChat(providerId)) {
+      setError("");
+      setPreview(true);
+      return;
+    }
     if (!garmentKey) return;
     if (!/^[0-9a-f-]{36}$/i.test(providerId)) {
       setError(
@@ -52,10 +57,10 @@ export function FundiEnquiry({
       setBusy(false);
     }
   }
-  if (chatId)
+  if (chatId || preview)
     return (
       <>
-        <ProviderChat id={chatId} />
+        <ProviderChat id={chatId ?? providerId} preview={preview} initialLanguage={language} />
         <Button className="mt-4 h-12 w-full" onClick={onContinue}>
           Continue booking
         </Button>
@@ -79,7 +84,7 @@ export function FundiEnquiry({
       )}
       <Button
         className="h-12 w-full"
-        disabled={!garmentKey || busy}
+        disabled={(!garmentKey && !canPreviewFundiChat(providerId)) || busy}
         onClick={start}
       >
         <MessageCircle />
@@ -114,10 +119,10 @@ export function LanguageChoice({
     </div>
   );
 }
-export function ProviderChat({ id }: { id: string }) {
+export function ProviderChat({ id, preview = false, initialLanguage = "en" }: { id: string; preview?: boolean; initialLanguage?: ChatLanguage }) {
   type Data = Awaited<ReturnType<typeof readHumanChat>>;
   const [data, setData] = useState<Data | null>(null),
-    [language, setLanguage] = useState<ChatLanguage>("en"),
+    [language, setLanguage] = useState<ChatLanguage>(initialLanguage),
     [text, setText] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
@@ -128,6 +133,21 @@ export function ProviderChat({ id }: { id: string }) {
   const end = useRef<HTMLDivElement>(null),
     initialized = useRef(false);
   const refresh = useCallback(async () => {
+    if (preview && canPreviewFundiChat(id)) {
+      setData({
+        userId: "preview-customer",
+        providerName: getState().selectedTailor?.name ?? "Example fundi",
+        chat: {
+          id, customer_id: "preview-customer", customer_name: "Customer",
+          provider_id: id, language: initialLanguage, brief: null,
+          photo_paths: [], garment_key: null, order_id: null, task_id: null,
+          closed_at: null, customer_read_at: null, provider_read_at: null,
+          created_at: new Date().toISOString(),
+        },
+        messages: [], photos: [], orderPhotos: [],
+      });
+      return;
+    }
     const next = await readHumanChat({ data: { id } });
     setData(next);
     if (!initialized.current) {
@@ -135,9 +155,10 @@ export function ProviderChat({ id }: { id: string }) {
       initialized.current = true;
     }
     await markHumanChatRead({ data: { id } });
-  }, [id]);
+  }, [id, preview, initialLanguage]);
   useEffect(() => {
     void refresh().catch((e) => setError(e.message));
+    if (preview) return;
     const channel = supabase
       .channel(`human-chat-${id}-${crypto.randomUUID()}`)
       .on(
@@ -154,13 +175,26 @@ export function ProviderChat({ id }: { id: string }) {
     return () => {
       void supabase.removeChannel(channel);
     };
-  }, [id, refresh]);
+  }, [id, refresh, preview]);
   useEffect(() => {
     end.current?.scrollIntoView({ block: "nearest" });
   }, [data?.messages.length]);
   async function send(body: string, retry?: string) {
     if (!body.trim() || busy) return;
     const pending = { id: retry ?? crypto.randomUUID(), body };
+    if (preview) {
+      if (!canPreviewFundiChat(id)) return;
+      setData((current) => current ? {
+        ...current,
+        messages: [...current.messages,
+          { ...pending, chat_id: id, sender_id: current.userId, created_at: new Date().toISOString() },
+          { id: crypto.randomUUID(), chat_id: id, sender_id: id, created_at: new Date().toISOString(),
+            body: language === "en" ? "Preview reply: Tell me what you’d like fixed." : "Jibu la mfano: Niambie unataka kurekebisha nini." },
+        ],
+      } : current);
+      setText("");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -191,6 +225,11 @@ export function ProviderChat({ id }: { id: string }) {
     readAt = customer ? data.chat.provider_read_at : data.chat.customer_read_at;
   return (
     <section className="flex min-h-0 flex-col">
+      {preview && (
+        <p role="status" className="border-b border-border bg-secondary px-3 py-2 text-sm text-secondary-foreground">
+          {language === "en" ? "Chat preview · No real tailor is connected. Messages are not sent or saved." : "Chat ya mfano · Hakuna fundi aliyeunganishwa. Ujumbe hautumwi wala kuhifadhiwa."}
+        </p>
+      )}
       <header className="flex items-center justify-between gap-2 border-b border-border py-3">
         <div className="min-w-0">
           <h2 className="break-words font-semibold">
@@ -208,7 +247,7 @@ export function ProviderChat({ id }: { id: string }) {
             aria-label="Voice call"
             onClick={() =>
               setCallNotice(
-                "Voice calls need Shona’s calling service to be connected. You can chat here now.",
+                preview ? "Preview only. No voice call was started." : "Voice calls need Shona’s calling service to be connected. You can chat here now.",
               )
             }
           >
@@ -221,7 +260,7 @@ export function ProviderChat({ id }: { id: string }) {
             aria-label="Video call"
             onClick={() =>
               setCallNotice(
-                "Video calls need Shona’s calling service to be connected. You can chat here now.",
+                preview ? "Preview only. No video call was started." : "Video calls need Shona’s calling service to be connected. You can chat here now.",
               )
             }
           >
@@ -232,7 +271,7 @@ export function ProviderChat({ id }: { id: string }) {
             size="icon"
             title="Report conversation"
             aria-label="Report conversation"
-            onClick={() => setReport(!report)}
+            onClick={() => preview ? setCallNotice("Preview only. There is no real conversation to report.") : setReport(!report)}
           >
             <Flag />
           </Button>
@@ -304,7 +343,7 @@ export function ProviderChat({ id }: { id: string }) {
                     hour: "2-digit",
                     minute: "2-digit",
                   })}
-                  {m.sender_id === data.userId
+                  {!preview && m.sender_id === data.userId
                     ? readAt && readAt >= m.created_at
                       ? " · Read"
                       : " · Sent"
@@ -399,7 +438,7 @@ export function ProviderChat({ id }: { id: string }) {
           </Button>
         </form>
       )}
-      {customer && !data.chat.order_id && (
+       {customer && !preview && !data.chat.order_id && (
         <Button asChild variant="link" className="mt-3">
           <Link to="/item">
             <ArrowLeft />
