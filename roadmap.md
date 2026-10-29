@@ -1,5 +1,9 @@
 # Shona master refinement
 
+## Fundi chat preview
+- [ ] Allow Open chat for example tailors using a clearly labelled interactive preview, without messages, approvals or bookings being sent.
+- [ ] Verify language selection, preview messages and return to booking.
+
 ## Provider application submission correction
 - [x] Fix fundi and rider submission, explain missing location, and accept usual Kenyan phone formats; 10 tests passed.
 - [x] Confirm the existing admin application queue and protected access; reuse /admin, open on fundi and rider applications, and add refresh without creating duplicate pages.
