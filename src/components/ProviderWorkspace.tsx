@@ -96,21 +96,31 @@ export function ProviderWorkspace({
       </header>
       <main className="mx-auto max-w-5xl space-y-6 px-5 py-6">
         {!p || p.status !== "approved" ? (
+          p && p.status === "pending" ? (
+            <section className="mx-auto max-w-md rounded-2xl border border-border bg-card p-6 text-center">
+              <p className="text-sm uppercase tracking-wide text-primary">Application received</p>
+              <h2 className="mt-2 text-2xl font-semibold">Awaiting Shona review</h2>
+              <p className="mt-3 text-muted-foreground">
+                Asante, {p.name.split(" ")[0]}. We have your {kind === "tailor" ? "fundi" : "boda boda"} application and will contact you on {p.phone ?? "your phone"} once it is checked.
+              </p>
+              <p className="mt-4 text-xs text-muted-foreground">
+                Sent {new Date(p.created_at).toLocaleDateString()}
+              </p>
+            </section>
+          ) : (
           <>
             <h2 className="text-xl font-semibold">{p ? "Your application" : "Join Shona"}</h2>
             {p && (
-              <div className="border-l-2 border-primary pl-4">
-                <p className="font-medium">
-                  {p.status === "rejected" ? "Needs changes" : "Awaiting Shona review"}
-                </p>
+              <div className="border-l-2 border-destructive pl-4">
+                <p className="font-medium">Needs changes</p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  {p.reason ??
-                    "Your details are saved. Shona must check them before you receive work."}
+                  {p.reason ?? "Please update your details and submit again."}
                 </p>
               </div>
             )}
             <ProviderApplication kind={kind} initial={p} onSaved={refresh} />
           </>
+          )
         ) : p.activation_status !== "active" ? (
           <p role="status">Your account is suspended. Contact Shona to review your approval.</p>
         ) : (
