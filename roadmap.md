@@ -22,6 +22,7 @@
 - [ ] Test live provider handovers; blocker: no genuinely approved fundi or rider exists.
 - [x] Verify one persisted notification event per submitted case; sending remains awaiting_email_setup.
 - [ ] Verify email delivery; blocker: sender-domain setup remains explicitly deferred.
+- [ ] Send fundi/rider application-received and approval emails from a Shona-branded address (not the user's personal Gmail); blocker: a sender domain the user owns must be set up first.
 
 ## In-app fundi and rider communication request
 - [x] Capture exact English/Kiswahili greetings, all communication modes with no additional customer fee, and nearest-available-rider choice.
