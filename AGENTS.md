@@ -19,3 +19,4 @@
 - Dispatch uses locked delivery tasks, sequential proximity-ranked offers and a wake-on-offer scheduler that stops after drain; browser timers are never the authority for acceptance or expiry.
 - Keep support separate from delivery status; serialize submissions on the owned order, snapshot original evidence, and record staff-only findings separately from customer-visible decisions.
 - Capture future handover condition and participant identities in the existing provider audit; rider reports are not receiver acknowledgments and historical gaps remain explicit.
+- App emails are queued in `email_outbox` by database triggers on real events (unique event keys prevent duplicates) and sent by `drainEmailOutbox` via the linked Gmail after each related server action and on signed-in/provider page loads; triggers never block the business transaction and nothing outside the server reads the queue.

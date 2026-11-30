@@ -5,6 +5,9 @@ import { unwrapClient } from "./cloud.functions";
 import type { Tailor } from "./prototype-store";
 import { providerApplicationSchema } from "./provider-application";
 
+// Sends emails queued by database triggers for the event that just happened.
+const sendQueuedEmails = async () => (await import("./email/outbox.server")).drainEmailOutbox();
+
 const list = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<Tailor[]> => {
@@ -92,6 +95,7 @@ const workspace = createServerFn({ method: "GET" })
         tasks = rows ?? [];
       }
     }
+    if (application) await sendQueuedEmails();
     return { application, alerts: alerts ?? [], orders, tasks };
   });
 const apply = createServerFn({ method: "POST" })
@@ -102,12 +106,7 @@ const apply = createServerFn({ method: "POST" })
       p_data: data,
     });
     if (error || !id) throw new Error(error?.message ?? "Application not saved.");
-    const to = data.email || (typeof context.claims.email === "string" ? context.claims.email : "");
-    if (to) {
-      const { data: app } = await context.supabase.from("provider_applications").select("id,reviewed_at").eq("id", id).maybeSingle();
-      const { sendProviderEmail } = await import("./email/provider-emails.server");
-      await sendProviderEmail({ applicationId: String(id), eventKey: `received:${app?.reviewed_at ?? "first"}`, event: "received", kind: data.kind, to, name: data.name });
-    }
+    await sendQueuedEmails();
     return id;
   });
 const availability = createServerFn({ method: "POST" })
@@ -128,6 +127,7 @@ const availability = createServerFn({ method: "POST" })
       p_lng: data.lng,
     });
     if (error) throw new Error(error.message);
+    await sendQueuedEmails();
   });
 const reviewList = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -174,16 +174,7 @@ const review = createServerFn({ method: "POST" })
       p_insurance: data.insurance || undefined,
     });
     if (error) throw new Error(error.message);
-    const { data: app } = await context.supabase.from("provider_applications").select("id,kind,name,email,user_id,reviewed_at,reason").eq("id", data.id).maybeSingle();
-    if (app) {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      let to = app.email ?? "";
-      if (!to && app.user_id) to = (await supabaseAdmin.auth.admin.getUserById(app.user_id)).data.user?.email ?? "";
-      if (to) {
-        const { sendProviderEmail } = await import("./email/provider-emails.server");
-        await sendProviderEmail({ applicationId: app.id, eventKey: `${data.action}:${app.reviewed_at ?? Date.now()}`, event: data.action, kind: app.kind as "tailor" | "delivery", to, name: app.name, reason: data.reason });
-      }
-    }
+    await sendQueuedEmails();
   });
 const progress = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -196,6 +187,7 @@ const progress = createServerFn({ method: "POST" })
       p_action: data.action,
     });
     if (error) throw new Error(error.message);
+    await sendQueuedEmails();
   });
 const offer = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -206,6 +198,7 @@ const offer = createServerFn({ method: "POST" })
       p_accept: data.accept,
     });
     if (error) throw new Error(error.message);
+    await sendQueuedEmails();
   });
 const riderProgress = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -227,6 +220,7 @@ const riderProgress = createServerFn({ method: "POST" })
       p_receiver:data.receiver,
     });
     if (error) throw new Error(error.message);
+    await sendQueuedEmails();
   });
 const reassign = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -237,6 +231,7 @@ const reassign = createServerFn({ method: "POST" })
       p_reason: data.reason,
     });
     if (error) throw new Error(error.message);
+    await sendQueuedEmails();
   });
 export const listFundis = unwrapClient(list),
   loadProviderWorkspace = unwrapClient(workspace),

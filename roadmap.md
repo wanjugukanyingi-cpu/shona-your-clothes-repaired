@@ -4,6 +4,12 @@
 - [x] Allow Open chat for example tailors using the existing chat surface with a clearly labelled local preview; live approval checks remain unchanged.
 - [x] Verified signed-in Open chat, English/Kiswahili, suggested questions, typed messages, call notice and return to repair review; zero server writes during preview, five rule tests passed and app validation clean.
 
+## Email notifications
+- [x] Diagnose: Gmail connected and working; no welcome email existed and no app email had ever been sent.
+- [x] Verified in the inbox: sign-up verification, welcome (no repeat on second sign-in), fundi and rider application received, application needs changes.
+- [x] Rehearsed (rolled back) a full booking journey: all 25 booking, delivery, support and approval emails queued once each.
+- [ ] Sign-up verification/password-reset sender stays the built-in address; blocker: needs a domain the user owns.
+
 ## Provider application submission correction
 - [x] Fix fundi and rider submission, explain missing location, and accept usual Kenyan phone formats; 10 tests passed.
 - [x] Confirm the existing admin application queue and protected access; reuse /admin, open on fundi and rider applications, and add refresh without creating duplicate pages.
@@ -21,8 +27,6 @@
 - [ ] Test authorized queue investigation, redo/refund approval and completion end-to-end; blocker: no authorized reviewer exists, and role elevation was previously declined.
 - [ ] Test live provider handovers; blocker: no genuinely approved fundi or rider exists.
 - [x] Verify one persisted notification event per submitted case; sending remains awaiting_email_setup.
-- [ ] Verify email delivery; blocker: sender-domain setup remains explicitly deferred.
-- [ ] Send fundi/rider application-received and approval emails from a Shona-branded address (not the user's personal Gmail); blocker: a sender domain the user owns must be set up first.
 
 ## In-app fundi and rider communication request
 - [x] Capture exact English/Kiswahili greetings, all communication modes with no additional customer fee, and nearest-available-rider choice.
@@ -48,7 +52,7 @@
 - [x] Guided garment capture, AI photo check and tailor contact button (blocker: real tailor phone numbers).
 - [x] Durable support requests and audited admin-approved resolutions.
 - [x] Staff-only operations and real-record analytics; provider onboarding remains open.
-- [ ] Event-based app email delivery, consent and notification reliability. Blocker: until email sending is set up, new sign-ups cannot receive confirmation emails, and the backend rejects addresses that cannot receive mail.
+- [x] Event-based app email delivery from shonahello6@gmail.com: welcome, booking, status, delivery, support, fundi and rider emails queued by real events, deduplicated and logged.
 - [x] Security review and authenticated end-to-end acceptance checks (auth flows driven in the live app; backend scan clean except the intentional public waitlist insert).
 
 ## Decisions and blockers

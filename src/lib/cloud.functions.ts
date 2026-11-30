@@ -26,6 +26,7 @@ const saveBookingFn = createServerFn({ method: 'POST' }).middleware([requireSupa
       const hit = known.find((k) => error?.message?.includes(k));
       throw new Error(hit ? `Your booking could not be saved: ${hit.toLowerCase()}.` : 'Your booking could not be saved. Please try again.');
     }
+    await (await import('./email/outbox.server')).drainEmailOutbox();
     return id;
   });
 
@@ -78,6 +79,7 @@ const saveSupportFn = createServerFn({ method:'POST' }).middleware([requireSupab
     if (requiresEvidence(data.concern,data.hasGarment,order.status) && !data.images.length) throw new Error('Please add a photo.');
     const {data:id,error}=await context.supabase.rpc('submit_shona_support_case',{p_order:data.orderId,p_concern:data.concern,p_description:data.description,p_images:data.images,p_has_garment:data.hasGarment});
     if(error || !id) throw new Error('Your request could not be saved. Please try again.');
+    await (await import('./email/outbox.server')).drainEmailOutbox();
     return id;
   });
 
@@ -86,6 +88,7 @@ const resolveSupportFn = createServerFn({method:'POST'}).middleware([requireSupa
   .handler(async ({data,context})=>{
     const {error}=await context.supabase.rpc('resolve_shona_support',{p_request:data.id,p_outcome:data.outcome,p_reason:data.reason});
     if(error) throw new Error('Decision not recorded. Check your permissions or whether this decision already exists.');
+    await (await import('./email/outbox.server')).drainEmailOutbox();
     return {ok:true};
   });
 

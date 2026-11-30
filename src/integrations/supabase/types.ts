@@ -128,6 +128,54 @@ export type Database = {
           },
         ]
       }
+      email_outbox: {
+        Row: {
+          attempts: number
+          created_at: string
+          data: Json
+          error: string | null
+          event_key: string
+          id: string
+          provider_message_id: string | null
+          recipient: string
+          sent_at: string | null
+          status: string
+          template: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          attempts?: number
+          created_at?: string
+          data?: Json
+          error?: string | null
+          event_key: string
+          id?: string
+          provider_message_id?: string | null
+          recipient: string
+          sent_at?: string | null
+          status?: string
+          template: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          data?: Json
+          error?: string | null
+          event_key?: string
+          id?: string
+          provider_message_id?: string | null
+          recipient?: string
+          sent_at?: string | null
+          status?: string
+          template?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       notification_events: {
         Row: {
           attempts: number
@@ -908,6 +956,30 @@ export type Database = {
       }
       shona_apply_provider: { Args: { p_data: Json }; Returns: string }
       shona_chat_access: { Args: { p_id: string }; Returns: boolean }
+      shona_claim_emails: {
+        Args: { p_limit: number }
+        Returns: {
+          attempts: number
+          created_at: string
+          data: Json
+          error: string | null
+          event_key: string
+          id: string
+          provider_message_id: string | null
+          recipient: string
+          sent_at: string | null
+          status: string
+          template: string
+          updated_at: string
+          user_id: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "email_outbox"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       shona_decide_support: {
         Args: {
           p_action: string
@@ -922,6 +994,17 @@ export type Database = {
       }
       shona_dispatch_task: { Args: { p_task: string }; Returns: undefined }
       shona_dispatch_tick: { Args: never; Returns: undefined }
+      shona_enqueue_email: {
+        Args: {
+          p_data: Json
+          p_key: string
+          p_recipient?: string
+          p_template: string
+          p_user: string
+        }
+        Returns: undefined
+      }
+      shona_enqueue_welcome: { Args: { p_user: string }; Returns: undefined }
       shona_list_fundis: {
         Args: never
         Returns: {

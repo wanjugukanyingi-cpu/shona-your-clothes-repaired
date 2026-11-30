@@ -35,7 +35,7 @@ const decide=createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
   .inputValidator(z.object({id:z.string().uuid(),action:z.enum(['assign','note','redo_approved','refund_approved','resolved']),reason:z.string().trim().min(5).max(1000),findings:z.string().max(2000).default(''),amount:z.number().int().positive().optional(),discount:z.number().int().nonnegative().optional(),completion:z.string().max(500).default('')}))
   .handler(async({data,context})=>{
     const {error}=await context.supabase.rpc('shona_decide_support',{p_request:data.id,p_action:data.action,p_reason:data.reason,p_findings:data.findings,p_amount:data.amount,p_discount:data.discount,p_completion:data.completion});
-    if(error)throw new Error(error.message);return {ok:true};
+    if(error)throw new Error(error.message);await (await import('./email/outbox.server')).drainEmailOutbox();return {ok:true};
   });
 const configure=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({window:z.string().trim().min(2).max(80)})).handler(async({data,context})=>{
   const {error}=await context.supabase.rpc('shona_support_response_window',{p_window:data.window});if(error)throw new Error('Response time not saved.');return {ok:true};
