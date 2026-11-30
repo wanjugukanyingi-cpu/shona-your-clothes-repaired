@@ -573,6 +573,39 @@ export type Database = {
           },
         ]
       }
+      provider_email_log: {
+        Row: {
+          application_id: string
+          created_at: string
+          error: string | null
+          event: string
+          id: string
+          recipient: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          application_id: string
+          created_at?: string
+          error?: string | null
+          event: string
+          id?: string
+          recipient: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          application_id?: string
+          created_at?: string
+          error?: string | null
+          event?: string
+          id?: string
+          recipient?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       provider_messages: {
         Row: {
           body: string
