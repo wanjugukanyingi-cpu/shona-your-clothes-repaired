@@ -14,9 +14,28 @@ describe("Admin homepage access", () => {
     expect(await canShowAdminEntrance(id, async () => false)).toBe(false);
   });
   it("fails closed when permission checking fails", async () => {
-    expect(await canShowAdminEntrance("account", async () => { throw new Error("Unavailable"); })).toBe(false);
+    expect(await canShowAdminEntrance("account", async () => { throw new Error("Unavailable"); }, [], async () => {})).toBe(false);
   });
   it("does not mistake a raw auth response for permission", async () => {
     expect(await canShowAdminEntrance("account", async () => new Response(null, { status: 401 }))).toBe(false);
+  });
+});
+describe("Admin homepage access after sign-in", () => {
+  const noWait = async () => {};
+  it("shows access when the first check fails but a retry is authorised", async () => {
+    let calls = 0;
+    const check = async () => { calls += 1; if (calls === 1) throw new Error("Unauthorized"); return true; };
+    expect(await canShowAdminEntrance("admin-account", check, [1], noWait)).toBe(true);
+    expect(calls).toBe(2);
+  });
+  it("does not retry a definite non-admin answer", async () => {
+    const check = vi.fn(async () => false);
+    expect(await canShowAdminEntrance("customer", check, [1, 1], noWait)).toBe(false);
+    expect(check).toHaveBeenCalledTimes(1);
+  });
+  it("fails closed after every retry fails", async () => {
+    const check = vi.fn(async () => { throw new Error("Unavailable"); });
+    expect(await canShowAdminEntrance("account", check, [1, 1], noWait)).toBe(false);
+    expect(check).toHaveBeenCalledTimes(3);
   });
 });

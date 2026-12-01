@@ -11,11 +11,27 @@ export function ProviderEntrances() {
   const [authorisedUserId, setAuthorisedUserId] = useState<string | null>(null);
   useEffect(() => {
     let active = true;
+    let granted = false;
     setAuthorisedUserId(null);
-    void canShowAdminEntrance(userId, isStaff).then((allowed) => {
-      if (active) setAuthorisedUserId(allowed ? userId : null);
-    });
-    return () => { active = false; };
+    const check = () => {
+      if (granted) return;
+      void canShowAdminEntrance(userId, isStaff).then((allowed) => {
+        if (!active || !allowed) return;
+        granted = true;
+        setAuthorisedUserId(userId);
+      });
+    };
+    check();
+    // Phones often return from Google sign-in or a background tab before the
+    // session is ready; check again when the page becomes visible.
+    const onVisible = () => { if (document.visibilityState === "visible") check(); };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("pageshow", check);
+    return () => {
+      active = false;
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("pageshow", check);
+    };
   }, [userId]);
   const showAdmin = userId !== null && authorisedUserId === userId;
   return (
