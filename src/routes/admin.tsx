@@ -2,6 +2,7 @@ import { createFileRoute, Link, redirect, useRouter } from "@tanstack/react-rout
 import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useMemo, useState } from "react";
 import { isStaff, readOrders } from "@/lib/cloud.functions";
+import { checkStaffAccess } from "@/lib/admin-entrance";
 import { TAILORS, type Order, type ComplaintType } from "@/lib/prototype-store";
 import {
   ArrowLeft,
@@ -27,8 +28,8 @@ import {Bike, Leaf, LogOut, UserRound} from 'lucide-react';
 export const Route = createFileRoute("/admin")({
   ssr: false,
   beforeLoad: async () => {
-    const staff = await isStaff().catch(() => false);
-    if (!staff) throw redirect({ to: "/admin-login" });
+    const access = await checkStaffAccess(isStaff);
+    if (access !== "staff") throw redirect({ to: "/admin-login" });
   },
   loader: async () => {const [orders,support,customers,impact]=await Promise.all([readOrders({data:{staff:true}}),readSupportCases({data:{staff:true}}),listAdminCustomers(),listOrderImpact()]);return {orders,support,customers,impact};},
   component: AdminDashboard,

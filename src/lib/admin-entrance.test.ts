@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { canShowAdminEntrance } from "./admin-entrance";
+import { canShowAdminEntrance, checkStaffAccess } from "./admin-entrance";
 
 describe("Admin homepage access", () => {
   it("hides admin access when signed out without calling a protected handler", async () => {
@@ -37,5 +37,15 @@ describe("Admin homepage access after sign-in", () => {
     const check = vi.fn(async () => { throw new Error("Unavailable"); });
     expect(await canShowAdminEntrance("account", check, [1, 1], noWait)).toBe(false);
     expect(check).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe("Admin sign-in decision", () => {
+  const noWait = async () => {};
+  it("reports unknown, not a refusal, when the check keeps failing", async () => {
+    expect(await checkStaffAccess(async () => { throw new Error("Unauthorized"); }, [1], noWait)).toBe("unknown");
+  });
+  it("reports a definite refusal for a non-admin", async () => {
+    expect(await checkStaffAccess(async () => false, [1], noWait)).toBe("not_staff");
   });
 });

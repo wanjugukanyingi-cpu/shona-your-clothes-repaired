@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { isStaff } from "@/lib/cloud.functions";
+import { checkStaffAccess } from "@/lib/admin-entrance";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,8 +25,9 @@ function AdminLogin() {
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
 
   async function admitOrDeny() {
-    const ok = await isStaff().catch(() => false);
-    if (ok) { await navigate({ to: "/admin" }); return; }
+    const access = await checkStaffAccess(isStaff);
+    if (access === "staff") { await navigate({ to: "/admin" }); return; }
+    if (access === "unknown") { setError("We couldn't confirm admin access yet. Please try again."); return; }
     await supabase.auth.signOut();
     setError("This account does not have admin access.");
   }
