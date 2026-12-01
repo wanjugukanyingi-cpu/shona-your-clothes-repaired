@@ -32,7 +32,7 @@ function Landing() {
           <p className="mt-4 text-base text-muted-foreground">Pickup. Repair. Delivery.</p>
 
           <div className="mt-6 border-y border-border py-5">
-            <ProviderEntrances />
+            <ProviderEntrances includeAdmin />
           </div>
 
           <div className="mt-10 grid gap-4">

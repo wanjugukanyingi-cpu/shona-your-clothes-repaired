@@ -1,5 +1,6 @@
 import { Outlet, Link, createRootRoute, HeadContent, Scripts, useRouter } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { SessionIdentityContext } from "@/hooks/use-session-identity";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -67,10 +68,14 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   const router = useRouter();
+  const [userId, setUserId] = useState<string | null>(null);
 
   // Keep the router (and its cached loaders) in step with the auth session.
   useEffect(() => {
-    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "INITIAL_SESSION" || event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
+        setUserId(session?.user.id ?? null);
+      }
       if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
         router.invalidate();
       }
@@ -79,9 +84,9 @@ function RootComponent() {
   }, [router]);
 
   return (
-    <>
+    <SessionIdentityContext.Provider value={userId}>
       <Outlet />
       <Toaster position="top-center" />
-    </>
+    </SessionIdentityContext.Provider>
   );
 }
