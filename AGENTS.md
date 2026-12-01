@@ -20,3 +20,5 @@
 - Keep support separate from delivery status; serialize submissions on the owned order, snapshot original evidence, and record staff-only findings separately from customer-visible decisions.
 - Capture future handover condition and participant identities in the existing provider audit; rider reports are not receiver acknowledgments and historical gaps remain explicit.
 - App emails are queued in `email_outbox` by database triggers on real events (unique event keys prevent duplicates) and sent by `drainEmailOutbox` via the linked Gmail after each related server action and on signed-in/provider page loads; triggers never block the business transaction and nothing outside the server reads the queue.
+- Admin lives at /admin behind its own /admin-login, gated by `is_shona_staff()` in every server handler; admin-only figures (customers via `shona_admin_customers`, `order_impact`) are staff-RLS so customers and providers can never read them.
+- Impact metrics are computed only from recorded orders and admin-entered `order_impact` rows (src/lib/impact.ts); transaction value, revenue and inventory recovered stay separate.

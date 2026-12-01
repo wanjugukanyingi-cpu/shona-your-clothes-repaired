@@ -20,6 +20,7 @@ export type Database = {
           path: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           path: string
@@ -40,6 +41,7 @@ export type Database = {
           reason: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           chat_id: string
           created_at?: string
@@ -78,6 +80,7 @@ export type Database = {
           rider_id: string | null
           state: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -132,7 +135,7 @@ export type Database = {
         Row: {
           attempts: number
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           error: string | null
           event_key: string
           id: string
@@ -144,10 +147,11 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           error?: string | null
           event_key: string
           id?: string
@@ -162,7 +166,7 @@ export type Database = {
         Update: {
           attempts?: number
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           error?: string | null
           event_key?: string
           id?: string
@@ -186,6 +190,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           created_at?: string
@@ -213,6 +218,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           consent_at?: string | null
           marketing_opt_in?: boolean
@@ -231,17 +237,18 @@ export type Database = {
         Row: {
           id: string
           image_path: string
-          image_paths: Json
+          image_paths: NonNullable<Json>
           issue: string
           location: string
           notes: string
           order_id: string
           repair_brief: Json | null
         }
+        ComputedFields: never
         Insert: {
           id?: string
           image_path: string
-          image_paths?: Json
+          image_paths?: NonNullable<Json>
           issue: string
           location?: string
           notes?: string
@@ -251,7 +258,7 @@ export type Database = {
         Update: {
           id?: string
           image_path?: string
-          image_paths?: Json
+          image_paths?: NonNullable<Json>
           issue?: string
           location?: string
           notes?: string
@@ -263,6 +270,45 @@ export type Database = {
             foreignKeyName: "order_garments_order_id_fkey"
             columns: ["order_id"]
             isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_impact: {
+        Row: {
+          brand: string | null
+          garment_value: number | null
+          notes: string
+          order_id: string
+          restored_to_inventory: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          brand?: string | null
+          garment_value?: number | null
+          notes?: string
+          order_id: string
+          restored_to_inventory?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          brand?: string | null
+          garment_value?: number | null
+          notes?: string
+          order_id?: string
+          restored_to_inventory?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_impact_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
             referencedRelation: "orders"
             referencedColumns: ["id"]
           },
@@ -293,6 +339,7 @@ export type Database = {
           tailor_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_name?: string | null
@@ -369,6 +416,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           chat_id?: string | null
           created_at?: string
@@ -410,7 +458,7 @@ export type Database = {
         Row: {
           activation_status: string
           available: boolean
-          checks: Json
+          checks: NonNullable<Json>
           created_at: string
           details: string
           email: string | null
@@ -430,10 +478,11 @@ export type Database = {
           status: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           activation_status?: string
           available?: boolean
-          checks?: Json
+          checks?: NonNullable<Json>
           created_at?: string
           details?: string
           email?: string | null
@@ -456,7 +505,7 @@ export type Database = {
         Update: {
           activation_status?: string
           available?: boolean
-          checks?: Json
+          checks?: NonNullable<Json>
           created_at?: string
           details?: string
           email?: string | null
@@ -494,6 +543,7 @@ export type Database = {
           receiving_user_id: string | null
           task_id: string | null
         }
+        ComputedFields: never
         Insert: {
           acknowledged?: boolean
           action: string
@@ -560,11 +610,12 @@ export type Database = {
           id: string
           language: string
           order_id: string | null
-          photo_paths: Json
+          photo_paths: NonNullable<Json>
           provider_id: string
           provider_read_at: string | null
           task_id: string | null
         }
+        ComputedFields: never
         Insert: {
           brief?: Json | null
           closed_at?: string | null
@@ -576,7 +627,7 @@ export type Database = {
           id?: string
           language?: string
           order_id?: string | null
-          photo_paths?: Json
+          photo_paths?: NonNullable<Json>
           provider_id: string
           provider_read_at?: string | null
           task_id?: string | null
@@ -592,7 +643,7 @@ export type Database = {
           id?: string
           language?: string
           order_id?: string | null
-          photo_paths?: Json
+          photo_paths?: NonNullable<Json>
           provider_id?: string
           provider_read_at?: string | null
           task_id?: string | null
@@ -632,6 +683,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           application_id: string
           created_at?: string
@@ -662,6 +714,7 @@ export type Database = {
           id: string
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           chat_id: string
@@ -691,6 +744,7 @@ export type Database = {
           kind: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           kind: string
           user_id: string
@@ -707,20 +761,21 @@ export type Database = {
           ai_block_status: number | null
           brief: Json | null
           garment_key: string
-          messages: Json
-          photo_paths: Json
+          messages: NonNullable<Json>
+          photo_paths: NonNullable<Json>
           reviewed_key: string | null
           tailor_id: string | null
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           ai_block_message?: string | null
           ai_block_status?: number | null
           brief?: Json | null
           garment_key?: string
-          messages?: Json
-          photo_paths?: Json
+          messages?: NonNullable<Json>
+          photo_paths?: NonNullable<Json>
           reviewed_key?: string | null
           tailor_id?: string | null
           updated_at?: string
@@ -731,8 +786,8 @@ export type Database = {
           ai_block_status?: number | null
           brief?: Json | null
           garment_key?: string
-          messages?: Json
-          photo_paths?: Json
+          messages?: NonNullable<Json>
+          photo_paths?: NonNullable<Json>
           reviewed_key?: string | null
           tailor_id?: string | null
           updated_at?: string
@@ -750,6 +805,7 @@ export type Database = {
           reason: string
           request_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_id: string
           created_at?: string
@@ -790,7 +846,7 @@ export type Database = {
           future_discount: number | null
           has_garment: boolean | null
           id: string
-          image_paths: Json
+          image_paths: NonNullable<Json>
           order_id: string
           original_snapshot: Json | null
           reviewer_id: string | null
@@ -799,6 +855,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           approved_amount?: number | null
           completed_at?: string | null
@@ -810,7 +867,7 @@ export type Database = {
           future_discount?: number | null
           has_garment?: boolean | null
           id?: string
-          image_paths?: Json
+          image_paths?: NonNullable<Json>
           order_id: string
           original_snapshot?: Json | null
           reviewer_id?: string | null
@@ -830,7 +887,7 @@ export type Database = {
           future_discount?: number | null
           has_garment?: boolean | null
           id?: string
-          image_paths?: Json
+          image_paths?: NonNullable<Json>
           order_id?: string
           original_snapshot?: Json | null
           reviewer_id?: string | null
@@ -869,6 +926,7 @@ export type Database = {
           response_window: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: boolean
           response_window?: string
@@ -887,6 +945,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -906,6 +965,7 @@ export type Database = {
           id: string
           phone: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -944,12 +1004,27 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_shona_staff: { Args: never; Returns: boolean }
+      is_shona_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       resolve_shona_support: {
         Args: { p_outcome: string; p_reason: string; p_request: string }
         Returns: undefined
       }
       shona_ack_alert: { Args: { p_id: string }; Returns: undefined }
+      shona_admin_customers: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          account_type: string
+          confirmed: boolean
+          created_at: string
+          email: string
+          id: string
+          last_order_at: string
+          last_sign_in_at: string
+          orders: number
+          provider: string
+          spend: number
+        }[]
+      }
       shona_answer_offer: {
         Args: { p_accept: boolean; p_task: string }
         Returns: undefined
@@ -961,7 +1036,7 @@ export type Database = {
         Returns: {
           attempts: number
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           error: string | null
           event_key: string
           id: string
@@ -993,7 +1068,10 @@ export type Database = {
         Returns: undefined
       }
       shona_dispatch_task: { Args: { p_task: string }; Returns: undefined }
-      shona_dispatch_tick: { Args: never; Returns: undefined }
+      shona_dispatch_tick: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       shona_enqueue_email: {
         Args: {
           p_data: Json
@@ -1006,7 +1084,7 @@ export type Database = {
       }
       shona_enqueue_welcome: { Args: { p_user: string }; Returns: undefined }
       shona_list_fundis: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           available: boolean
           id: string

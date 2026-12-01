@@ -5,7 +5,8 @@ import { Input } from "@/components/ui/input";
 import { listProviderReviews, reviewProvider, reassignRider,reviewReportedChat } from "@/lib/providers.functions";
 import { providerChecks, requiredProviderChecks } from "@/lib/provider-rules";
 import { toast } from "sonner";
-export function ProviderReviews() {
+export function ProviderReviews({ kind }: { kind?: "tailor" | "delivery" } = {}) {
+  const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "approved" | "rejected">("all");
   type Data = Awaited<ReturnType<typeof listProviderReviews>>;
   const [data, setData] = useState<Data | null>(null),
     [active, setActive] = useState<string | null>(null),
@@ -23,6 +24,7 @@ export function ProviderReviews() {
       .catch((e) => setError(e.message));
   }, []);
   useEffect(refresh, [refresh]);
+  const apps = (data?.applications ?? []).filter((p) => (!kind || p.kind === kind) && (statusFilter === "all" || p.status === statusFilter));
   async function decide(id: string, action: "approve" | "reject" | "suspend") {
     setBusy(true);
     try {
@@ -39,7 +41,7 @@ export function ProviderReviews() {
   return (
     <section className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold">Fundi & rider applications</h2>
+        <h2 className="text-xl font-semibold">{kind === "tailor" ? "Fundi applications" : kind === "delivery" ? "Boda boda applications" : "Fundi & rider applications"}</h2>
         <Button variant="outline" size="sm" onClick={refresh}>Refresh</Button>
       </div>
       {error && (
@@ -52,10 +54,18 @@ export function ProviderReviews() {
       ) : data ? (
         <>
           <div className="divide-y divide-border">
-            {!data.applications.length && (
+            {(() => { const mine = data.applications.filter((p) => !kind || p.kind === kind); const count = (st: string) => mine.filter((p) => p.status === st).length; return (
+              <div className="flex flex-wrap gap-2 pb-4">
+                {(["all", "pending", "approved", "rejected"] as const).map((st) => (
+                  <Button key={st} size="sm" variant={statusFilter === st ? "default" : "outline"} onClick={() => setStatusFilter(st)}>
+                    {st === "all" ? `All (${mine.length})` : `${st[0]!.toUpperCase()}${st.slice(1)} (${count(st)})`}
+                  </Button>
+                ))}
+              </div>); })()}
+            {!apps.length && (
               <p className="py-6 text-muted-foreground">No provider applications yet.</p>
             )}
-            {data.applications.map((p) => (
+            {apps.map((p) => (
               <article key={p.id} className="space-y-3 py-5">
                 <div className="flex flex-wrap justify-between gap-3">
                   <div>

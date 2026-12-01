@@ -60,3 +60,8 @@
 - Sender domain setup is required for app emails. Marketing sending needs a dedicated marketing service; built-in app email suppression cannot guarantee continued service emails after unsubscribe.
 - Genuine provider contacts and operational verification requirements are needed before contact actions and activation can be verified.
 - Approved for core implementation; domain-dependent app email sending is deferred at the user's request. Work must stay within available credits.
+## Central admin dashboard
+- [x] Separate admin sign-in (/admin-login); non-admins are signed out and denied. Admin role granted to the owner's chosen email.
+- [x] Customers, fundi and boda boda (pending/approved/rejected filters), orders & operations with live refresh, impact & value analytics.
+- [x] Rejecting or suspending a provider removes their provider access.
+- [ ] Brand recovery capture method: built as admin-entered per order; awaiting user's confirmation.

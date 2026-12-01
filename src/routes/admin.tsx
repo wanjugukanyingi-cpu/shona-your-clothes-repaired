@@ -1,6 +1,6 @@
 import { createFileRoute, Link, redirect, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { isStaff, readOrders } from "@/lib/cloud.functions";
 import { TAILORS, type Order, type ComplaintType } from "@/lib/prototype-store";
 import {
@@ -17,14 +17,20 @@ import { Textarea } from "@/components/ui/textarea";
 import {SupportQueue} from "@/components/SupportQueue";
 import {readSupportCases} from "@/lib/support.functions";
 import {ProviderReviews} from '@/components/ProviderReviews';
+import {listAdminCustomers,listOrderImpact,saveOrderImpact} from '@/lib/admin.functions';
+import {computeImpact} from '@/lib/impact';
+import {useProviderUpdates} from '@/hooks/use-provider-updates';
+import {supabase} from '@/integrations/supabase/client';
+import {Input} from '@/components/ui/input';
+import {Bike, Leaf, LogOut, UserRound} from 'lucide-react';
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
   beforeLoad: async () => {
     const staff = await isStaff().catch(() => false);
-    if (!staff) throw redirect({ to: "/auth" });
+    if (!staff) throw redirect({ to: "/admin-login" });
   },
-  loader: async () => {const [orders,support]=await Promise.all([readOrders({data:{staff:true}}),readSupportCases({data:{staff:true}})]);return {orders,support};},
+  loader: async () => {const [orders,support,customers,impact]=await Promise.all([readOrders({data:{staff:true}}),readSupportCases({data:{staff:true}}),listAdminCustomers(),listOrderImpact()]);return {orders,support,customers,impact};},
   component: AdminDashboard,
   head: () => ({
     meta: [
@@ -55,11 +61,15 @@ const CONCERN_LABEL: Record<ComplaintType, string> = {
   other: "Other",
 };
 
-type Tab = "orders" | "locations" | "repairs" | "tailors" | "business" | "providers";
+type Tab = "customers" | "fundis" | "riders" | "orders" | "impact" | "locations" | "repairs" | "tailors";
 
 function AdminDashboard() {
-  const {orders,support}=Route.useLoaderData();
-  const [tab,setTab]=useState<Tab>("providers");
+  const {orders,support,customers,impact}=Route.useLoaderData();
+  const [tab,setTab]=useState<Tab>("orders");
+  const router=useRouter();
+  const refresh=useCallback(()=>{void router.invalidate();},[router]);
+  // Live updates: orders, delivery tasks and provider alerts refresh the dashboard as they change.
+  useProviderUpdates(refresh);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -69,17 +79,21 @@ function AdminDashboard() {
             <div className="text-xs uppercase tracking-widest text-muted-foreground">Shona · Internal</div>
             <h1 className="text-2xl font-bold tracking-tight mt-1">Operations Dashboard</h1>
           </div>
-          <Link to="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="h-4 w-4" /> Customer app
-          </Link>
+          <div className="flex items-center gap-4">
+            <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-muted-foreground"><span className="h-2 w-2 rounded-full bg-primary" />Live</span>
+            <Link to="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" /> Customer app</Link>
+            <Button variant="outline" size="sm" onClick={async()=>{await supabase.auth.signOut();await router.navigate({to:"/admin-login"});}}><LogOut className="h-4 w-4" /> Sign out</Button>
+          </div>
         </div>
         <nav className="mx-auto max-w-6xl px-6 flex gap-1 overflow-x-auto">
-          <TabBtn icon={Users} label="Fundi & rider applications" active={tab === "providers"} onClick={() => setTab("providers")} />
-          <TabBtn icon={Package} label="Orders" active={tab === "orders"} onClick={() => setTab("orders")} />
+          <TabBtn icon={Package} label="Orders & operations" active={tab === "orders"} onClick={() => setTab("orders")} />
+          <TabBtn icon={UserRound} label="Customers" active={tab === "customers"} onClick={() => setTab("customers")} />
+          <TabBtn icon={Scissors} label="Fundis" active={tab === "fundis"} onClick={() => setTab("fundis")} />
+          <TabBtn icon={Bike} label="Boda boda" active={tab === "riders"} onClick={() => setTab("riders")} />
+          <TabBtn icon={Leaf} label="Impact & value" active={tab === "impact"} onClick={() => setTab("impact")} />
           <TabBtn icon={MapPin} label="Locations" active={tab === "locations"} onClick={() => setTab("locations")} />
           <TabBtn icon={Scissors} label="Repairs" active={tab === "repairs"} onClick={() => setTab("repairs")} />
-          <TabBtn icon={Users} label="Tailors" active={tab === "tailors"} onClick={() => setTab("tailors")} />
-          <TabBtn icon={TrendingUp} label="Business" active={tab === "business"} onClick={() => setTab("business")} />
+          <TabBtn icon={TrendingUp} label="Tailor performance" active={tab === "tailors"} onClick={() => setTab("tailors")} />
         </nav>
       </header>
 
@@ -93,8 +107,10 @@ function AdminDashboard() {
         {tab === "locations" && <LocationsTab orders={orders} />}
         {tab === "repairs" && <RepairsTab orders={orders} />}
         {tab === "tailors" && <TailorsTab orders={orders} />}
-        {tab === "business" && <BusinessTab orders={orders} />}
-        {tab === 'providers' && <ProviderReviews/>}
+        {tab === "customers" && <CustomersTab customers={customers} />}
+        {tab === "fundis" && <ProviderReviews kind="tailor" />}
+        {tab === "riders" && <ProviderReviews kind="delivery" />}
+        {tab === "impact" && <ImpactTab orders={orders} impact={impact} onSaved={refresh} />}
       </main>
     </div>
   );
@@ -161,13 +177,16 @@ function OrdersTab({ orders }: { orders: Order[] }) {
         {orders.length === 0 ? (
           <div className="p-8"><Empty msg="No orders yet." /></div>
         ) : (
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto"><table className="w-full text-sm">
             <thead className="bg-secondary/40 text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
                 <th className="text-left px-5 py-2 font-medium">Order ID</th>
                 <th className="text-left px-5 py-2 font-medium">Tailor</th>
                 <th className="text-left px-5 py-2 font-medium">Repair</th>
+                <th className="text-left px-5 py-2 font-medium">Pickup</th>
                 <th className="text-left px-5 py-2 font-medium">Status</th>
+                <th className="text-left px-5 py-2 font-medium">Fundi progress</th>
+                <th className="text-left px-5 py-2 font-medium">Rider</th>
                 <th className="text-left px-5 py-2 font-medium">Support</th>
                 <th className="text-right px-5 py-2 font-medium">Total</th>
               </tr>
@@ -178,16 +197,19 @@ function OrdersTab({ orders }: { orders: Order[] }) {
                 return (
                   <tr key={o.id} className="border-t border-border">
                     <td className="px-5 py-3 font-mono text-xs">{o.id}</td>
-                    <td className="px-5 py-3">{tailor?.name ?? "—"}</td>
+                    <td className="px-5 py-3">{o.tailorName ?? tailor?.name ?? "—"}</td>
                     <td className="px-5 py-3 text-muted-foreground">{o.issues.join(", ")}</td>
-                    <td className="px-5 py-3">{STATUS_LABEL[o.status]}</td>
+                    <td className="px-5 py-3 text-muted-foreground whitespace-nowrap">{o.pickupDate ? new Date(o.pickupDate).toLocaleDateString() : "—"} · {o.pickupTime}</td>
+                    <td className="px-5 py-3">{STATUS_LABEL[o.status] ?? o.status}</td>
+                    <td className="px-5 py-3 text-muted-foreground">{o.fundiStatus ?? "—"}</td>
+                    <td className="px-5 py-3 text-muted-foreground">{o.riderAssigned ? "Assigned" : "Not yet"}</td>
                     <td className="px-5 py-3 text-muted-foreground">{o.complaint ? "Yes" : "—"}</td>
                     <td className="px-5 py-3 text-right font-medium">KES {o.total}</td>
                   </tr>
                 );
               })}
             </tbody>
-          </table>
+          </table></div>
         )}
       </div>
     </div>
@@ -341,23 +363,107 @@ function TailorsTab({ orders }: { orders: Order[] }) {
   );
 }
 
-function BusinessTab({ orders }: { orders: Order[] }) {
-  const totalRevenue = orders.reduce((s, o) => s + o.total, 0);
-  const aov = orders.length ? Math.round(totalRevenue / orders.length) : 0;
-  const multiItem = orders.filter((o) => o.garments.length > 1).length;
-  const supportFreq = orders.filter((o) => !!o.complaint).length;
-  const avgGarments = orders.length
-    ? (orders.reduce((s, o) => s + o.garments.length, 0) / orders.length).toFixed(1)
-    : "0.0";
-
+type Customers = Awaited<ReturnType<typeof listAdminCustomers>>;
+function CustomersTab({ customers }: { customers: Customers }) {
+  const [q, setQ] = useState("");
+  const onlyCustomers = customers.filter((c) => c.account_type === "customer");
+  const monthAgo = Date.now() - 30 * 864e5;
+  const rows = customers.filter((c) => !q || (c.email ?? "").toLowerCase().includes(q.toLowerCase()));
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-      <StatCard label="Total revenue" value={`KES ${totalRevenue}`} />
-      <StatCard label="Average order value" value={`KES ${aov}`} />
-      <StatCard label="Avg. garments / order" value={avgGarments} />
-      <StatCard label="Multi-item pickups" value={multiItem} hint="Batched orders" />
-      <StatCard label="Support requests" value={supportFreq} />
-      <StatCard label="Total orders" value={orders.length} />
+    <div className="space-y-6">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <StatCard label="Total sign-ups" value={customers.length} hint="All accounts" />
+        <StatCard label="Customers" value={onlyCustomers.length} />
+        <StatCard label="New in last 30 days" value={customers.filter((c) => new Date(c.created_at).getTime() > monthAgo).length} />
+        <StatCard label="Customers with orders" value={onlyCustomers.filter((c) => c.orders > 0).length} />
+      </div>
+      <div className="rounded-xl border border-border bg-card overflow-hidden">
+        <div className="px-5 py-3 border-b border-border flex flex-wrap items-center justify-between gap-3">
+          <span className="text-sm font-semibold">Accounts</span>
+          <Input placeholder="Search by email" value={q} onChange={(e) => setQ(e.target.value)} className="h-9 max-w-xs" />
+        </div>
+        {rows.length === 0 ? <div className="p-8"><Empty msg="No accounts found." /></div> : (
+          <div className="overflow-x-auto"><table className="w-full text-sm">
+            <thead className="bg-secondary/40 text-xs uppercase tracking-wide text-muted-foreground"><tr>
+              <th className="text-left px-5 py-2 font-medium">Email</th><th className="text-left px-5 py-2 font-medium">Type</th>
+              <th className="text-left px-5 py-2 font-medium">Signed up</th><th className="text-left px-5 py-2 font-medium">Last active</th>
+              <th className="text-left px-5 py-2 font-medium">Verified</th><th className="text-right px-5 py-2 font-medium">Orders</th>
+              <th className="text-right px-5 py-2 font-medium">Spend</th></tr></thead>
+            <tbody>{rows.map((c) => (
+              <tr key={c.id} className="border-t border-border">
+                <td className="px-5 py-3">{c.email}<div className="text-xs text-muted-foreground">via {c.provider}</div></td>
+                <td className="px-5 py-3 capitalize">{c.account_type}</td>
+                <td className="px-5 py-3 text-muted-foreground">{new Date(c.created_at).toLocaleDateString()}</td>
+                <td className="px-5 py-3 text-muted-foreground">{c.last_sign_in_at ? new Date(c.last_sign_in_at).toLocaleDateString() : "Never"}</td>
+                <td className="px-5 py-3">{c.confirmed ? "Yes" : "No"}</td>
+                <td className="px-5 py-3 text-right">{c.orders}</td>
+                <td className="px-5 py-3 text-right">KES {Number(c.spend).toLocaleString()}</td>
+              </tr>))}</tbody>
+          </table></div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+type ImpactRows = Awaited<ReturnType<typeof listOrderImpact>>;
+function ImpactTab({ orders, impact, onSaved }: { orders: Order[]; impact: ImpactRows; onSaved: () => void }) {
+  const stats = useMemo(() => computeImpact(orders.map((o) => ({ id: o.id, status: o.status, serviceType: o.serviceType ?? "repair", createdAt: o.createdAt, repairCost: o.repairCost, deliveryFee: o.deliveryFee, garmentCount: o.garments.length, supportStatus: o.supportStatus })), impact), [orders, impact]);
+  const kes = (n: number) => `KES ${n.toLocaleString()}`;
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+        <StatCard label="Garments repaired" value={stats.garmentsRepaired} hint="Completed repair orders" />
+        <StatCard label="Garments altered" value={stats.garmentsAltered} hint="Completed alteration orders" />
+        <StatCard label="Restored to inventory" value={stats.garmentsRestored} hint="Damaged garments returned to stock" />
+        <StatCard label="Transaction value" value={kes(stats.transactionValue)} hint="All booked orders, excluding refunds" />
+        <StatCard label="Revenue" value={kes(stats.revenue)} hint={`Completed orders · repairs ${kes(stats.repairValue)}`} />
+        <StatCard label="Inventory value recovered" value={kes(stats.inventoryRecovered)} hint="Recorded value of restored garments" />
+      </div>
+      <div className="rounded-xl border border-border bg-card overflow-hidden">
+        <div className="px-5 py-3 border-b border-border text-sm font-semibold">Monthly report</div>
+        {stats.months.length === 0 ? <div className="p-8"><Empty msg="No orders recorded yet." /></div> : (
+          <div className="overflow-x-auto"><table className="w-full text-sm"><thead className="bg-secondary/40 text-xs uppercase tracking-wide text-muted-foreground"><tr>
+            <th className="text-left px-5 py-2 font-medium">Month</th><th className="text-right px-5 py-2 font-medium">Orders</th><th className="text-right px-5 py-2 font-medium">Garments</th>
+            <th className="text-right px-5 py-2 font-medium">Transaction value</th><th className="text-right px-5 py-2 font-medium">Revenue</th></tr></thead>
+            <tbody>{stats.months.map(([m, v]) => <tr key={m} className="border-t border-border"><td className="px-5 py-3">{m}</td><td className="px-5 py-3 text-right">{v.orders}</td><td className="px-5 py-3 text-right">{v.garments}</td><td className="px-5 py-3 text-right">{kes(v.transactionValue)}</td><td className="px-5 py-3 text-right">{kes(v.revenue)}</td></tr>)}</tbody>
+          </table></div>)}
+      </div>
+      <div className="rounded-xl border border-border bg-card overflow-hidden">
+        <div className="px-5 py-3 border-b border-border text-sm font-semibold">Brand statistics</div>
+        {stats.brands.length === 0 ? <div className="p-8"><Empty msg="No brand recorded on completed orders yet. Add brands below." /></div> : (
+          <div className="overflow-x-auto"><table className="w-full text-sm"><thead className="bg-secondary/40 text-xs uppercase tracking-wide text-muted-foreground"><tr>
+            <th className="text-left px-5 py-2 font-medium">Brand</th><th className="text-right px-5 py-2 font-medium">Orders</th><th className="text-right px-5 py-2 font-medium">Repaired</th>
+            <th className="text-right px-5 py-2 font-medium">Altered</th><th className="text-right px-5 py-2 font-medium">Restored</th><th className="text-right px-5 py-2 font-medium">Value recovered</th></tr></thead>
+            <tbody>{stats.brands.map(([b, v]) => <tr key={b} className="border-t border-border"><td className="px-5 py-3">{b}</td><td className="px-5 py-3 text-right">{v.orders}</td><td className="px-5 py-3 text-right">{v.repairs}</td><td className="px-5 py-3 text-right">{v.alterations}</td><td className="px-5 py-3 text-right">{v.restored}</td><td className="px-5 py-3 text-right">{kes(v.recovered)}</td></tr>)}</tbody>
+          </table></div>)}
+      </div>
+      <div className="rounded-xl border border-border bg-card">
+        <div className="px-5 py-3 border-b border-border text-sm font-semibold">Record brand & recovery per order</div>
+        {orders.length === 0 ? <div className="p-8"><Empty msg="No orders yet." /></div> : (
+          <div className="divide-y divide-border">{orders.map((o) => <ImpactRow key={o.id} order={o} record={impact.find((r) => r.order_id === o.id)} onSaved={onSaved} />)}</div>)}
+      </div>
+    </div>
+  );
+}
+
+function ImpactRow({ order, record, onSaved }: { order: Order; record: ImpactRows[number] | undefined; onSaved: () => void }) {
+  const [brand, setBrand] = useState(record?.brand ?? ""), [value, setValue] = useState(record?.garment_value?.toString() ?? "");
+  const [restored, setRestored] = useState(record?.restored_to_inventory ?? false), [busy, setBusy] = useState(false);
+  async function save() {
+    setBusy(true);
+    try {
+      await saveOrderImpact({ data: { orderId: order.id, brand, garmentValue: value === "" ? null : Math.round(Number(value)), restored, notes: record?.notes ?? "" } });
+      toast.success("Impact record saved."); onSaved();
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Not saved."); } finally { setBusy(false); }
+  }
+  return (
+    <div className="grid gap-3 px-5 py-4 md:grid-cols-[minmax(0,1fr)_10rem_9rem_auto_auto] md:items-center">
+      <div className="min-w-0"><div className="font-mono text-xs">{order.id}</div><div className="text-xs text-muted-foreground truncate">{order.garments.length} garment(s) · {STATUS_LABEL[order.status] ?? order.status}</div></div>
+      <Input aria-label={`Brand for ${order.id}`} placeholder="Brand" value={brand} onChange={(e) => setBrand(e.target.value)} className="h-9" />
+      <Input aria-label={`Garment value for ${order.id}`} placeholder="Value (KES)" inputMode="numeric" value={value} onChange={(e) => setValue(e.target.value.replace(/[^0-9]/g, ""))} className="h-9" />
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={restored} onChange={(e) => setRestored(e.target.checked)} />Restored to inventory</label>
+      <Button size="sm" disabled={busy} onClick={save}>{busy ? "Saving…" : "Save"}</Button>
     </div>
   );
 }
