@@ -3,8 +3,7 @@ import { Button } from "@/components/ui/button";
 import { MobileFrame } from "@/components/MobileFrame";
 import { Truck, Scissors, Package } from "lucide-react";
 import { ProviderEntrances } from "@/components/ProviderEntrances";
-import { useEffect,useState } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { useSessionIdentity } from '@/hooks/use-session-identity';
 
 export const Route = createFileRoute("/landing")({
   component: Landing,
@@ -12,8 +11,7 @@ export const Route = createFileRoute("/landing")({
 });
 
 function Landing() {
-  const [signedIn,setSignedIn]=useState(false);
-  useEffect(()=>{supabase.auth.getUser().then(({data})=>setSignedIn(!!data.user));},[]);
+  const signedIn = useSessionIdentity() !== null;
   const navigate = useNavigate();
   return (
     <MobileFrame>
@@ -32,7 +30,7 @@ function Landing() {
           <p className="mt-4 text-base text-muted-foreground">Pickup. Repair. Delivery.</p>
 
           <div className="mt-6 border-y border-border py-5">
-            <ProviderEntrances includeAdmin />
+            <ProviderEntrances />
           </div>
 
           <div className="mt-10 grid gap-4">

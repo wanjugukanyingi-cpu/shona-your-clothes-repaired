@@ -1,6 +1,7 @@
 import { Outlet, Link, createRootRoute, HeadContent, Scripts, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { SessionIdentityContext } from "@/hooks/use-session-identity";
+import { observeSessionIdentity } from "@/lib/session-identity";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -72,15 +73,24 @@ function RootComponent() {
 
   // Keep the router (and its cached loaders) in step with the auth session.
   useEffect(() => {
-    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "INITIAL_SESSION" || event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
-        setUserId(session?.user.id ?? null);
-      }
-      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
-        router.invalidate();
-      }
-    });
-    return () => sub.subscription.unsubscribe();
+    return observeSessionIdentity(
+      async () => {
+        const { data, error } = await supabase.auth.getUser();
+        return error ? null : data.user?.id ?? null;
+      },
+      (update) => {
+        const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+          if (event === "INITIAL_SESSION" || event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
+            update(session?.user.id ?? null);
+          }
+          if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
+            void router.invalidate();
+          }
+        });
+        return () => sub.subscription.unsubscribe();
+      },
+      setUserId,
+    );
   }, [router]);
 
   return (

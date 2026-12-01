@@ -1,6 +1,7 @@
 # Shona master refinement
 
 ## Admin homepage entrance
+- [x] Correct inconsistent Work with Shona cards and explicitly restore session identity; verified the owner's real admin account on /, /landing and /auth after refresh, dashboard navigation, sign-out and a real non-admin denial; 11 tests passed.
 - [x] Add an authorised-admin-only card under Work with Shona, linking to the existing /admin without changing provider entrances or backend security.
 - [x] Verify the owner's homepage-to-admin flow, return home, phone layout and sign-out protection; seven visibility rule tests passed.
 - [x] Verify a signed-in non-admin cannot see the card or open /admin; the existing admin login receives denied visitors.
