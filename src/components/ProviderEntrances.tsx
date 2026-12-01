@@ -27,9 +27,24 @@ export function ProviderEntrances() {
       <Button asChild variant="outline" className="h-12 w-full justify-start gap-3">
         <Link to="/rider"><Bike />Boda boda / Rider dashboard<ArrowRight className="ml-auto" /></Link>
       </Button>
-      {showAdmin && <Button asChild variant="outline" className="h-12 w-full justify-start gap-3">
-        <Link to="/admin"><ShieldCheck />Admin Dashboard<ArrowRight className="ml-auto" /></Link>
-      </Button>}
+      {showAdmin && (
+        <Button
+          asChild
+          variant="outline"
+          className="h-auto min-h-26 w-full justify-start whitespace-normal rounded-2xl border-primary/70 px-4 py-4 text-left shadow-sm hover:bg-primary/5 hover:text-foreground"
+        >
+          <Link to="/admin" aria-label="Open Admin Dashboard">
+            <span className="grid w-full grid-cols-[auto_1fr_auto] items-center gap-x-3">
+              <ShieldCheck className="size-6! text-primary" strokeWidth={1.8} />
+              <span className="text-base font-semibold">Admin Dashboard</span>
+              <ArrowRight className="size-5!" />
+              <span className="col-start-2 col-end-4 mt-2 text-sm leading-5 font-normal text-muted-foreground">
+                Visible only to your authorised administrator account.
+              </span>
+            </span>
+          </Link>
+        </Button>
+      )}
     </nav>
   );
 }
