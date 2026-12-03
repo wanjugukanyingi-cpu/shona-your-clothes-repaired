@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { MobileFrame } from "@/components/MobileFrame";
 import { Home, Scissors, Truck } from "lucide-react";
 import { setState } from "@/lib/prototype-store";
+import { AdminEntranceCard } from "@/components/AdminEntranceCard";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
   component: Onboarding,
@@ -34,6 +35,7 @@ function Onboarding() {
             Skip
           </button>
         </div>
+        <AdminEntranceCard className="mt-4" />
 
         <div className="flex-1 flex flex-col items-center justify-center text-center animate-fade-in" key={i}>
           <div className="h-28 w-28 rounded-3xl bg-primary/10 flex items-center justify-center mb-8">

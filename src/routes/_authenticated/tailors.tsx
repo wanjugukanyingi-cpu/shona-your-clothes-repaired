@@ -3,6 +3,7 @@ import { MobileFrame } from "@/components/MobileFrame";
 import { Button } from "@/components/ui/button";
 import { MapPin, Navigation, Package } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { AdminEntranceCard } from "@/components/AdminEntranceCard";
 
 export const Route = createFileRoute("/_authenticated/tailors")({
   component: Tailors,
@@ -39,6 +40,7 @@ function Tailors() {
           </div>
         </div>
         <p className="mt-2 text-sm text-muted-foreground">A small, curated network of verified tailors near you.</p>
+        <AdminEntranceCard className="mt-5" />
 
         <div className="flex-1 flex flex-col items-center justify-center gap-6">
           <button
