@@ -91,6 +91,7 @@ export type Order = {
   supportStatus?: 'under_review' | 'redo_approved' | 'refund_approved' | 'resolved';
   supportId?: string;
   id: string;
+  reference?: string;
   tailorId: string;
   garments: Garment[];
   // Derived/back-compat fields:
@@ -195,10 +196,6 @@ export function subscribe(l: Listener) {
   return () => {
     listeners.delete(l);
   };
-}
-
-export function generateOrderId() {
-  return "SH-" + Math.floor(10000 + Math.random() * 90000);
 }
 
 export const ISSUE_OPTIONS = [

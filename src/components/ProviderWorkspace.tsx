@@ -165,7 +165,7 @@ export function ProviderWorkspace({
                     <div>
                       <p className="flex items-center gap-2 font-medium">
                         <Bell className="size-4 text-primary" />
-                        {a.title}
+                        {a.title}{a.order_reference ? ` · ${a.order_reference}` : ""}
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {new Date(a.created_at).toLocaleString()}
@@ -193,7 +193,7 @@ export function ProviderWorkspace({
                   <article key={o.id} className="space-y-3 py-5">
                     <div className="flex flex-wrap justify-between gap-2">
                       <h3 className="font-semibold">
-                        {o.id} · {o.customer_name ?? "Customer"}
+                        {o.order_reference ?? o.id} · {o.customer_name ?? "Customer"}
                       </h3>
                       <span className="text-sm text-muted-foreground">
                         {o.status.replaceAll("_", " ")} · {o.fundi_status.replaceAll("_", " ")}
@@ -257,7 +257,7 @@ export function ProviderWorkspace({
                   return (
                     <article key={t.id} className="space-y-3 py-5">
                       <h3 className="font-semibold">
-                        {t.order_id} · {t.leg === "pickup" ? "Pickup" : "Return delivery"}
+                        {t.order_reference ?? t.order_id} · {t.leg === "pickup" ? "Pickup" : "Return delivery"}
                       </h3>
                       <p className="text-sm text-muted-foreground">
                         {t.state}

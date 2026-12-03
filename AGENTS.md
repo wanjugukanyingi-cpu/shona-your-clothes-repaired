@@ -23,3 +23,5 @@
 - Admin lives at /admin behind its own /admin-login, gated by `is_shona_staff()` in every server handler; admin-only figures (customers via `shona_admin_customers`, `order_impact`) are staff-RLS so customers and providers can never read them.
 - All Work with Shona entrances reuse the guarded staff check and root session identity, failing closed until authorised; retry failed checks and re-check on page visibility (phones return from Google sign-in before the token is ready), restore identity with a race-safe auth read and keep backend guards independent of card visibility.
 - Impact metrics are computed only from recorded orders and admin-entered `order_impact` rows (src/lib/impact.ts); transaction value, revenue and inventory recovered stay separate.
+
+- Allocate immutable order references using the private transactional database counter; keep internal IDs in links and relations, and copy references to participant-visible records and emails so offers do not require broader order access.

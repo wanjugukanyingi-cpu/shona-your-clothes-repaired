@@ -49,6 +49,7 @@ const workspace = createServerFn({ method: "GET" })
     if (alertError) throw new Error("Alerts could not be loaded.");
     let orders: Array<{
       id: string;
+      order_reference: string | null;
       status: string;
       fundi_status: string;
       customer_name: string | null;
@@ -62,6 +63,7 @@ const workspace = createServerFn({ method: "GET" })
     let tasks: Array<{
       id: string;
       order_id: string;
+      order_reference: string | null;
       leg: string;
       state: string;
       offer_expires_at: string | null;
@@ -78,7 +80,7 @@ const workspace = createServerFn({ method: "GET" })
       const q = context.supabase
         .from("orders")
         .select(
-          "id,status,fundi_status,customer_name,customer_phone,pickup_address,pickup_time,pickup_date,delivery_date,requested_tailor",
+          "id,order_reference,status,fundi_status,customer_name,customer_phone,pickup_address,pickup_time,pickup_date,delivery_date,requested_tailor",
         )
         .order("created_at", { ascending: false });
       const { data: rows, error: orderError } =
@@ -88,7 +90,7 @@ const workspace = createServerFn({ method: "GET" })
       if (data.kind === "delivery") {
         const { data: rows, error: taskError } = await context.supabase
           .from("delivery_tasks")
-          .select("id,order_id,leg,state,offer_expires_at,offer_rider_id,rider_id")
+          .select("id,order_id,order_reference,leg,state,offer_expires_at,offer_rider_id,rider_id")
           .or(`rider_id.eq.${application.id},offer_rider_id.eq.${application.id}`)
           .order("created_at", { ascending: false });
         if (taskError) throw new Error("Delivery offers could not be loaded.");

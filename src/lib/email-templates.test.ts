@@ -19,4 +19,15 @@ describe("Shona emails", () => {
   it("escapes customer-entered text", () => {
     expect(renderEmail("provider_rejected", { reason: "<b>x</b>" }, "a@b.c", "https://a")?.html).not.toContain("<b>x</b>");
   });
+  it.each(QUEUED.filter((t) => !t.startsWith("provider_") && t !== "welcome"))("uses reference 001 without changing internal links in %s", (t) => {
+    const e = renderEmail(t, { order_id: "internal-id", order_reference: "001" }, "a@b.c", "https://a");
+    expect(e?.subject).toContain("001");
+    expect(e?.text).toContain("Order: 001");
+    if (e?.text.includes("See my order:")) expect(e.text).toContain("https://a/orders/internal-id");
+  });
+  it("preserves the legacy order reference", () => {
+    const e = renderEmail("booking_confirmed", { order_id: "SH-79390" }, "a@b.c", "https://a");
+    expect(e?.subject).toContain("SH-79390");
+    expect(e?.text).toContain("https://a/orders/SH-79390");
+  });
 });

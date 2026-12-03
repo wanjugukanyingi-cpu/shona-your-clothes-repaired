@@ -61,7 +61,7 @@ const readOrdersFn = createServerFn({ method: 'GET' }).middleware([requireSupaba
         const { data: image } = await context.supabase.storage.from('garment-images').createSignedUrl(path,3600);
         if (image) evidence.push(image.signedUrl);
       }
-      return { id:o.id, tailorId:o.requested_tailor, userId:o.user_id, neighborhood:o.neighborhood, serviceType:o.service_type,
+      return { id:o.id, reference:o.order_reference ?? o.id, tailorId:o.requested_tailor, userId:o.user_id, neighborhood:o.neighborhood, serviceType:o.service_type,
         tailorName:fundis?.find(p=>p.id===o.tailor_id)?.name??TAILORS.find(t=>t.id===o.requested_tailor)?.name??'Requested fundi',fundiStatus:o.fundi_status,riderAssigned:!!o.delivery_partner_id,
         garments, issues:garments.map(g=>g.issue), description:garments.map(g=>g.notes).filter(Boolean).join(' · '), photoDataUrl:garments[0]?.photoDataUrl ?? null,
         pickupDate:o.pickup_date, deliveryDate:o.delivery_date, pickupTime:o.pickup_time, deliveryTime:o.delivery_time, timeSlot:o.pickup_time,

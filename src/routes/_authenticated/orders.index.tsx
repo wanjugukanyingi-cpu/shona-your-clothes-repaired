@@ -63,7 +63,7 @@ function OrdersList() {
                   <div className="flex-1 min-w-0">
                     <div className="font-semibold truncate">{o.issues.join(", ")}</div>
                     <div className="text-xs text-muted-foreground mt-0.5">
-                      {o.id} · {STATUS_LABEL[o.status]}
+                      {o.reference ?? o.id} · {STATUS_LABEL[o.status]}
                     </div>
                   </div>
                   <div className="text-right">

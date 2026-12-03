@@ -1,0 +1,1 @@
+REVOKE ALL ON TABLE public.order_number_counter FROM PUBLIC, anon, authenticated;

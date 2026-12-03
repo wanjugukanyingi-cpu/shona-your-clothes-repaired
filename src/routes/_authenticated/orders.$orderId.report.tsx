@@ -91,7 +91,7 @@ function RequestSupport() {
   if(existing)return <MobileFrame><div className="min-h-dvh px-6 pt-12 pb-8 space-y-5">
     <Button asChild variant="ghost"><Link to="/orders/$orderId" params={{orderId}}> <ArrowLeft/> Back to order</Link></Button>
     <h1 className="text-2xl font-bold">Your support request</h1>
-    <p className="text-sm text-muted-foreground">Order {orderId} · {existing.status.replaceAll('_',' ')}</p>
+    <p className="text-sm text-muted-foreground">Order {order.reference ?? orderId} · {existing.status.replaceAll('_',' ')}</p>
     <p>{COMPLAINT_TYPES.find(c=>c.id===existing.concern)?.label}</p>
     {existing.description&&<p>{existing.description}</p>}
     <ImageStrip images={existing.photos} empty="No photos attached"/>
@@ -273,7 +273,7 @@ function Step4({
       <p className="mt-1 text-muted-foreground">Take a moment to confirm everything looks right.</p>
 
       <div className="mt-6 rounded-2xl border border-border bg-card p-5 space-y-3" style={{ boxShadow: "var(--shadow-card)" }}>
-        <Row label="Order ID" value={order.id} />
+        <Row label="Order reference" value={order.reference ?? order.id} />
         <div className="h-px bg-border" />
         <Row label="Original request" value={order.garments.map(g=>[g.issue,g.location,g.notes].filter(Boolean).join(" · ")).join("; ") || "—"} />
         <div className="h-px bg-border" />

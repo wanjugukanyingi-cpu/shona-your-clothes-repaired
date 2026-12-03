@@ -140,7 +140,7 @@ export function ProviderChat({ id, preview = false, initialLanguage = "en" }: { 
         chat: {
           id, customer_id: "preview-customer", customer_name: "Customer",
           provider_id: id, language: initialLanguage, brief: null,
-          photo_paths: [], garment_key: null, order_id: null, task_id: null,
+          photo_paths: [], garment_key: null, order_id: null, order_reference: null, task_id: null,
           closed_at: null, customer_read_at: null, provider_read_at: null,
           created_at: new Date().toISOString(),
         },
@@ -236,7 +236,7 @@ export function ProviderChat({ id, preview = false, initialLanguage = "en" }: { 
             {customer ? data.providerName : data.chat.customer_name}
           </h2>
           <span className="text-xs text-muted-foreground">
-            {data.chat.order_id ? `Booking ${data.chat.order_id}` : "Garment enquiry"}
+            {data.chat.order_id ? `Booking ${data.chat.order_reference ?? data.chat.order_id}` : "Garment enquiry"}
           </span>
         </div>
         <div className="flex shrink-0 gap-1">

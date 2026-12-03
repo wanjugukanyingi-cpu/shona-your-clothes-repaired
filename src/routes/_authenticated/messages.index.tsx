@@ -59,7 +59,7 @@ function Messages() {
                   {c.closed_at
                     ? "Closed"
                     : c.order_id
-                      ? `Booking ${c.order_id}`
+                      ? `Booking ${c.order_reference ?? c.order_id}`
                       : "Garment enquiry"}
                 </p>
               </div>

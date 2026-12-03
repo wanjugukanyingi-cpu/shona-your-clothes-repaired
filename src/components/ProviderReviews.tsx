@@ -175,7 +175,7 @@ export function ProviderReviews({ kind }: { kind?: "tailor" | "delivery" } = {})
                 className="flex flex-wrap items-center justify-between gap-3 py-3"
               >
                 <p className="text-sm">
-                  {t.order_id} · {t.leg} · {t.state === "waiting" ? "Awaiting rider" : t.state}
+                  {t.order_reference ?? t.order_id} · {t.leg} · {t.state === "waiting" ? "Awaiting rider" : t.state}
                 </p>
                 <Button
                   variant="outline"

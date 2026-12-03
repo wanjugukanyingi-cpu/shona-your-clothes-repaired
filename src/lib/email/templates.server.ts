@@ -37,12 +37,13 @@ const SUPPORT: Record<string, string> = {
 type Content = { subject: string; lines: string[]; cta?: [string, string]; details?: [string, string][] };
 
 function content(template: string, d: Data): Content | null {
-  const order = str(d.order_id);
+  const orderId = str(d.order_id);
+  const order = str(d.order_reference) || orderId;
   const orderDetails: [string, string][] = [
     ["Order", order], ["Tailor", str(d.tailor)], ["Pickup", [day(d.pickup_date), str(d.pickup_time)].filter(Boolean).join(", ")],
     ["Return", day(d.delivery_date)], ["Area", str(d.neighborhood)],
   ].filter(([, v]) => v) as [string, string][];
-  const orderLink: [string, string] = ["See my order", order ? `/orders/${encodeURIComponent(order)}` : "/orders"];
+  const orderLink: [string, string] = ["See my order", orderId ? `/orders/${encodeURIComponent(orderId)}` : "/orders"];
   const leg = d.leg === "return" ? "return" : "pickup";
   switch (template) {
     case "welcome":
@@ -62,7 +63,7 @@ function content(template: string, d: Data): Content | null {
     case "rider_assigned_customer":
       return { subject: `Your rider is on the way · ${order}`, lines: [leg === "pickup" ? `${str(d.rider) || "A Shona rider"} will come to collect your clothes.` : `${str(d.rider) || "A Shona rider"} will bring your repaired clothes back.`, "You can chat with your rider in the Shona app."], cta: ["Open messages", "/messages"], details: [["Order", order]] };
     case "support_received":
-      return { subject: `We got your support request · ${str(d.order_id)}`, lines: ["Thank you for telling us. Our team will look at your request.", "We will update you here and in the app."], cta: orderLink, details: [["Order", order]] };
+      return { subject: `We got your support request · ${order}`, lines: ["Thank you for telling us. Our team will look at your request.", "We will update you here and in the app."], cta: orderLink, details: [["Order", order]] };
     case "support_update":
       return { subject: `Support update · ${order}`, lines: [SUPPORT[str(d.status)] ?? "Your support request was updated."], cta: orderLink, details: [["Order", order]] };
     case "provider_received":

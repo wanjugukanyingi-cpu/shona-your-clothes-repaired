@@ -71,3 +71,10 @@
 - [x] Customers, fundi and boda boda (pending/approved/rejected filters), orders & operations with live refresh, impact & value analytics.
 - [x] Rejecting or suspending a provider removes their provider access.
 - [ ] Brand recovery capture method: built as admin-entered per order; awaiting user's confirmation.
+
+## Sequential order references
+- [x] Inspect existing random IDs and preserve the six legacy references.
+- [x] Apply private database counter and immutable references for new bookings.
+- [x] Update customer, fundi, rider, admin, chat, support and email displays.
+- [x] Test installed numbering trigger on temporary records: 001/002/003, concurrent creation requests, cancellation/deletion non-reuse, rollback, immutable references and permissions; real signed-in QA booking 001 confirmed, tracked after reload and read in admin; booking email sent with reference 001.
+- [ ] Verify references in live fundi and rider workspaces; blocker: no approved real providers or assigned delivery tasks.

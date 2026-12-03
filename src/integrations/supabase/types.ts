@@ -75,6 +75,7 @@ export type Database = {
           offer_rider_id: string | null
           offered_riders: string[]
           order_id: string
+          order_reference: string | null
           origin_latitude: number
           origin_longitude: number
           rider_id: string | null
@@ -89,6 +90,7 @@ export type Database = {
           offer_rider_id?: string | null
           offered_riders?: string[]
           order_id: string
+          order_reference?: string | null
           origin_latitude: number
           origin_longitude: number
           rider_id?: string | null
@@ -102,6 +104,7 @@ export type Database = {
           offer_rider_id?: string | null
           offered_riders?: string[]
           order_id?: string
+          order_reference?: string | null
           origin_latitude?: number
           origin_longitude?: number
           rider_id?: string | null
@@ -314,6 +317,22 @@ export type Database = {
           },
         ]
       }
+      order_number_counter: {
+        Row: {
+          id: boolean
+          last_number: number
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          last_number?: number
+        }
+        Update: {
+          id?: boolean
+          last_number?: number
+        }
+        Relationships: []
+      }
       orders: {
         Row: {
           created_at: string
@@ -326,6 +345,7 @@ export type Database = {
           fundi_status: string
           id: string
           neighborhood: string | null
+          order_reference: string | null
           pickup_address: string | null
           pickup_date: string
           pickup_latitude: number | null
@@ -351,6 +371,7 @@ export type Database = {
           fundi_status?: string
           id: string
           neighborhood?: string | null
+          order_reference?: string | null
           pickup_address?: string | null
           pickup_date: string
           pickup_latitude?: number | null
@@ -375,6 +396,7 @@ export type Database = {
           fundi_status?: string
           id?: string
           neighborhood?: string | null
+          order_reference?: string | null
           pickup_address?: string | null
           pickup_date?: string
           pickup_latitude?: number | null
@@ -412,6 +434,7 @@ export type Database = {
           event_key: string
           id: string
           order_id: string | null
+          order_reference: string | null
           seen_at: string | null
           title: string
           user_id: string
@@ -423,6 +446,7 @@ export type Database = {
           event_key: string
           id?: string
           order_id?: string | null
+          order_reference?: string | null
           seen_at?: string | null
           title: string
           user_id: string
@@ -433,6 +457,7 @@ export type Database = {
           event_key?: string
           id?: string
           order_id?: string | null
+          order_reference?: string | null
           seen_at?: string | null
           title?: string
           user_id?: string
@@ -610,6 +635,7 @@ export type Database = {
           id: string
           language: string
           order_id: string | null
+          order_reference: string | null
           photo_paths: NonNullable<Json>
           provider_id: string
           provider_read_at: string | null
@@ -627,6 +653,7 @@ export type Database = {
           id?: string
           language?: string
           order_id?: string | null
+          order_reference?: string | null
           photo_paths?: NonNullable<Json>
           provider_id: string
           provider_read_at?: string | null
@@ -643,6 +670,7 @@ export type Database = {
           id?: string
           language?: string
           order_id?: string | null
+          order_reference?: string | null
           photo_paths?: NonNullable<Json>
           provider_id?: string
           provider_read_at?: string | null
@@ -848,6 +876,7 @@ export type Database = {
           id: string
           image_paths: NonNullable<Json>
           order_id: string
+          order_reference: string | null
           original_snapshot: Json | null
           reviewer_id: string | null
           status: string
@@ -869,6 +898,7 @@ export type Database = {
           id?: string
           image_paths?: NonNullable<Json>
           order_id: string
+          order_reference?: string | null
           original_snapshot?: Json | null
           reviewer_id?: string | null
           status?: string
@@ -889,6 +919,7 @@ export type Database = {
           id?: string
           image_paths?: NonNullable<Json>
           order_id?: string
+          order_reference?: string | null
           original_snapshot?: Json | null
           reviewer_id?: string | null
           status?: string

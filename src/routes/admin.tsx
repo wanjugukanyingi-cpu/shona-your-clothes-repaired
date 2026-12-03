@@ -181,7 +181,7 @@ function OrdersTab({ orders }: { orders: Order[] }) {
           <div className="overflow-x-auto"><table className="w-full text-sm">
             <thead className="bg-secondary/40 text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
-                <th className="text-left px-5 py-2 font-medium">Order ID</th>
+                <th className="text-left px-5 py-2 font-medium">Order reference</th>
                 <th className="text-left px-5 py-2 font-medium">Tailor</th>
                 <th className="text-left px-5 py-2 font-medium">Repair</th>
                 <th className="text-left px-5 py-2 font-medium">Pickup</th>
@@ -197,7 +197,7 @@ function OrdersTab({ orders }: { orders: Order[] }) {
                 const tailor = TAILORS.find((t) => t.id === o.tailorId);
                 return (
                   <tr key={o.id} className="border-t border-border">
-                    <td className="px-5 py-3 font-mono text-xs">{o.id}</td>
+                    <td className="px-5 py-3 font-mono text-xs">{o.reference ?? o.id}</td>
                     <td className="px-5 py-3">{o.tailorName ?? tailor?.name ?? "—"}</td>
                     <td className="px-5 py-3 text-muted-foreground">{o.issues.join(", ")}</td>
                     <td className="px-5 py-3 text-muted-foreground whitespace-nowrap">{o.pickupDate ? new Date(o.pickupDate).toLocaleDateString() : "—"} · {o.pickupTime}</td>
@@ -460,9 +460,9 @@ function ImpactRow({ order, record, onSaved }: { order: Order; record: ImpactRow
   }
   return (
     <div className="grid gap-3 px-5 py-4 md:grid-cols-[minmax(0,1fr)_10rem_9rem_auto_auto] md:items-center">
-      <div className="min-w-0"><div className="font-mono text-xs">{order.id}</div><div className="text-xs text-muted-foreground truncate">{order.garments.length} garment(s) · {STATUS_LABEL[order.status] ?? order.status}</div></div>
-      <Input aria-label={`Brand for ${order.id}`} placeholder="Brand" value={brand} onChange={(e) => setBrand(e.target.value)} className="h-9" />
-      <Input aria-label={`Garment value for ${order.id}`} placeholder="Value (KES)" inputMode="numeric" value={value} onChange={(e) => setValue(e.target.value.replace(/[^0-9]/g, ""))} className="h-9" />
+      <div className="min-w-0"><div className="font-mono text-xs">{order.reference ?? order.id}</div><div className="text-xs text-muted-foreground truncate">{order.garments.length} garment(s) · {STATUS_LABEL[order.status] ?? order.status}</div></div>
+      <Input aria-label={`Brand for ${order.reference ?? order.id}`} placeholder="Brand" value={brand} onChange={(e) => setBrand(e.target.value)} className="h-9" />
+      <Input aria-label={`Garment value for ${order.reference ?? order.id}`} placeholder="Value (KES)" inputMode="numeric" value={value} onChange={(e) => setValue(e.target.value.replace(/[^0-9]/g, ""))} className="h-9" />
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={restored} onChange={(e) => setRestored(e.target.checked)} />Restored to inventory</label>
       <Button size="sm" disabled={busy} onClick={save}>{busy ? "Saving…" : "Save"}</Button>
     </div>

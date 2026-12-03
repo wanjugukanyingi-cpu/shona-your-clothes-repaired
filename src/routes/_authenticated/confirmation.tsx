@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate, redirect } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { MobileFrame } from "@/components/MobileFrame";
 import { CheckCircle2, Package } from "lucide-react";
+import { readOrders } from "@/lib/cloud.functions";
 import { getState, TAILORS, setState } from "@/lib/prototype-store";
 
 export const Route = createFileRoute("/_authenticated/confirmation")({
@@ -10,11 +11,17 @@ export const Route = createFileRoute("/_authenticated/confirmation")({
     const s = getState();
     if (!s.orderId) throw redirect({ to: "/tailors" });
   },
+  loader: async () => {
+    const id = getState().orderId;
+    const orders = await readOrders();
+    return orders.find((order) => order.id === id) ?? null;
+  },
   component: Confirmation,
   head: () => ({ meta: [{ title: "Booking confirmed — Shona" }, { name: "description", content: "Manage your Shona garment repair request." }, { property: "og:title", content: "Booking confirmed — Shona" }, { property: "og:description", content: "Manage your Shona garment repair request." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
 });
 
 function Confirmation() {
+  const order = Route.useLoaderData();
   const navigate = useNavigate();
   const s = getState();
   const tailor = s.selectedTailor;
@@ -51,8 +58,8 @@ function Confirmation() {
           </p>
 
           <div className="mt-6 w-full rounded-2xl bg-secondary px-6 py-4 text-center">
-            <div className="text-xs uppercase tracking-wide text-muted-foreground">Order ID</div>
-            <div className="text-2xl font-bold tracking-tight mt-1">{s.orderId}</div>
+            <div className="text-xs uppercase tracking-wide text-muted-foreground">Order reference</div>
+            <div className="text-2xl font-bold tracking-tight mt-1">{order?.reference ?? order?.id ?? "—"}</div>
           </div>
 
           <div className="mt-4 w-full rounded-2xl bg-card border border-border p-5 text-left" style={{ boxShadow: "var(--shadow-card)" }}>
