@@ -80,6 +80,8 @@ export type Garment = {
 };
 
 export type Order = {
+  workflowStage?: string;
+  workflowUpdatedAt?: string;
   tailorName?: string;
   fundiStatus?: string;
   riderAssigned?: boolean;

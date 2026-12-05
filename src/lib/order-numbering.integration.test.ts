@@ -4,13 +4,16 @@ import postgres from "postgres";
 // Exercise the installed trigger body against temporary tables, never consume live references.
 const suite = process.env['PGHOST'] ? describe : describe.skip;
 suite("database order numbering", () => {
-  const db = postgres({ max: 1 });
+  const pool = postgres({ max: 1 });
+  let db: postgres.ReservedSql;
   const schema = 'pg_temp';
   const suffix = crypto.randomUUID().replaceAll('-', '');
   const counter = `counter_${suffix}`;
   const orders = `orders_${suffix}`;
   const trigger = `number_${suffix}`;
   beforeAll(async () => {
+    db = await pool.reserve();
+    await db.unsafe("BEGIN");
     await db.unsafe(`CREATE TEMP TABLE ${counter}(id boolean PRIMARY KEY, last_number bigint NOT NULL);
       INSERT INTO ${schema}.${counter} VALUES(true,0);
       CREATE TEMP TABLE ${orders}(id text PRIMARY KEY, order_reference text UNIQUE, status text DEFAULT 'pending');`);
@@ -22,10 +25,20 @@ suite("database order numbering", () => {
   });
   afterAll(async () => {
     await db.unsafe(`DROP TABLE IF EXISTS ${schema}.${orders}; DROP TABLE IF EXISTS ${schema}.${counter}; DROP FUNCTION IF EXISTS ${schema}.${trigger}()`);
-    await db.end();
+    await db.unsafe("ROLLBACK");
+    db.release();
+    await pool.end();
   });
+  async function safe<T>(fn:()=>Promise<T>) {
+    await db.unsafe('SAVEPOINT action');
+    try { const value=await fn();await db.unsafe('RELEASE SAVEPOINT action');return value; }
+    catch(e) { await db.unsafe('ROLLBACK TO SAVEPOINT action');await db.unsafe('RELEASE SAVEPOINT action');throw e; }
+  }
+  let queue: Promise<unknown> = Promise.resolve();
   async function create(id: string) {
-    const rows = await db.unsafe<{ order_reference: string }[]>(`INSERT INTO ${schema}.${orders}(id) VALUES($1) RETURNING order_reference`, [id]);
+    const pending = queue.then(()=>safe(async()=>await db.unsafe<{ order_reference: string }[]>(`INSERT INTO ${schema}.${orders}(id) VALUES($1) RETURNING order_reference`, [id])));
+    queue=pending.catch(()=>undefined);
+    const rows=await pending;
     return rows[0]?.order_reference;
   }
   it('starts successful orders at 001, 002 and 003', async () => {
@@ -50,18 +63,18 @@ suite("database order numbering", () => {
     expect(await create('after-failure')).toBe('008');
   });
   it('allocates only when the complete booking transaction succeeds', async () => {
-    await expect(db.begin(async (tx) => {
-      const rows = await tx.unsafe<{ order_reference: string }[]>(`INSERT INTO ${schema}.${orders}(id) VALUES('rolled-back') RETURNING order_reference`);
+    await expect(safe(async () => {
+      const rows = await db.unsafe<{ order_reference: string }[]>(`INSERT INTO ${schema}.${orders}(id) VALUES('rolled-back') RETURNING order_reference`);
       expect(rows[0]?.order_reference).toBe('009');
       throw new Error('Later booking step failed');
     })).rejects.toThrow('Later booking step failed');
     expect(await create('after-rollback')).toBe('009');
   });
   it('refuses caller-supplied order numbers', async () => {
-    await expect(db.unsafe(`INSERT INTO ${schema}.${orders}(id,order_reference) VALUES('forged','100')`)).rejects.toThrow('generated automatically');
+    await expect(safe(async()=>await db.unsafe(`INSERT INTO ${schema}.${orders}(id,order_reference) VALUES('forged','100')`))).rejects.toThrow('generated automatically');
   });
   it('keeps issued references immutable', async () => {
-    await expect(db.unsafe(`UPDATE ${schema}.${orders} SET order_reference='999' WHERE id='first'`)).rejects.toThrow('cannot be changed');
+    await expect(safe(async()=>await db.unsafe(`UPDATE ${schema}.${orders} SET order_reference='999' WHERE id='first'`))).rejects.toThrow('cannot be changed');
   });
   it('preserves references past 999 rather than truncating them', async () => {
     await db.unsafe(`UPDATE ${schema}.${counter} SET last_number=999 WHERE id=true`);

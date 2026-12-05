@@ -1,5 +1,12 @@
 # Shona master refinement
 
+## Connected order operations
+- [x] Audit existing shared orders, provider actions, permissions and live updates; existing orders and both linked delivery tasks are reused.
+- [x] Add validated collection, receipt, repair, dispatch and return stages with deduplicated actor-stamped history; installed transaction bodies passed the isolated test-order journey.
+- [x] Connect private live notifications and order-specific provider controls, contacts, operational messaging and issue reporting; two open signed-in dashboards read saved messages, issues and resolution without refreshing, including reload readback. Temporary QA records and staff grant removed.
+- [x] Connect operations oversight and simple customer progress; actual admin and provider pages checked on phone/laptop, customer denial and nonstaff admin denial verified.
+- [ ] Verify the full live customer → fundi → rider → customer journey across their actual dashboards; blocker: no approved rider exists. Verification was not bypassed or fabricated; the complete database journey uses isolated test records with provider eligibility mocked, not real approvals or emails.
+
 ## Admin homepage entrance
 - [x] Correct inconsistent Work with Shona cards and explicitly restore session identity; verified the owner's real admin account on /, /landing and /auth after refresh, dashboard navigation, sign-out and a real non-admin denial; 11 tests passed.
 - [x] Add an authorised-admin-only card under Work with Shona, linking to the existing /admin without changing provider entrances or backend security.

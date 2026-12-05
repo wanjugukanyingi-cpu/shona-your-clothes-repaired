@@ -236,6 +236,84 @@ export type Database = {
         }
         Relationships: []
       }
+      order_activity: {
+        Row: {
+          actor_id: string | null
+          actor_kind: string
+          actor_name: string
+          created_at: string
+          event_key: string
+          id: string
+          order_id: string
+          stage: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          actor_kind: string
+          actor_name: string
+          created_at?: string
+          event_key: string
+          id?: string
+          order_id: string
+          stage: string
+        }
+        Update: {
+          actor_id?: string | null
+          actor_kind?: string
+          actor_name?: string
+          created_at?: string
+          event_key?: string
+          id?: string
+          order_id?: string
+          stage?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_activity_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_communications: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          order_id: string
+          sender_id: string
+          sender_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id: string
+          order_id: string
+          sender_id: string
+          sender_name: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          order_id?: string
+          sender_id?: string
+          sender_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_communications_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_garments: {
         Row: {
           id: string
@@ -317,6 +395,57 @@ export type Database = {
           },
         ]
       }
+      order_issues: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          kind: string
+          order_id: string
+          reporter_id: string
+          reporter_name: string
+          resolution: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          state: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description: string
+          id: string
+          kind: string
+          order_id: string
+          reporter_id: string
+          reporter_name: string
+          resolution?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          state?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          kind?: string
+          order_id?: string
+          reporter_id?: string
+          reporter_name?: string
+          resolution?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          state?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_issues_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_number_counter: {
         Row: {
           id: boolean
@@ -358,6 +487,8 @@ export type Database = {
           submission_key: string
           tailor_id: string | null
           user_id: string
+          workflow_stage: string
+          workflow_updated_at: string
         }
         ComputedFields: never
         Insert: {
@@ -384,6 +515,8 @@ export type Database = {
           submission_key: string
           tailor_id?: string | null
           user_id: string
+          workflow_stage?: string
+          workflow_updated_at?: string
         }
         Update: {
           created_at?: string
@@ -409,6 +542,8 @@ export type Database = {
           submission_key?: string
           tailor_id?: string | null
           user_id?: string
+          workflow_stage?: string
+          workflow_updated_at?: string
         }
         Relationships: [
           {
@@ -1125,6 +1260,18 @@ export type Database = {
           neighborhood: string
         }[]
       }
+      shona_next_order_stage: {
+        Args: { p_action: string; p_stage: string }
+        Returns: string
+      }
+      shona_notify_operations: {
+        Args: { p_key: string; p_order: string; p_title: string }
+        Returns: undefined
+      }
+      shona_order_operations: {
+        Args: { p_internal?: boolean; p_order: string }
+        Returns: Json
+      }
       shona_order_provider_access: {
         Args: { p_order: string }
         Returns: boolean
@@ -1157,6 +1304,19 @@ export type Database = {
         Args: { p_chat: string; p_reason: string }
         Returns: undefined
       }
+      shona_report_order_issue: {
+        Args: {
+          p_description: string
+          p_id: string
+          p_kind: string
+          p_order: string
+        }
+        Returns: undefined
+      }
+      shona_resolve_order_issue: {
+        Args: { p_id: string; p_resolution: string }
+        Returns: undefined
+      }
       shona_review_provider: {
         Args: {
           p_action: string
@@ -1168,12 +1328,20 @@ export type Database = {
         }
         Returns: undefined
       }
+      shona_rider_movement: {
+        Args: { p_action: string; p_task: string }
+        Returns: undefined
+      }
       shona_rider_progress: {
         Args: { p_action: string; p_confirmation: string; p_task: string }
         Returns: undefined
       }
       shona_send_message: {
         Args: { p_body: string; p_chat: string; p_id: string }
+        Returns: undefined
+      }
+      shona_send_order_note: {
+        Args: { p_body: string; p_id: string; p_order: string }
         Returns: undefined
       }
       shona_set_availability: {

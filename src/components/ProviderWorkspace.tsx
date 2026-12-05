@@ -9,12 +9,12 @@ import {
   applyProvider,
   loadProviderWorkspace,
   setProviderAvailability,
-  updateFundiProgress,
   answerRiderOffer,
-  updateRiderProgress,
   acknowledgeProviderAlert,
 } from "@/lib/providers.functions";
 import { useProviderUpdates } from "@/hooks/use-provider-updates";
+import { OrderOperationsPanel } from './OrderOperationsPanel';
+import { riderAvailability } from '@/lib/order-workflow';
 import { providerApplicationSchema } from "@/lib/provider-application";
 export type WorkspaceData = Awaited<ReturnType<typeof loadProviderWorkspace>>;
 export function ProviderWorkspace({
@@ -31,10 +31,7 @@ export function ProviderWorkspace({
   useProviderUpdates(refresh);
   const p = data.application,
     [busy, setBusy] = useState(false),
-    [tab, setTab] = useState("jobs"),
-    [confirmation, setConfirmation] = useState(""),
-    [condition,setCondition]=useState(""),
-    [receiver,setReceiver]=useState("");
+    [tab, setTab] = useState("jobs");
   async function act(fn: () => Promise<unknown>) {
     setBusy(true);
     try {
@@ -129,6 +126,7 @@ export function ProviderWorkspace({
               <div>
                 <h2 className="text-xl font-semibold">{p.name}</h2>
                 <p className="text-sm text-muted-foreground">{p.neighborhood}</p>
+                {kind === 'delivery' && <p className="mt-1 text-sm font-medium text-primary">{riderAvailability(p.available, data.tasks.some(t=>t.rider_id===p.id&&['assigned','collected'].includes(t.state)))}</p>}
               </div>
               <Button
                 variant={p.available ? "default" : "outline"}
@@ -136,21 +134,21 @@ export function ProviderWorkspace({
                 onClick={availability}
               >
                 <MapPin />
-                {p.available ? "Available · go offline" : "Go available"}
+                {p.available ? "Go offline" : "Go available"}
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">
               Current location is used for nearby jobs. Refresh availability when your location
               changes.
             </p>
-            <nav className="flex gap-2 border-b border-border pb-3">
-              {["jobs", "alerts"].map((t) => (
+            <nav className="flex flex-wrap gap-2 border-b border-border pb-3">
+              {(kind === "delivery" ? ["jobs", "pickup", "return", "alerts"] : ["jobs", "alerts"]).map((t) => (
                 <Button key={t} variant={tab === t ? "default" : "ghost"} onClick={() => setTab(t)}>
                   {t === "jobs"
                     ? kind === "tailor"
                       ? "Bookings"
                       : "Job offers"
-                    : `Alerts (${data.alerts.filter((a) => !a.seen_at).length})`}
+                    : t === "pickup" ? "Initial pickup" : t === "return" ? "Return delivery" : `Alerts (${data.alerts.filter((a) => !a.seen_at).length})`}
                 </Button>
               ))}
             </nav>
@@ -190,7 +188,7 @@ export function ProviderWorkspace({
                   </p>
                 )}
                 {data.orders.map((o) => (
-                  <article key={o.id} className="space-y-3 py-5">
+                  <article key={o.id} id={`order-${o.id}`} className="space-y-3 py-5">
                     <div className="flex flex-wrap justify-between gap-2">
                       <h3 className="font-semibold">
                         {o.order_reference ?? o.id} · {o.customer_name ?? "Customer"}
@@ -203,47 +201,8 @@ export function ProviderWorkspace({
                       Pickup {new Date(o.pickup_date).toLocaleDateString()} · {o.pickup_time}
                     </p>
                     {o.customer_phone && <p className="text-sm">Contact: {o.customer_phone}</p>}
-                    <div className="flex flex-wrap gap-2">
-                      {(o.fundi_status === "awaiting_acceptance"
-                        ? ["accept", "decline"]
-                        : o.status === "picked_up"
-                          ? ["repair"]
-                          : o.status === "in_repair"
-                            ? ["ready"]
-                            : []
-                      ).map((action) => (
-                        <Button
-                          key={action}
-                          size="sm"
-                          variant={action === "decline" ? "outline" : "default"}
-                          disabled={busy}
-                          onClick={() =>
-                            act(() =>
-                              updateFundiProgress({
-                                data: {
-                                  orderId: o.id,
-                                  action: action as "accept" | "decline" | "repair" | "ready",
-                                },
-                              }),
-                            )
-                          }
-                        >
-                          {
-                            (
-                              {
-                                accept: "Accept booking",
-                                decline: "Decline",
-                                repair: "Start repair",
-                                ready: "Ready for return",
-                              } as Record<string, string>
-                            )[action]
-                          }
-                        </Button>
-                      ))}
-                      <Button asChild variant="outline" size="sm">
-                        <Link to="/messages">Photos & messages</Link>
-                      </Button>
-                    </div>
+                    {data.operations.filter(op=>op.order.id===o.id).map(op=><OrderOperationsPanel key={op.order.id} data={op} role="tailor" providerId={p.id}/>)}
+                    <Button asChild variant="outline" size="sm"><Link to="/messages">Photos & customer messages</Link></Button>
                   </article>
                 ))}
               </div>
@@ -252,7 +211,7 @@ export function ProviderWorkspace({
                 {!data.tasks.length && (
                   <p className="py-8 text-muted-foreground">No job offers yet.</p>
                 )}
-                {data.tasks.map((t) => {
+                {data.tasks.filter(t=>tab!=="pickup"&&tab!=="return"||t.leg===tab).map((t) => {
                   const o = data.orders.find((o) => o.id === t.order_id);
                   return (
                     <article key={t.id} className="space-y-3 py-5">
@@ -294,38 +253,7 @@ export function ProviderWorkspace({
                               <p>{o.pickup_address}</p>
                             </div>
                           )}
-                          {["assigned", "collected"].includes(t.state) && (
-                            <>
-                              <label className="block text-sm">
-                                Handover confirmation
-                                <Textarea
-                                  value={confirmation}
-                                  maxLength={500}
-                                  onChange={(e) => setConfirmation(e.target.value)}
-                                  placeholder="Who handed over the garments?"
-                                  className="mt-2"
-                                />
-                              </label>
-                              <label className="block text-sm">Person receiving<Input value={receiver} maxLength={100} onChange={e=>setReceiver(e.target.value)} placeholder="Name of the person receiving"/></label>
-                              <label className="block text-sm">Garment condition<Textarea value={condition} maxLength={500} onChange={e=>setCondition(e.target.value)} placeholder="Visible condition, damage, or no visible change"/></label>
-                              <Button
-                                disabled={busy || confirmation.trim().length < 5 || condition.trim().length<2 || receiver.trim().length<2}
-                                onClick={() =>
-                                  act(() =>
-                                    updateRiderProgress({
-                                      data: {
-                                        id: t.id,
-                                        action: t.state === "assigned" ? "collect" : "complete",
-                                        confirmation,condition,receiver,
-                                      },
-                                    }),
-                                  )
-                                }
-                              >
-                                {t.state === "assigned" ? "Confirm collection" : "Confirm handover"}
-                              </Button>
-                            </>
-                          )}
+                          {data.operations.filter(op=>op.order.id===t.order_id).map(op=><OrderOperationsPanel key={op.order.id} data={op} role="delivery" providerId={p.id} taskId={t.id}/>)}
                           <Button asChild variant="outline">
                             <Link to="/messages">Chat with customer</Link>
                           </Button>

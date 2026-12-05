@@ -1,9 +1,12 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { MobileFrame } from "@/components/MobileFrame";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Package, ChevronRight } from "lucide-react";
 import { readOrders } from "@/lib/cloud.functions";
 import { TAILORS, type Order } from "@/lib/prototype-store";
+import {useCallback} from 'react';
+import {useProviderUpdates} from '@/hooks/use-provider-updates';
+import {stageLabel} from '@/lib/order-workflow';
 
 export const Route = createFileRoute("/_authenticated/orders/")({
   loader: () => readOrders(),
@@ -26,6 +29,8 @@ const STATUS_LABEL: Record<Order["status"], string> = {
 function OrdersList() {
   const navigate = useNavigate();
   const orders = Route.useLoaderData();
+  const router=useRouter(),refresh=useCallback(()=>{void router.invalidate();},[router]);
+  useProviderUpdates(refresh);
 
   return (
     <MobileFrame>
@@ -63,7 +68,7 @@ function OrdersList() {
                   <div className="flex-1 min-w-0">
                     <div className="font-semibold truncate">{o.issues.join(", ")}</div>
                     <div className="text-xs text-muted-foreground mt-0.5">
-                      {o.reference ?? o.id} · {STATUS_LABEL[o.status]}
+                      {o.reference ?? o.id} · {o.workflowStage?stageLabel(o.workflowStage):STATUS_LABEL[o.status]}
                     </div>
                   </div>
                   <div className="text-right">

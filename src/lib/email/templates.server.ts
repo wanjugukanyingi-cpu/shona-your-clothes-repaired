@@ -79,7 +79,7 @@ function content(template: string, d: Data): Content | null {
     case "fundi_pickup_collected":
       return { subject: `Garment picked up · ${order}`, lines: [`${str(d.rider) || "A Shona rider"} has collected the customer's clothes and is bringing them to you.`], cta: ["Open my dashboard", "/fundi"], details: [["Order", order]] };
     case "fundi_pickup_completed":
-      return { subject: `Garment delivered to you · ${order}`, lines: ["The rider has delivered the clothes to you.", "Tap \"Start repair\" in your dashboard when you begin."], cta: ["Open my dashboard", "/fundi"], details: [["Order", order]] };
+      return { subject: `Garment delivered to you · ${order}`, lines: ["The rider has delivered the clothes to you.", "Confirm garment receipt in your dashboard before starting the repair."], cta: ["Open my dashboard", "/fundi"], details: [["Order", order]] };
     case "fundi_return_collected":
       return { subject: `Repaired garment collected · ${order}`, lines: [`${str(d.rider) || "A Shona rider"} has collected the repaired clothes from you and is taking them to the customer.`], cta: ["Open my dashboard", "/fundi"], details: [["Order", order]] };
     case "fundi_return_completed":

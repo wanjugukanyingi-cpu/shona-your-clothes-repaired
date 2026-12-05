@@ -4,6 +4,7 @@ import { z } from "zod";
 import { unwrapClient } from "./cloud.functions";
 import type { Tailor } from "./prototype-store";
 import { providerApplicationSchema } from "./provider-application";
+import { operationsSchema } from './order-workflow';
 
 // Sends emails queued by database triggers for the event that just happened.
 const sendQueuedEmails = async () => (await import("./email/outbox.server")).drainEmailOutbox();
@@ -97,8 +98,13 @@ const workspace = createServerFn({ method: "GET" })
         tasks = rows ?? [];
       }
     }
+    const operations = await Promise.all(orders.map(async order => {
+      const { data: result, error: activityError } = await context.supabase.rpc('shona_order_operations', { p_order: order.id, p_internal: true });
+      if (activityError) throw new Error('Order activity could not be loaded.');
+      return operationsSchema.parse(result);
+    }));
     if (application) await sendQueuedEmails();
-    return { application, alerts: alerts ?? [], orders, tasks };
+    return { application, alerts: alerts ?? [], orders, tasks, operations };
   });
 const apply = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -181,7 +187,7 @@ const review = createServerFn({ method: "POST" })
 const progress = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(
-    z.object({ orderId: z.string(), action: z.enum(["accept", "decline", "repair", "ready"]) }),
+    z.object({ orderId: z.string(), action: z.enum(["accept", "decline", "receive", "repair", "finish", "ready", "handover"]) }),
   )
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.rpc("shona_provider_progress", {

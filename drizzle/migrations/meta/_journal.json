@@ -134,6 +134,34 @@
       "when": 1796322929201,
       "tag": "0018_restrict_order_counter_access",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796446100469,
+      "tag": "0019_shared_order_activity",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796446126652,
+      "tag": "0020_validated_provider_order_journey",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796446227429,
+      "tag": "0021_private_live_order_coordination",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796446783498,
+      "tag": "0022_safe_delivery_reassignment_history",
+      "breakpoints": true
     }
   ]
 }

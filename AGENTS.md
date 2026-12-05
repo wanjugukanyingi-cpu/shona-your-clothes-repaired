@@ -17,6 +17,7 @@
 - Use the shared provider application schema to normalize phone numbers in both the form and authenticated submission; retain required coordinates and reuse the staff-only admin queue for both provider kinds.
 - Bind approved fundis, contact details, repair approvals and pickup tasks within the booking transaction; chat never submits a booking.
 - Dispatch uses locked delivery tasks, sequential proximity-ranked offers and a wake-on-offer scheduler that stops after drain; browser timers are never the authority for acceptance or expiry.
+- Use orders.workflow_stage as the shared granular lifecycle and preserve status for existing reporting; database transitions validate custody, actor permissions and retries, while private per-user doorbells refresh loaders and internal order messages remain separate from customer chats.
 - Keep support separate from delivery status; serialize submissions on the owned order, snapshot original evidence, and record staff-only findings separately from customer-visible decisions.
 - Capture future handover condition and participant identities in the existing provider audit; rider reports are not receiver acknowledgments and historical gaps remain explicit.
 - App emails are queued in `email_outbox` by database triggers on real events (unique event keys prevent duplicates) and sent by `drainEmailOutbox` via the linked Gmail after each related server action and on signed-in/provider page loads; triggers never block the business transaction and nothing outside the server reads the queue.

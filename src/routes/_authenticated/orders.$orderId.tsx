@@ -7,6 +7,8 @@ import {listHumanChats} from '@/lib/provider-chat.functions';
 import {Button} from '@/components/ui/button';
 import {useProviderUpdates} from '@/hooks/use-provider-updates';
 import {useCallback} from 'react';
+import {CustomerOrderProgress} from '@/components/OrderOperationsPanel';
+import {loadOrderOperations} from '@/lib/order-operations.functions';
 import {useRouter} from '@tanstack/react-router';
 
 export const Route = createFileRoute("/_authenticated/orders/$orderId")({
@@ -15,7 +17,8 @@ export const Route = createFileRoute("/_authenticated/orders/$orderId")({
     const order = orders.find((o) => o.id === params.orderId);
     if (!order) throw notFound();
     const {chats}=await listHumanChats();
-    return { order,chats:chats.filter(c=>c.order_id===order.id) };
+    const operations=await loadOrderOperations({data:{orderId:order.id,internal:false}});
+    return { order,operations,chats:chats.filter(c=>c.order_id===order.id) };
   },
   component: OrderDetail,
   notFoundComponent: () => (
@@ -38,7 +41,7 @@ const TIMELINE: { id: OrderStatus; label: string }[] = [
 ];
 
 function OrderDetail() {
-  const { order,chats } = Route.useLoaderData();
+  const { order,chats,operations } = Route.useLoaderData();
   const router=useRouter(),refresh=useCallback(()=>{void router.invalidate();},[router]);useProviderUpdates(refresh);
 
   const tailor = TAILORS.find((t) => t.id === order.tailorId);
@@ -84,29 +87,7 @@ function OrderDetail() {
           </div>
         )}
 
-        {(
-          <div className="mt-4 rounded-2xl bg-card border border-border p-5" style={{ boxShadow: "var(--shadow-card)" }}>
-            <div className="text-sm font-semibold mb-3">Progress</div>
-            <ol className="space-y-3">
-              {TIMELINE.map((step, i) => {
-                const done = i <= currentIdx;
-                const active = i === currentIdx;
-                return (
-                  <li key={step.id} className="flex items-center gap-3">
-                    {done ? (
-                      <CheckCircle2 className="h-5 w-5 text-primary" />
-                    ) : (
-                      <Circle className="h-5 w-5 text-muted-foreground/40" />
-                    )}
-                    <span className={`text-sm ${active ? "font-semibold" : done ? "text-foreground" : "text-muted-foreground"}`}>
-                      {step.label}
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
-        )}
+        <CustomerOrderProgress data={operations}/>
 
         <div className="mt-4 rounded-2xl bg-card border border-border p-5" style={{ boxShadow: "var(--shadow-card)" }}>
           <Row label="Repair cost" value={`KES ${order.repairCost}`} />

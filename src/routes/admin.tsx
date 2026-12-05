@@ -24,6 +24,9 @@ import {useProviderUpdates} from '@/hooks/use-provider-updates';
 import {supabase} from '@/integrations/supabase/client';
 import {Input} from '@/components/ui/input';
 import {Bike, Leaf, LogOut, UserRound} from 'lucide-react';
+import {loadOperationsOverview} from '@/lib/order-operations.functions';
+import {OrderOperationsPanel} from '@/components/OrderOperationsPanel';
+import {stageLabel, type OrderOperations} from '@/lib/order-workflow';
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -31,7 +34,7 @@ export const Route = createFileRoute("/admin")({
     const access = await checkStaffAccess(isStaff);
     if (access !== "staff") throw redirect({ to: "/admin-login" });
   },
-  loader: async () => {const [orders,support,customers,impact]=await Promise.all([readOrders({data:{staff:true}}),readSupportCases({data:{staff:true}}),listAdminCustomers(),listOrderImpact()]);return {orders,support,customers,impact};},
+  loader: async () => {const [orders,support,customers,impact,operations]=await Promise.all([readOrders({data:{staff:true}}),readSupportCases({data:{staff:true}}),listAdminCustomers(),listOrderImpact(),loadOperationsOverview()]);return {orders,support,customers,impact,operations};},
   component: AdminDashboard,
   head: () => ({
     meta: [
@@ -65,7 +68,7 @@ const CONCERN_LABEL: Record<ComplaintType, string> = {
 type Tab = "customers" | "fundis" | "riders" | "orders" | "impact" | "locations" | "repairs" | "tailors";
 
 function AdminDashboard() {
-  const {orders,support,customers,impact}=Route.useLoaderData();
+  const {orders,support,customers,impact,operations}=Route.useLoaderData();
   const [tab,setTab]=useState<Tab>("orders");
   const router=useRouter();
   const refresh=useCallback(()=>{void router.invalidate();},[router]);
@@ -101,6 +104,7 @@ function AdminDashboard() {
       <main className="mx-auto max-w-6xl px-6 py-8">
         {tab === "orders" && (
           <div className="space-y-6">
+            <OperationsOverview data={operations}/>
             <OrdersTab orders={orders} />
             <SupportQueue data={support} orders={orders}/>
           </div>
@@ -215,6 +219,16 @@ function OrdersTab({ orders }: { orders: Order[] }) {
       </div>
     </div>
   );
+}
+
+function OperationsOverview({data}:{data:OrderOperations[]}) {
+  const [filter,setFilter]=useState('active');
+  const rows=data.filter(o=>filter==='all'||filter==='issues'&&o.issues.some(i=>i.state==='open')||filter==='active'&&o.order.stage!=='completed');
+  return <section className="space-y-4" aria-label="Connected order operations">
+    <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-semibold">Connected order operations</h2><div className="flex flex-wrap gap-1">{['active','issues','all'].map(f=><Button key={f} size="sm" variant={filter===f?'default':'outline'} onClick={()=>setFilter(f)}>{f==='active'?'Active orders':f==='issues'?'Unresolved issues':'All orders'}</Button>)}</div></div>
+    {!rows.length&&<p className="text-sm text-muted-foreground">No orders in this view.</p>}
+    <div className="divide-y divide-border">{rows.map(o=><details key={o.order.id} className="py-4"><summary className="cursor-pointer"><span className="font-semibold">Order {o.order.reference}</span><span className="ml-3 text-sm text-muted-foreground">{stageLabel(o.order.stage)}</span>{o.issues.some(i=>i.state==='open')&&<span className="ml-3 text-sm text-destructive">Open issue</span>}<span className="mt-1 block text-xs text-muted-foreground">Fundi: {o.contacts.find(p=>p.kind==='tailor')?.name??'Not assigned'} · Pickup rider: {o.tasks.find(t=>t.leg==='pickup')?.rider_name??'Not assigned'} · Return rider: {o.tasks.find(t=>t.leg==='return')?.rider_name??'Not assigned'}</span></summary><div className="mt-4"><OrderOperationsPanel data={o} role="staff"/></div></details>)}</div>
+  </section>;
 }
 
 function LocationsTab({ orders }: { orders: Order[] }) {
